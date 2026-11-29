@@ -93,13 +93,17 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .banner{background:#4a3414;border:1px solid #d39a4a;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:48px;padding:8px 12px;cursor:pointer;font-size:16px}
 /* бой */
-.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:0;position:relative}
-.fname{font:700 17px/1.25 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fsub{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
-.fcard .bar{margin-bottom:4px}
-.figwrap{position:relative;height:120px;display:flex;justify-content:center;align-items:flex-end}
-.figwrap .fig{--dx:0px;--sx:1;width:72px;transform:translateX(var(--dx)) scaleX(var(--sx));transition:transform .2s ease-out}
+:root{--fw:116px}
+@media (min-height:760px){:root{--fw:124px}}
+@media (min-height:760px) and (min-width:480px){:root{--fw:150px}}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px;min-width:0;position:relative}
+.fname{font:700 17px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsub{color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.fcard .bar{height:22px;margin-bottom:3px}
+.fcard .bar b{line-height:20px}
+.figwrap{position:relative;height:calc(var(--fw) * 1.4);display:flex;justify-content:center;align-items:flex-end}
+.figwrap .fig{--dx:0px;--sx:1;width:var(--fw);transform:translateX(var(--dx)) scaleX(var(--sx));transition:transform .2s ease-out}
 .foe .figwrap .fig{--sx:-1}
 .me .fig.lunge{--dx:30px}
 .foe .fig.lunge{--dx:-30px}
@@ -107,8 +111,9 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .foe .fig.dodged{--dx:22px}
 .fig.hurt svg{animation:shake .38s}
 @keyframes shake{0%{transform:translateX(0);filter:brightness(2.2) saturate(.4)}25%{transform:translateX(-5px)}50%{transform:translateX(5px);filter:brightness(1.4)}100%{transform:translateX(0);filter:none}}
-.pops{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
-.pop{background:#120d0aee;border:2px solid var(--line);border-radius:10px;padding:1px 8px;font:800 16px/1.3 var(--font);white-space:nowrap;animation:popin .28s ease-out}
+/* Надписи хода — над головой бойца, в одну строку: имя, уровень и полоски остаются видны */
+.pops{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:3px;pointer-events:none;z-index:3}
+.pop{background:#120d0af2;border:2px solid var(--line);border-radius:10px;padding:0 6px;font:800 16px/1.15 var(--font);white-space:nowrap;animation:popin .28s ease-out}
 .pop.k-block{color:var(--steel);border-color:var(--steel)}
 .pop.k-dodge{color:#e9eef0;border-color:#e9eef0}
 .pop.k-crit{color:#ffd0c4;border-color:#ff7a5c;background:#5a1b10}
@@ -117,21 +122,33 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .pop.k-hit{color:#ffb4a6;border-color:#c0584a}
 @keyframes popin{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:none;opacity:1}}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.col h3{margin:0 0 4px;line-height:1.25}.col h3 span{display:block;font-weight:500}
-.zone{display:block;width:100%;min-height:44px;margin-bottom:5px;padding:6px 10px;text-align:left}
+.col{border-radius:12px}
+.col h3{margin:0 0 3px;line-height:1.25;white-space:nowrap}.col h3 span{font-weight:500;margin-left:4px}
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.zone{display:block;position:relative;width:100%;min-width:0;min-height:44px;margin:0;padding:6px 2px;text-align:center}
 .col.hit .zone[aria-pressed=true]{background:var(--red);border-color:#ff8a6e;color:var(--on-red)}
 .col.blk .zone[aria-pressed=true]{background:var(--steel);border-color:#b5eee8;color:var(--on-steel)}
-.zone[aria-pressed=true]::before{content:"✓ "}
-.goRow{display:flex;gap:8px;margin:2px 0 8px}
-.goRow .go{flex:1}
+.zone[aria-pressed=true]::after{content:"";position:absolute;top:3px;right:6px;width:4px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.goRow{display:flex;gap:8px;margin:2px 0 6px;align-items:stretch}
+.goRow .go{flex:1;min-height:48px}
+.goRow .surr{flex:none;min-width:92px;min-height:48px;padding:6px 10px;color:var(--muted)}
 .crown{flex:1;background:#4a3414;border-color:#ffcf7a;color:#ffe3aa}
 .crown[aria-pressed=true]{background:#ffcf7a;color:#2a1a00}
 .crown[hidden]{display:none}
-.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:92px}
-.log div{margin:0 0 2px}
+.logwrap{position:relative;min-height:62px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-height:62px;line-height:1.3}
+.log div{margin:0 0 1px}
+.sr{position:absolute;left:0;top:0;width:100%;clip-path:inset(50%);pointer-events:none}
 .log .dim{color:var(--muted)}
 .result{text-align:center}
-.result .big{font:700 34px/1.1 var(--serif);margin:8px 0}
+.result .big{font:700 34px/1.1 var(--serif);margin:4px 0 6px}
+.rhead{display:flex;align-items:center;gap:10px;text-align:left}
+.rhead .fig{width:84px;flex:none}.rhead .grow .big{text-align:left}
+.rstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.rstat{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:left}
+.rstat b{display:block;font:700 20px/1.2 var(--serif)}.rstat span{color:var(--muted);line-height:1.2;display:block}
+.rstat.wide{grid-column:1/-1}
+.rxp{margin:8px 0}
 .result.win .big{color:#ffd98a}.result.lose .big{color:#ffb4a6}
 .level-up{background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:10px;font:700 18px/1.3 var(--font);margin:10px 0}
 .item{display:flex;gap:8px;align-items:center;border-top:1px solid #3c2f24;padding:8px 0}
@@ -153,8 +170,34 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .soon{display:block;font-size:16px;font-weight:500;color:var(--muted)}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:516px;margin:0 auto;background:#4a3414;border:1px solid var(--bronze);border-radius:12px;padding:10px 12px;font-weight:700;z-index:20}
 .toast[hidden]{display:none}
+.zv .zshape{fill:none;stroke:none;stroke-width:2.2}
+.zv .fx{opacity:0;transform-box:fill-box;transform-origin:center}
+.zv.closed .zshape{stroke:var(--steel);fill:rgba(108,192,184,.2)}
+.zv.closed .fx-shield{opacity:1}
+.zv.hit .zshape{fill:rgba(224,50,34,.62);stroke:#ff8a6e}
+.zv.hit .fx-hit{opacity:1;animation:burst .5s ease-out}
+.zv.hit.crit .fx-hit{transform:scale(1.5)}
+.zv.hit.kron .fx-hit{transform:scale(1.7)}
+.zv.hit.kron .zshape{stroke:#ffcf7a;stroke-width:3.2}
+.zv.hit.crit .zshape{stroke:#ffd98a;stroke-width:3.2}
+.zv.pierce .fx-shield{opacity:.9}
+.zv.block .zshape{fill:rgba(180,240,232,.45);stroke:#e9fffb}
+.zv.dodge .zshape{fill:rgba(255,255,255,.14);stroke:#fff;stroke-dasharray:4 3}
+.zv.block .fx-spark{opacity:1;animation:burst .5s ease-out}
+.zv.dodge .fx-dodge{opacity:1;transform:scale(1.35);animation:sweep .6s ease-out}
+@keyframes burst{from{transform:scale(.3);opacity:0}60%{transform:scale(1.25);opacity:1}to{opacity:1}}
+@keyframes sweep{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.nudge{box-shadow:0 0 0 3px #ffcf7a,0 0 14px #ffb35c;animation:pulse 1s infinite alternate}
+.col.nudge{padding:2px 4px;margin:-2px -4px 0}
+.tip{position:absolute;inset:0;display:flex;align-items:center;gap:8px;background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:3px 4px 3px 10px;font-weight:700;z-index:2}
+.tip[hidden]{display:none}
+.tip .tipt{flex:1;min-width:0;line-height:1.25}
+.tip .tipn{flex:none;background:#ffcf7a;color:#2a1a00;border-radius:999px;padding:0 8px;font-weight:800}
+.tip .btn{min-height:44px;min-width:44px;padding:4px 10px;flex:none;background:#2a1a00;border-color:#ffcf7a}
+body.infight #wrap{padding-top:6px}
+@media (max-height:760px){body.infight .top{display:none}body.infight #wrap{padding-bottom:6px}}
 @media (min-width:700px){body{font-size:17px}}
-body.still .pop{animation:none}body.still .fig.hurt svg{animation:none}
+body.still .pop{animation:none}body.still .fig.hurt svg{animation:none}body.still .zv .fx{animation:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -428,6 +471,8 @@ const qs = location.search;
 const TEST = /[?&]test=1\b/.test(qs);
 const PARAM = k => { const m = new RegExp('[?&]' + k + '=([^&]*)').exec(qs); return m ? decodeURIComponent(m[1]) : ''; };
 const IN_TG = !TEST && /tgWebAppData=/.test(location.hash + location.search);
+/* 1 ход, 2 хода, 5 ходов */
+function ruPlural(n, one, few, many) { const a = Math.abs(n) % 100, b = a % 10; if (a > 10 && a < 20) return many; if (b > 1 && b < 5) return few; if (b === 1) return one; return many; }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const TAG = PARAM('me').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12), SUF = TAG ? '_' + TAG : '', SKEY = CONFIG.storageKey + SUF;
@@ -452,6 +497,7 @@ function sanitizeSave(d) {
   return { name, look: num(d.look, 0, CONFIG.looks.length - 1, 0), style: d.style, base, free: num(d.free, 0, 999, 0), xp, level: levelForXp(xp),
            gold: num(d.gold, 0, 1e7, 0), owned, equip, ladder: num(d.ladder, 0, CONFIG.ladder.length, 0), wins: num(d.wins, 0, 1e6, 0), losses: num(d.losses, 0, 1e6, 0),
            draws: num(d.draws, 0, 1e6, 0), sound: d.sound !== false,
+           tips: d.tips === true || num(d.wins, 0, 1e6, 0) + num(d.losses, 0, 1e6, 0) + num(d.draws, 0, 1e6, 0) > 0, // подсказки новичка уже показаны (или это не первый бой)
            done: Array.isArray(d.done) ? d.done.filter(x => typeof x === 'string' && /^[A-Z2-9]{6}$/.test(x)).slice(-10) : [] };
 }
 function loadSave() {
@@ -470,7 +516,7 @@ function equippedIds(P) { return Object.keys(P.equip).map(s => P.equip[s]).filte
 function playerFighter(P) { return newFighter({ name: P.name, look: CONFIG.looks[P.look], style: P.style, level: P.level, base: P.base, items: equippedIds(P) }); }
 function newPlayer(d) {
   return { name: d.name, look: d.look, style: d.style, base: Object.assign({}, d.base), free: d.free, xp: 0, level: 1, gold: 0, owned: [], equip: { helm: null, armor: null, amulet: null },
-           ladder: 0, wins: 0, losses: 0, draws: 0, sound: G.sound, done: [] };
+           ladder: 0, wins: 0, losses: 0, draws: 0, sound: G.sound, done: [], tips: false };
 }
 function defaultDraft() {
   return { name: G.tgName || 'Новичок', look: 0, style: 'shield', base: { str: 4, agi: 4, luck: 3, sta: 4 }, free: 0 };
@@ -527,7 +573,24 @@ function accessorySVG(L) {
     default: return '';
   }
 }
-function figureSVG(look, style) {
+const ZONE_GEO = { // зоны на рисунке бойца (viewBox 100×140): центр и контур
+  head:  { c: [50, 31],  shape: '<ellipse cx="50" cy="31" rx="19" ry="22"/>' },
+  chest: { c: [50, 63],  shape: '<rect x="32" y="52" width="36" height="23" rx="6"/>' },
+  belly: { c: [50, 86],  shape: '<rect x="33" y="76" width="34" height="20" rx="6"/>' },
+  legs:  { c: [50, 112], shape: '<rect x="34" y="98" width="32" height="29" rx="6"/>' }
+};
+function starPts(n, r1, r2) { const o = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 : r1; o.push((Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1)); } return o.join(' '); }
+function zonesSVG() { // прозрачный слой над бойцом: закрыто (щит), попал (вспышка), блок (искра), уворот (мимо)
+  return '<g class="zlay" pointer-events="none">' + CONFIG.zones.map(z => {
+    const g = ZONE_GEO[z];
+    return `<g class="zv zv-${z}" data-z="${z}"><g class="zshape">${g.shape}</g><g transform="translate(${g.c[0]} ${g.c[1]})">
+      <path class="fx fx-shield" d="M-6 -7H6V1Q6 7 0 10Q-6 7 -6 1Z" fill="#6cc0b8" stroke="#0e1d1c" stroke-width="1.2"/>
+      <polygon class="fx fx-hit" points="${starPts(8, 13, 6)}" fill="#fff0b0" stroke="#d6281a" stroke-width="2"/>
+      <path class="fx fx-spark" d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14M-10 -10L-5 -5M10 -10L5 -5M-10 10L-5 5M10 10L5 5" stroke="#fffbd0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <path class="fx fx-dodge" d="M-16 6Q0 -12 16 -2M-12 12Q2 -2 16 6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 4" fill="none"/></g></g>`;
+  }).join('') + '</g>';
+}
+function figureSVG(look, style, zones) {
   const L = look, dark = shade(L.cloak, .62), pants = shade(L.cloak, .45);
   const hair = L.hair ? `<path d="M36.5 35 Q36 19 50 19 Q64 19 63.5 35 Q58 27 50 28 Q42 27 36.5 35Z" fill="${L.hair}"/>` : '';
   return `<svg viewBox="0 0 100 140" aria-hidden="true" focusable="false">
@@ -543,7 +606,7 @@ function figureSVG(look, style) {
     <rect x="45" y="44" width="10" height="9" fill="${L.skin}"/>
     <circle cx="50" cy="35" r="14" fill="${L.skin}"/>${hair}
     <circle cx="45" cy="36" r="1.9" fill="#1a1410"/><circle cx="55" cy="36" r="1.9" fill="#1a1410"/><path d="M46 43 Q50 45.5 54 43" stroke="#3a2418" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    ${accessorySVG(L)}
+    ${accessorySVG(L)}${zones ? zonesSVG() : ''}
   </svg>`;
 }
 
@@ -671,20 +734,22 @@ function fcard(side) {
   const f = G.F[side];
   return `<div class="fcard ${side}" id="fc-${side}"><div class="fname">${esc(f.name)}</div><div class="fsub">${side === 'foe' && G.F.shadow ? 'Тень · ' : ''}Ур. ${f.level} · ${CONFIG.styles[f.style].short}</div>
     <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div>
-    <div class="figwrap"><div class="fig">${figureSVG(f.look, f.style)}</div><div class="pops"></div></div></div>`;
+    <div class="figwrap"><div class="fig">${figureSVG(f.look, f.style, true)}</div><div class="pops"></div></div></div>`;
 }
 function view_fight() {
-  const zb = kind => CONFIG.zones.map(z => `<button class="btn zone" data-act="${kind}" data-z="${z}" aria-pressed="false">${CONFIG.zoneTitle[z]}</button>`).join('');
+  const zb = kind => '<div class="zgrid">' + CONFIG.zones.map(z => `<button class="btn zone" data-act="${kind}" data-z="${z}" aria-pressed="false">${CONFIG.zoneTitle[z]}</button>`).join('') + '</div>';
   const D = G.F && G.F.duel;
   const turn = D ? `<div class="turn" id="turn"><div class="row"><b id="turnHead">Ход 1</b><span id="turnNote"></span><b id="turnLeft">30 с</b></div><div class="tbar" id="turnBar"><i></i></div></div><p class="netnote" id="netNote" hidden>Нет связи. Бой ждёт, пропуски считает сервер.</p>` : '';
   return `<div class="screen" id="s-fight"><div class="arena">${fcard('me')}${fcard('foe')}</div>${turn}
     <div class="choose"><div class="col hit"><h3 id="hh"></h3>${zb('hit')}</div><div class="col blk"><h3 id="bh"></h3>${zb('block')}</div></div>
-    <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button></div>
-    <div class="log" id="log" aria-live="polite"></div>${D ? '<div style="text-align:center"><button class="linkbtn" data-act="surrender">Сдаться</button></div>' : ''}</div>`;
+    <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button>${D ? '<button class="btn ghost surr" data-act="surrender">Сдаться</button>' : ''}</div>
+    <div class="logwrap"><div class="log" id="log" aria-live="polite"></div><div class="tip" id="tip" hidden></div></div></div>`;
 }
 function view_result() {
   const r = G.res, f = G.F, du = r.duel, sh = r.shadow;
-  const title = r.outcome === 'win' ? 'Победа!' : r.outcome === 'lose' ? 'Поражение' : 'Ничья';
+  const title = r.outcome === 'win' ? 'Победа' : r.outcome === 'lose' ? 'Поражение' : 'Ничья';
+  const S = r.stats || { rounds: 0, dealt: 0, taken: 0, blocks: 0, crits: 0 }, fg = r.fighter || { look: CONFIG.looks[G.P.look], style: G.P.style };
+  const P = G.P, xFrom = xpForLevel(P.level), xNeed = xpForLevel(P.level + 1), xPct = clamp((P.xp - xFrom) / (xNeed - xFrom) * 100, 0, 100);
   const foe = esc(du ? du.foe : sh ? sh.name : f.foe.name);
   let sub;
   if (du) {
@@ -701,7 +766,10 @@ function view_result() {
   if (sh) notes.push('Друг увидит твой результат, когда откроет игру.');
   const buttons = du ? `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="friends">Друзья</button>`
     : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">Ещё бой</button>`;
-  return `<div class="screen result ${r.outcome}" id="s-result"><div class="card"><div class="big">${title}</div><p>${sub}</p>
+  return `<div class="screen result ${r.outcome}" id="s-result"><div class="card"><div class="rhead"><div class="fig">${figureSVG(fg.look, fg.style)}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
+    <div class="rstats" id="rstats"><div class="rstat"><b id="rs-rounds">${S.rounds}</b><span>${ruPlural(S.rounds, 'ход', 'хода', 'ходов')}</span></div><div class="rstat"><b id="rs-blocks">${S.blocks}</b><span>${ruPlural(S.blocks, 'блок', 'блока', 'блоков')}</span></div><div class="rstat"><b id="rs-crits">${S.crits}</b><span>${ruPlural(S.crits, 'крит', 'крита', 'критов')}</span></div>
+      <div class="rstat wide"><b><span id="rs-dealt" style="display:inline;color:var(--good)">${S.dealt}</span> / <span id="rs-taken" style="display:inline;color:#ffb4a6">${S.taken}</span></b><span>урон: нанесён / получен</span></div></div>
+    <div class="bar xp rxp" role="img" aria-label="Опыт ${P.xp} из ${xNeed}"><i style="width:${xPct}%"></i><b>Уровень ${P.level} · опыт ${P.xp} / ${xNeed}</b></div>
     <div class="pillrow" style="justify-content:center"><span class="pill">Опыт: +${r.xp}</span><span class="pill gold">Золото: +${r.gold}</span></div>
     ${r.gained > 0 ? `<div class="level-up">Новый уровень! +${r.points} очка. Теперь уровень ${r.level}.</div>` : ''}
     ${r.unlocked != null ? `<p class="muted">${r.unlocked >= CONFIG.ladder.length ? 'Лестница пройдена. Открыт бесконечный режим.' : 'Открыт новый соперник: ' + esc(CONFIG.ladder[r.unlocked].name) + '.'}</p>` : ''}
@@ -765,6 +833,7 @@ function view_friends() {
 function render() {
   const app = $('#app'), s = G.screen;
   app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'invite' ? view_invite() : s === 'join' ? view_join() : s === 'friends' ? view_friends() : '';
+  document.body.classList.toggle('infight', s === 'fight');
   if (s === 'fight') { refreshFight(); }
   renderSound();
 }
@@ -782,7 +851,7 @@ function refreshFight(opts) {
   const F = G.F; if (!F) return;
   const st = CONFIG.styles[F.me.style];
   barUpdate('me', F.me); barUpdate('foe', F.foe);
-  $('#hh').innerHTML = 'Бью<span>выбери ' + st.hits + '</span>'; $('#bh').innerHTML = 'Закрываю<span>выбери ' + st.blocks + '</span>';
+  $('#hh').innerHTML = 'Бью<span>' + F.pick.hit.length + '/' + st.hits + '</span>'; $('#bh').innerHTML = 'Закрываю<span>' + F.pick.block.length + '/' + st.blocks + '</span>';
   document.querySelectorAll('#s-fight .zone').forEach(b => { const k = b.dataset.act; b.setAttribute('aria-pressed', F.pick[k].includes(b.dataset.z) ? 'true' : 'false'); });
   const cr = $('#s-fight .crown'), can = F.me.rage >= CONFIG.rage.max;
   if (!can) F.pick.crown = false;
@@ -792,10 +861,33 @@ function refreshFight(opts) {
   if (D) ready = ready && !wait && !!D.st && D.st.status === 'active' && D.st.round === D.applied + 1;
   $('#s-fight .go').disabled = !ready; $('#s-fight .go').textContent = wait ? 'Ждём соперника…' : 'Ход!';
   if (!(opts && opts.keepLog)) { if (!F.logHtml) F.logHtml = `<div>Выбери, куда бить и что закрыть, потом нажми «Ход!».</div><div class="dim">Голова бьёт сильнее всего, но её чаще закрывают.</div>`; $('#log').innerHTML = F.logHtml; }
+  renderTip();
 }
+/* ---------- подсказки новичку (один раз, флаг P.tips) ---------- */
+function tipStepOf(F) {
+  const st = CONFIG.styles[F.me.style];
+  if (F.round >= 1) return F.busy ? 0 : 4;
+  if (F.duel && isSubmitted(F.duel)) return 0;
+  return F.pick.hit.length < st.hits ? 1 : F.pick.block.length < st.blocks ? 2 : 3;
+}
+function renderTip() {
+  const F = G.F, el = $('#tip'); if (!el || !F) return;
+  document.querySelectorAll('#s-fight .nudge').forEach(x => x.classList.remove('nudge'));
+  const step = F.tipOn && !F.over ? tipStepOf(F) : 0;
+  F.tipStep = step;
+  if (!step) { el.hidden = true; el.innerHTML = ''; return; }
+  const txt = ['', 'Выбери, куда бить', 'Выбери, что закрыть', 'Жми «Ход!»', 'Видишь, что закрыл соперник? Угадывай, куда он не закроется.'][step];
+  const html = (step < 4 ? `<span class="tipn">${step}/3</span><span class="tipt">${txt}</span><button class="btn" data-act="tipx" aria-label="Закрыть подсказки">✕</button>`
+    : `<span class="tipt">${txt}</span><button class="btn" data-act="tipx">Понятно</button>`);
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.hidden = false;
+  const target = step === 1 ? '.col.hit' : step === 2 ? '.col.blk' : step === 3 ? '.go' : '#fc-foe';
+  const t = $('#s-fight ' + target); if (t) t.classList.add('nudge');
+}
+function closeTips() { const F = G.F; if (G.P && !G.P.tips) { G.P.tips = true; persist(); } if (F) { F.tipOn = false; refreshFight({ keepLog: true }); } }
 function startFight() {
   const P = G.P, def = oppDef(G.sel);
-  G.F = { me: playerFighter(P), foe: botFighter(def, def.level), def, idx: G.sel, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [] };
+  G.F = { me: playerFighter(P), foe: botFighter(def, def.level), def, idx: G.sel, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], tipOn: !P.tips };
   go('fight');
 }
 function togglePick(kind, z) {
@@ -813,16 +905,49 @@ function evText(e) {
   return '−' + e.dmg;
 }
 function evClass(e) { return e.crown ? 'k-crown' : e.kind === 'dodge' ? 'k-dodge' : e.kind === 'block' ? 'k-block' : e.kind === 'pierce' ? 'k-pierce' : e.crit ? 'k-crit' : 'k-hit'; }
+function strikeWord(e) { // «блок», «8 урона», «крит, 18 урона», «пробил блок, 5 урона», «уворот»
+  if (e.crown) return 'коронный удар, ' + e.dmg + ' урона';
+  if (e.kind === 'dodge') return 'уворот';
+  if (e.kind === 'block') return 'блок';
+  if (e.kind === 'pierce') return 'пробил блок, ' + e.dmg + ' урона';
+  if (e.crit) return 'крит, ' + e.dmg + ' урона';
+  return e.dmg + ' урона';
+}
 function roundLog(F, res) {
   const names = { a: 'Ты', b: F.foe.name };
-  const line = by => { const evs = res.events.filter(e => e.by === by); return `<div><b>${esc(names[by])}</b> ${by === 'a' ? 'бьёшь' : 'бьёт'}: ` + evs.map(e => `${CONFIG.zoneAcc[e.zone]} — ${evText(e)}`).join('; ') + '</div>'; };
-  const zn = arr => arr.map(z => CONFIG.zoneAcc[z]).join(', ');
+  const line = by => { const evs = res.events.filter(e => e.by === by); return `<div><b>${esc(names[by])}</b> ${by === 'a' ? 'бьёшь' : 'бьёт'} ` + evs.map(e => `в ${CONFIG.zoneAcc[e.zone]} — ${strikeWord(e)}`).join(', ') + '</div>'; };
+  const zn = arr => arr.map(z => CONFIG.zoneTitle[z].toLowerCase()).join(', ');
   const autoNote = ['a', 'b'].filter(k => res.auto && res.auto[k]).map(k => `<div class="dim">${k === 'a' ? 'Ты не успел' : esc(F.foe.name) + ' не успел'}: ход сделан сам, как прошлый.</div>`).join('');
-  return line('a') + line('b') + autoNote + (res.saved ? `<div><b>${res.winner === 'a' ? 'Ты устоял на волоске!' : esc(F.foe.name) + ' устоял на волоске!'}</b></div>` : '') + `<div class="dim">Закрывали: ты — ${zn(res.moves.a.block)}; ${esc(F.foe.name)} — ${zn(res.moves.b.block)}.</div>`;
+  // кто что закрыл, видно на фигурах; для чтения с экрана — скрытая строка
+  return line('a') + line('b') + autoNote + (res.saved ? `<div><b>${res.winner === 'a' ? 'Ты устоял на волоске' : esc(F.foe.name) + ' устоял на волоске'}</b></div>` : '') + `<span class="sr">Закрывали: ты — ${zn(res.moves.a.block)}; ${esc(F.foe.name)} — ${zn(res.moves.b.block)}.</span>`;
+}
+/* ---------- подсветка зон на фигурах ---------- */
+const HL_MS = 1500, HOLD = TEST && PARAM('hl') === 'hold';
+function clearLight() { document.querySelectorAll('#s-fight .zv').forEach(g => g.setAttribute('class', 'zv zv-' + g.dataset.z)); }
+function lightZones(res) {
+  const F = G.F; clearLight(); if (F) { clearTimeout(F.hlT); clearTimeout(F.popT); }
+  const add = (side, z, cls) => { const el = document.querySelector(`#fc-${side} .zv-${z}`); if (el) cls.forEach(c => el.classList.add(c)); };
+  [['a', 'me'], ['b', 'foe']].forEach(([k, side]) => res.moves[k].block.forEach(z => add(side, z, ['closed'])));
+  res.events.forEach(e => {
+    const side = e.by === 'a' ? 'foe' : 'me';
+    if (e.kind === 'dodge') add(side, e.zone, ['dodge']);
+    else if (e.kind === 'block') add(side, e.zone, ['block']);
+    else add(side, e.zone, e.kind === 'pierce' ? ['hit', 'pierce', 'crit'] : e.crown ? ['hit', 'kron'] : e.crit ? ['hit', 'crit'] : ['hit']);
+  });
+  if (F && !HOLD) { F.hlT = setTimeout(clearLight, G.fast ? 400 : HL_MS); clearTimeout(F.popT); F.popT = setTimeout(() => document.querySelectorAll('#s-fight .pops').forEach(p => { p.innerHTML = ''; }), G.fast ? 700 : HL_MS + 1000); }
+}
+function tally(F, res) { // цифры для итога боя: ходы, урон (с учётом здоровья, не больше остатка), блоки, криты
+  const S = F.stats || (F.stats = { rounds: 0, dealt: 0, taken: 0, blocks: 0, crits: 0, hpMe: F.me.maxHp, hpFoe: F.foe.maxHp });
+  S.rounds++; S.dealt += S.hpFoe - F.foe.hp; S.taken += S.hpMe - F.me.hp; S.hpMe = F.me.hp; S.hpFoe = F.foe.hp;
+  res.events.forEach(e => { if (e.by === 'b' && e.kind === 'block') S.blocks++; if (e.by === 'a' && e.crit) S.crits++; });
+}
+function resultExtras(F) {
+  const S = F.stats || { rounds: 0, dealt: 0, taken: 0, blocks: 0, crits: 0 };
+  return { stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style } };
 }
 function showRoundView(res, instant) {
   const F = G.F, T = G.fast ? 0.02 : 1, U = CONFIG.ui;
-  const sides = { a: 'me', b: 'foe' };
+  tally(F, res);
   const apply = () => {
     ['me', 'foe'].forEach(s => { const p = $(`#fc-${s} .pops`); p.innerHTML = ''; });
     res.events.forEach(e => { const tgt = e.by === 'a' ? 'foe' : 'me', p = $(`#fc-${tgt} .pops`); p.insertAdjacentHTML('beforeend', `<span class="pop ${evClass(e)}">${evText(e)}</span>`); });
@@ -831,6 +956,7 @@ function showRoundView(res, instant) {
     sfx(kinds.includes('crit') ? 'crit' : kinds.includes('hit') ? 'hit' : kinds.includes('block') ? 'block' : 'dodge');
     buzz(kinds.includes('crit') ? 'heavy' : kinds.includes('hit') ? 'medium' : 'light');
     F.logHtml = roundLog(F, res); $('#log').innerHTML = F.logHtml;
+    lightZones(res);
     refreshFight({ keepLog: true });
   };
   const settle = () => {
@@ -867,8 +993,9 @@ function finishFight() {
   if (G.F && G.F.duel) { finishDuel(); return; }
   if (G.F && G.F.shadow) { finishShadow(); return; }
   const F = G.F, w = F.last.winner, outcome = w === 'a' ? 'win' : w === 'b' ? 'lose' : 'draw';
+  G.P.tips = true;
   const r = applyResult(G.P, outcome, F.def.level, F.idx);
-  G.res = Object.assign({ outcome }, r);
+  G.res = Object.assign({ outcome }, r, resultExtras(F));
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   go('result');
 }
@@ -918,6 +1045,7 @@ function onAct(a, el) {
     case 'restart': openConfirm(); break;
     case 'no': $('#modal').innerHTML = ''; break;
     case 'yes': $('#modal').innerHTML = ''; resetAll(); break;
+    case 'tipx': closeTips(); break;
     case 'hit': case 'block': togglePick(a, d.z); sfx('click'); break;
     case 'crown': if (G.F && G.F.me.rage >= CONFIG.rage.max) { G.F.pick.crown = !G.F.pick.crown; refreshFight({ keepLog: true }); } break;
     case 'go': if (G.F && G.F.duel) submitDuelMove(); else playRound(); break;
@@ -1398,7 +1526,7 @@ function beginDuelFight() {
   const D = G.D, st = D.st; D.seed = st.seed; D.fa = specToFighter(st.a.fighter); D.fb = specToFighter(st.b.fighter);
   const me = D.role === 'a' ? D.fa : D.fb, foe = D.role === 'a' ? D.fb : D.fa, foeInfo = D.role === 'a' ? st.b : st.a;
   G.F = { me, foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false,
-    logHtml: `<div>Бой с <b>${esc(foe.name)}</b> начался. Ход — ${Math.round(CONFIG.duel.turnMs / 1000)} секунд.</div><div class="dim">Не успел — ход сделается сам, как твой прошлый.</div>`, tmr: [], duel: D, foeCode: foeInfo.code };
+    logHtml: `<div>Бой с <b>${esc(foe.name)}</b> начался. Ход — ${Math.round(CONFIG.duel.turnMs / 1000)} секунд.</div><div class="dim">Не успел — ход сделается сам, как твой прошлый.</div>`, tmr: [], duel: D, foeCode: foeInfo.code, tipOn: !G.P.tips };
   duelStore(D.code); go('fight');
   duelPump(); duelEndCheck(); refreshFight({ keepLog: true });
   if (!D.tickT) pollStart();
@@ -1506,11 +1634,12 @@ async function finishDuel() {
   let allow = !disputed && !noNet && !(G.P.done || []).includes(D.code), limited = false;
   if (allow) { try { const rw = await retry(() => callMe('arena_reward_ok', { p_opponent: F.foeCode }), 2); if (!rw || !rw.ok) { allow = false; limited = true; } } catch (_) { noNet = true; allow = false; } }
   const already = (G.P.done || []).includes(D.code);
+  G.P.tips = true;
   const r = applyResult(G.P, outcome, F.foe.level, null, { noReward: !allow });
   if (!already) { G.P.done = (G.P.done || []).concat(D.code).slice(-10); persist(); }
   let score = '';
   try { const fr = await callMe('arena_friends'); const me = fr && fr.friends && fr.friends.find(x => x.code === F.foeCode); if (me) score = me.wins + ' : ' + me.losses; } catch (_) {}
-  G.res = Object.assign({ outcome }, r, { duel: { foe: F.foe.name, reason: st.reason, role: D.role, winner: canon, score, limited, noNet, disputed, already } });
+  G.res = Object.assign({ outcome }, r, resultExtras(F), { duel: { foe: F.foe.name, reason: st.reason, role: D.role, winner: canon, score, limited, noNet, disputed, already } });
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   duelStore(null); G.D = null; go('result');
 }
@@ -1518,7 +1647,7 @@ async function finishDuel() {
 /* ---------- бой с тенью ---------- */
 function startShadowFight(owner) {
   const foe = specToFighter(owner.fighter), P = G.P;
-  G.F = { me: playerFighter(P), foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], shadow: { code: owner.code, name: owner.name, owner } };
+  G.F = { me: playerFighter(P), foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], shadow: { code: owner.code, name: owner.name, owner }, tipOn: !P.tips };
   go('fight');
 }
 async function finishShadow() {
@@ -1527,8 +1656,9 @@ async function finishShadow() {
   try { await retry(() => callMe('arena_shadow_report', { p_owner_code: sh.code, p_result: outcome }), 2); } catch (_) { noNet = true; }
   if (!noNet) { try { const rw = await retry(() => callMe('arena_reward_ok', { p_opponent: sh.code }), 2); if (!rw || !rw.ok) { allow = false; limited = true; } } catch (_) { noNet = true; } }
   if (noNet) allow = false;
+  G.P.tips = true;
   const r = applyResult(G.P, outcome, F.foe.level, null, { noReward: !allow });
-  G.res = Object.assign({ outcome }, r, { shadow: { name: sh.name, owner: sh.owner, limited, noNet } });
+  G.res = Object.assign({ outcome }, r, resultExtras(F), { shadow: { name: sh.name, owner: sh.owner, limited, noNet } });
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   go('result');
 }
@@ -1685,23 +1815,41 @@ function demo(name, o) {
   G.fast = true; G.draft = defaultDraft();
   if (name === 'create') { G.P = null; go('create'); return; }
   if (name === 'join') { G.P = null; G.link = { kind: 'd', code: 'K7M2QX' }; G.linkInfo = { status: 'waiting', name: 'Гоша-Громобой', level: 3, style: 'axe', look: 2, left_ms: 500000 }; go('join'); return; }
-  G.P = demoPlayer(); G.sel = 0;
+  G.P = demoPlayer(); G.P.tips = !o.tip; G.sel = 0;
   if (name === 'camp') { go('camp'); return; }
   if (name === 'shop') { G.P.gold = 120; go('shop'); return; }
-  if (name === 'fight') {
+  if (name === 'fight' || name === 'fightpre') {
+    if (o.dag) { G.P.style = 'daggers'; G.P.name = 'Громобой-Ратибор'; G.P.ladder = 4; G.sel = 4; }
     startFight();
-    const F = G.F; F.pick.hit = ['head']; F.pick.block = ['chest', 'belly'];
-    for (let s = o.seed || 1; s < (o.seed || 1) + 800; s++) { // ищем ход, где видно и блок, и крит/уворот
-      const a = JSON.parse(JSON.stringify(F.me)), b = JSON.parse(JSON.stringify(F.foe)), r = mulberry32(s), mb = botMove(b, a, [], r);
-      const res = resolveRound(a, b, { a: { hit: ['head'], block: ['chest', 'belly'] }, b: mb }, r);
-      const k = res.events.map(e => e.kind + (e.crit ? '+c' : ''));
-      if (k.includes('block') && (k.some(x => x.endsWith('+c')) || k.includes('dodge')) ) { seed(s); break; }
-      if (s === (o.seed || 1) + 799) seed(s - 790);
+    const F = G.F, st = CONFIG.styles[F.me.style], hitP = ['head', 'legs'].slice(0, st.hits), blkP = ['chest', 'belly'].slice(0, st.blocks);
+    if (name === 'fightpre') { // до хода: o.step 1 — ничего не выбрано, 2 — выбран удар, 3 — выбрано всё
+      if (o.step >= 2) F.pick.hit = hitP.slice(); if (o.step >= 3) F.pick.block = blkP.slice();
+      if (o.rage) F.me.rage = 100;
+      refreshFight(); return;
     }
-    const mb2 = botMove(F.foe, F.me, [], rnd);
-    const res = resolveRound(F.me, F.foe, { a: { hit: ['head'], block: ['chest', 'belly'] }, b: mb2 }, rnd);
+    F.pick.hit = hitP.slice(); F.pick.block = blkP.slice();
+    let res;
+    if (o.fx) { // все виды подсветки сразу: уворот, блок, попадание, коронный нет, крит
+      const ev = (by, zone, kind, dmg, crit) => ({ by, zone, kind, dmg, crit, crown: false });
+      res = { events: [ev('a', 'head', 'dodge', 0, false), ev('a', 'legs', 'block', 0, false), ev('b', 'chest', 'block', 0, false), ev('b', 'belly', 'hit', 9, false)],
+        moves: { a: { hit: ['head', 'legs'], block: ['chest'], crown: false }, b: { hit: ['chest', 'belly'], block: ['legs', 'head'], crown: false } }, took: { a: 9, b: 0 }, blocks: { a: 1, b: 1 }, over: false, winner: null, saved: false, auto: { a: false, b: false } };
+      F.me.hp -= 9;
+    } else if (o.worst) { // самая длинная летопись: у обоих два удара, крит и пробитый блок
+      res = worstRes(hitP, blkP);
+      F.me.hp -= 30; F.foe.hp -= 30; if (o.rage) F.me.rage = 100;
+    } else {
+      for (let sd = o.seed || 1; sd < (o.seed || 1) + 800; sd++) { // ищем ход, где видно и блок, и крит/уворот
+        const a = JSON.parse(JSON.stringify(F.me)), b = JSON.parse(JSON.stringify(F.foe)), r = mulberry32(sd), mb = botMove(b, a, [], r);
+        const rs = resolveRound(a, b, { a: { hit: hitP, block: blkP }, b: mb }, r);
+        const k = rs.events.map(e => e.kind + (e.crit ? '+c' : ''));
+        if (k.includes('block') && (k.some(x => x.endsWith('+c')) || k.includes('dodge'))) { seed(sd); break; }
+        if (sd === (o.seed || 1) + 799) seed(sd - 790);
+      }
+      const mb2 = botMove(F.foe, F.me, [], rnd);
+      res = resolveRound(F.me, F.foe, { a: { hit: hitP, block: blkP }, b: mb2 }, rnd);
+      if (o.rage) F.me.rage = 100;
+    }
     F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit); F.round = 1; F.last = res;
-    if (o.rage) F.me.rage = 100;
     F.logHtml = roundLog(F, res); showRoundView(res, true);
     return;
   }
@@ -1717,14 +1865,19 @@ function demo(name, o) {
     go('friends'); return;
   }
   if (name === 'inbox') { G.inbox = [{ who: 'Гоша', result: 'win' }, { who: 'Маша-Гроза', result: 'lose' }]; go('camp'); return; }
-  if (name === 'duel' || name === 'duelwait' || name === 'duelresult') { demoDuel(name === 'duelwait', name === 'duelresult'); return; }
+  if (name === 'duel' || name === 'duelwait' || name === 'duelresult') { demoDuel(name === 'duelwait', name === 'duelresult', o.worst); return; }
   if (name === 'result') {
     G.P.xp = 70; G.P.level = 1; G.P.free = 0; startFight(); const F = G.F; F.foe.hp = 0; F.last = { winner: 'a' };
-    clearTimers(); G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', F.def.level, 0)); go('result'); return;
+    clearTimers(); G.res = Object.assign({ outcome: o.outcome || 'win' }, applyResult(G.P, o.outcome || 'win', F.def.level, 0), { stats: { rounds: 9, dealt: 76, taken: 58, blocks: 4, crits: 2 }, fighter: { name: G.P.name, look: CONFIG.looks[G.P.look], style: G.P.style } }); go('result'); return;
   }
 }
 
-function demoDuel(waiting, result) { // настоящий бой на поддельном сервере: два игрока, два раскрытых хода
+function worstRes(hitP, blkP) { // для проверок раскладки: самая длинная летопись
+  const ev = (by, zone, kind, dmg, crit) => ({ by, zone, kind, dmg, crit, crown: false });
+  return { events: [ev('a', 'head', 'pierce', 12, true), ev('a', 'legs', 'hit', 18, true), ev('b', 'head', 'pierce', 12, true), ev('b', 'legs', 'hit', 18, true)],
+    moves: { a: { hit: hitP, block: blkP, crown: false }, b: { hit: ['head', 'legs'], block: ['head'], crown: false } }, took: { a: 30, b: 30 }, blocks: { a: 0, b: 0 }, over: false, winner: null, saved: false, auto: { a: false, b: false } };
+}
+function demoDuel(waiting, result, worst) { // настоящий бой на поддельном сервере: два игрока, два раскрытых хода
   MOCK.reset(); G.P.free = 0; G.P.owned = []; G.P.equip = { helm: null, armor: null, amulet: null };
   const opp = { id: toUuid(seededHex('idDemoFoe', 32)), secret: seededHex('secDemoFoe', 32) };
   MOCK.direct('arena_save', { p_id: ME.id, p_secret: ME.secret, p_fighter: fighterSpec(G.P) });
@@ -1739,10 +1892,11 @@ function demoDuel(waiting, result) { // настоящий бой на подд�
   const D = newD(code, 'a'); D.st = st; D.left0 = 21000; D.leftAt = performance.now(); D.noPoll = true; D.restoring = true; G.D = D;
   beginDuelFight(); duelStore(null); D.left0 = 21000; D.leftAt = performance.now();
   if (waiting) G.F.pick = { hit: ['legs'], block: ['head', 'chest'], crown: false };
+  if (worst) { G.F.logHtml = roundLog(G.F, worstRes(['head', 'legs'], ['head'])); $('#log').innerHTML = G.F.logHtml; }
   refreshFight({ keepLog: true }); tickUI();
   if (result) {
     clearTimers(); G.D = null;
-    G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', 2, null), { duel: { foe: 'Гоша', reason: 'ko', role: 'a', winner: 'a', score: '3 : 2', limited: false, noNet: false } });
+    G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', 2, null), resultExtras(G.F), { duel: { foe: 'Гоша', reason: 'ko', role: 'a', winner: 'a', score: '3 : 2', limited: false, noNet: false } });
     go('result');
   }
 }
@@ -1750,7 +1904,7 @@ function demoDuel(waiting, result) { // настоящий бой на подд�
 /* ======================== ДОСТУП ДЛЯ ПРОВЕРОК ======================== */
 window.arena = {
   CONFIG, resolveRound, resolveStrike, newFighter, botFighter, botMove, simulate, seed, rng: rnd,
-  baseStatsFor, rewardFor, xpForLevel, levelForXp, applyResult, buyItem, addPoint, itemTotals, dodgeChance, critChance, figureSVG, playBotFight,
+  baseStatsFor, rewardFor, xpForLevel, levelForXp, applyResult, buyItem, addPoint, itemTotals, dodgeChance, critChance, figureSVG, playBotFight, roundLog, lightZones, clearLight, strikeWord, showRoundView, tipStepOf,
   state: () => JSON.parse(JSON.stringify({ screen: G.screen, P: G.P, sel: G.sel, draft: G.draft, sound: G.sound, fight: G.F && { me: G.F.me, foe: G.F.foe, round: G.F.round, pick: G.F.pick, over: G.F.over }, res: G.res })),
   reset: () => { seed(1); resetAll(); G.sound = true; },
   show: s => { G.fast = true; go(s); }, demo,
@@ -1769,7 +1923,7 @@ G.draft = defaultDraft();
   meInit();
   if (TEST) G.sound = false;
   const sc = TEST ? PARAM('screen') : '';
-  if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1' }); return; }
+  if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1', tip: PARAM('tip') === '1', dag: PARAM('dag') === '1', worst: PARAM('worst') === '1', fx: PARAM('fx') === '1', step: +PARAM('step') || 1, outcome: PARAM('outcome') || 'win' }); return; }
   const P = !TEST || PARAM('keep') === '1' ? loadSave() : null;
   if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('create');
   if (TEST) { if (NET.on()) netStart(); return; }
