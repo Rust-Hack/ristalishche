@@ -980,7 +980,7 @@ function playRound() {
   const theirs = botMove(F.foe, F.me, F.hist.me, rnd);
   const res = resolveRound(F.me, F.foe, { a: mine, b: theirs }, rnd);
   F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit);
-  if (res.moves.a.crown) F.pick.crown = false;
+  F.pick = { hit: [], block: [], crown: false }; // после хода выбор сбрасывается: каждый ход — заново (решение Глеба 29.11.2026)
   F.last = res;
   if (!res.over && F.round >= CONFIG.maxRounds) { // страховка от бесконечного боя
     const pa = F.me.hp / F.me.maxHp, pb = F.foe.hp / F.foe.maxHp; res.over = true; res.winner = pa === pb ? 'draw' : pa > pb ? 'a' : 'b';
@@ -1564,7 +1564,7 @@ function duelPump() {
   const canon = computeRound(D, e), view = viewRes(canon, D.role);
   D.applied = e.round; F.round = e.round; F.last = view; F.busy = true;
   F.hist.me.push(view.moves.a.hit); F.hist.foe.push(view.moves.b.hit);
-  if (view.moves.a.crown) F.pick.crown = false;
+  F.pick = { hit: [], block: [], crown: false }; // после хода выбор сбрасывается (решение Глеба 29.11.2026); авто-ход по таймеру всё равно повторяет прошлый
   if (canon.over) D.over = { round: e.round, winner: canon.winner };
   const instant = pend.length > 1 || D.restoring;
   showRoundView(view, instant);
