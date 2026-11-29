@@ -237,7 +237,7 @@ const CONFIG = {
   ui: { lunge: 260, settle: 520, endDelay: 1300 },
   // Бои с друзьями (0.2). Пока url и key пустые и нет ?net=mock — кнопки боёв с друзьями пишут «Скоро».
   // Сюда вписывают адрес проекта Supabase и ПУБЛИЧНЫЙ ключ (sb_publishable_…). Секретный ключ сюда не класть никогда.
-  net: { url: 'https://prbdvcqzzvsrbgmsiwoe.supabase.co', key: 'sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh', tgAppLink: '', pollMs: 1500, timeoutMs: 8000 }, // tgAppLink: https://t.me/<бот>/<приложение> (без ?startapp)
+  net: { url: 'https://prbdvcqzzvsrbgmsiwoe.supabase.co', key: 'sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh', tgAppLink: 'https://t.me/rist_app_bot', pollMs: 1500, timeoutMs: 8000 }, // tgAppLink: https://t.me/<бот>/<приложение> (без ?startapp)
   duel: { turnMs: 30000, waitMs: 600000, maxMiss: 2, dailyReward: 5, cloudKey: 'ristalishche_me' }
 };
 
@@ -1328,7 +1328,8 @@ function netSave() {
 
 /* ---------- ссылки ---------- */
 function linkFor(kind, code) {
-  const base = CONFIG.net.tgAppLink;
+  // С поддельным сервером (?net=mock) — всегда ссылка на этот же адрес: два окна на одном компьютере.
+  const base = NET.mode() === 'mock' ? '' : CONFIG.net.tgAppLink;
   if (base) return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'startapp=' + kind + code;
   return location.href.split(/[?#]/)[0] + '?' + kind + '=' + code + (NET.mode() === 'mock' ? '&net=mock' : '');
 }
