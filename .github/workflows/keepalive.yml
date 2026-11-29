@@ -1,0 +1,16 @@
+# Ристалище: раз в день стучится в базу Supabase, чтобы бесплатный проект не уснул от недели тишины.
+# Ключ публичный, не секрет. Функция только читает: вызова с таким кодом нет, ответ «not_found».
+name: Не дать базе уснуть
+on:
+  schedule:
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Запрос к базе Ристалища
+        run: |
+          curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/rest/v1/rpc/arena_duel_peek" \
+            -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Content-Type: application/json" -d '{"p_code":"ZZZZZZ"}'

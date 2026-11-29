@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#17120f">
+<title>Ристалище</title>
+<meta name="description" content="Бойцовская игра: создай бойца и дерись с друзьями по ходам — тайно выбираешь, куда бить и что закрыть.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ристалище">
+<meta property="og:description" content="Бои с друзьями в Telegram: тайно выбираешь, куда бить и что закрыть.">
+<meta property="og:url" content="https://rust-hack.github.io/ristalishche/">
+<meta property="og:image" content="https://rust-hack.github.io/ristalishche/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#17120f; --panel:#251d18; --panel2:#33281f; --line:#5a4633;
+  --text:#f3e8d6; --muted:#cdbba1; --bronze:#d39a4a; --btn-text:#1a110a;
+  --red:#b8341f; --on-red:#ffffff; --steel:#6cc0b8; --on-steel:#0e1d1c; --good:#9bd67a;
+  --font:-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(120% 70% at 50% 0%,#2c2119 0%,var(--bg) 60%) var(--bg);color:var(--text);
+  font:16px/1.4 var(--font);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-text-size-adjust:100%}
+#wrap{max-width:540px;margin:0 auto;padding:0 12px 18px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px}
+.logo{font:700 20px/1 var(--serif);letter-spacing:.5px;color:var(--bronze)}
+button{font:inherit;color:inherit}
+.btn{min-height:48px;min-width:48px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--text);
+  font:600 16px/1.2 var(--font);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.primary{background:var(--bronze);border-color:#efc27e;color:var(--btn-text);font-size:18px;min-height:52px}
+.btn.primary:disabled{background:#6f5a3a;border-color:#6f5a3a;color:#f3e8d6;opacity:1}
+.btn.block{display:block;width:100%}
+.btn.ghost{background:transparent}
+h1{font:700 24px/1.2 var(--serif);margin:6px 0 10px}
+h2{font:700 20px/1.25 var(--serif);margin:0 0 6px}
+h3{font:700 16px/1.3 var(--font);margin:0 0 6px;color:var(--muted)}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.sp{justify-content:space-between}
+.screen{display:block}
+.err{color:#ffb4a6;min-height:22px;margin:4px 0 0}
+input[type=text]{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#120d0a;color:var(--text);
+  font:600 18px/1.2 var(--font);padding:8px 12px}
+input[type=text]:focus{outline:2px solid var(--bronze);outline-offset:1px}
+label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
+.looks{display:flex;gap:10px}
+.look{width:52px;height:52px;border-radius:50%;padding:0;border:3px solid var(--line);position:relative;overflow:hidden}
+.look[aria-pressed=true]{border-color:var(--bronze);box-shadow:0 0 0 3px #d39a4a55}
+.look i{position:absolute;left:0;right:0;bottom:0;height:55%}
+.look b{position:absolute;left:50%;top:18%;width:42%;height:42%;margin-left:-21%;border-radius:50%}
+.styles{display:grid;gap:8px}
+.style{text-align:left;display:block;width:100%;padding:10px 12px}
+.style[aria-pressed=true]{border-color:var(--bronze);background:#43331f}
+.style strong{display:block;font-size:17px}
+.style span{color:var(--muted);font-weight:500}
+.stat{display:flex;align-items:center;gap:8px;min-height:52px;border-top:1px solid #3c2f24}
+.stat:first-child{border-top:0}
+.stat .nm{flex:1}
+.stat .nm small{display:block;color:var(--muted);font-size:16px}
+.stat .val{min-width:56px;text-align:center;font:700 20px/1 var(--serif)}
+.stat .val em{font:600 16px/1 var(--font);font-style:normal;color:var(--good)}
+.stat .slot{width:48px;height:48px}
+.sq{width:48px;height:48px;padding:0;font-size:24px;line-height:1}
+.bar{position:relative;height:24px;border-radius:8px;background:#0f0b09;border:1px solid var(--line);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#2f7d32;transition:width .35s}
+.bar b{position:relative;display:block;text-align:center;font:700 16px/22px var(--font);color:#fff;text-shadow:0 1px 2px #000}
+.bar.xp i{background:#8a5a1c}
+.bar.rage i{background:#b3452a}
+.bar.rage.full{box-shadow:0 0 0 2px #ffcf7a,0 0 12px #ff9a3c;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 2px #fff0c4,0 0 20px #ffb35c}}
+.hero{display:flex;gap:10px;align-items:center}
+.hero .fig{width:104px;flex:none}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.pill{background:#120d0a;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600}
+.pill.gold{color:#ffd98a}
+.opp{display:flex;align-items:center;gap:8px}
+.opp .fig{width:64px;flex:none;transform:scaleX(-1)}
+.opp .mid{flex:1;min-width:0}
+.opp .mid b{display:block;font-size:18px}
+.banner{background:#4a3414;border:1px solid #d39a4a;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:48px;padding:8px 12px;cursor:pointer;font-size:16px}
+/* бой */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:0;position:relative}
+.fname{font:700 17px/1.25 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsub{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.fcard .bar{margin-bottom:4px}
+.figwrap{position:relative;height:120px;display:flex;justify-content:center;align-items:flex-end}
+.figwrap .fig{--dx:0px;--sx:1;width:72px;transform:translateX(var(--dx)) scaleX(var(--sx));transition:transform .2s ease-out}
+.foe .figwrap .fig{--sx:-1}
+.me .fig.lunge{--dx:30px}
+.foe .fig.lunge{--dx:-30px}
+.me .fig.dodged{--dx:-22px}
+.foe .fig.dodged{--dx:22px}
+.fig.hurt svg{animation:shake .38s}
+@keyframes shake{0%{transform:translateX(0);filter:brightness(2.2) saturate(.4)}25%{transform:translateX(-5px)}50%{transform:translateX(5px);filter:brightness(1.4)}100%{transform:translateX(0);filter:none}}
+.pops{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+.pop{background:#120d0aee;border:2px solid var(--line);border-radius:10px;padding:1px 8px;font:800 16px/1.3 var(--font);white-space:nowrap;animation:popin .28s ease-out}
+.pop.k-block{color:var(--steel);border-color:var(--steel)}
+.pop.k-dodge{color:#e9eef0;border-color:#e9eef0}
+.pop.k-crit{color:#ffd0c4;border-color:#ff7a5c;background:#5a1b10}
+.pop.k-pierce{color:#ffd9a0;border-color:#ffb35c}
+.pop.k-crown{color:#2a1a00;background:#ffcf7a;border-color:#fff0c4}
+.pop.k-hit{color:#ffb4a6;border-color:#c0584a}
+@keyframes popin{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col h3{margin:0 0 4px;line-height:1.25}.col h3 span{display:block;font-weight:500}
+.zone{display:block;width:100%;min-height:44px;margin-bottom:5px;padding:6px 10px;text-align:left}
+.col.hit .zone[aria-pressed=true]{background:var(--red);border-color:#ff8a6e;color:var(--on-red)}
+.col.blk .zone[aria-pressed=true]{background:var(--steel);border-color:#b5eee8;color:var(--on-steel)}
+.zone[aria-pressed=true]::before{content:"✓ "}
+.goRow{display:flex;gap:8px;margin:2px 0 8px}
+.goRow .go{flex:1}
+.crown{flex:1;background:#4a3414;border-color:#ffcf7a;color:#ffe3aa}
+.crown[aria-pressed=true]{background:#ffcf7a;color:#2a1a00}
+.crown[hidden]{display:none}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:92px}
+.log div{margin:0 0 2px}
+.log .dim{color:var(--muted)}
+.result{text-align:center}
+.result .big{font:700 34px/1.1 var(--serif);margin:8px 0}
+.result.win .big{color:#ffd98a}.result.lose .big{color:#ffb4a6}
+.level-up{background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:10px;font:700 18px/1.3 var(--font);margin:10px 0}
+.item{display:flex;gap:8px;align-items:center;border-top:1px solid #3c2f24;padding:8px 0}
+.item:first-of-type{border-top:0}
+.item .grow b{display:block}
+.item .btn{min-width:120px}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal .card{max-width:340px;width:100%;margin:0}
+.sndbtn{min-height:44px;min-width:44px}
+.turn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px 8px;margin-bottom:8px}
+.turn .row{gap:8px}.turn b{font-size:17px}
+.turn #turnNote{flex:1;min-width:0;text-align:center;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{height:10px;border-radius:6px;background:#0f0b09;border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.tbar i{display:block;height:100%;width:100%;background:var(--bronze);transition:width .25s linear}
+.tbar.low i{background:#e0553f}
+.netnote{background:#4a1f14;border:1px solid #ff8a6e;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-weight:600}
+.linkbox{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:10px;font:600 16px/1.3 var(--font);word-break:break-all;user-select:all}
+.friend .fname{font-size:18px}.scorebox{text-align:center;min-width:72px}.score{font:700 24px/1.1 var(--serif);color:#ffd98a}
+.soon{display:block;font-size:16px;font-weight:500;color:var(--muted)}
+.toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:516px;margin:0 auto;background:#4a3414;border:1px solid var(--bronze);border-radius:12px;padding:10px 12px;font-weight:700;z-index:20}
+.toast[hidden]{display:none}
+@media (min-width:700px){body{font-size:17px}}
+body.still .pop{animation:none}body.still .fig.hurt svg{animation:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="top"><span class="logo">Ристалище</span><button class="btn sndbtn" id="snd" aria-pressed="true">Звук: вкл</button></div>
+  <main id="app"></main>
+</div>
+<div id="modal"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+'use strict';
+//#ENGINE
+/* ======================== ЧИСЛА ИГРЫ: всё здесь ======================== */
+const CONFIG = {
+  version: 1,
+  storageKey: 'ristalishche_v1',
+  zones: ['head', 'chest', 'belly', 'legs'],
+  zoneTitle: { head: 'Голова', chest: 'Грудь', belly: 'Живот', legs: 'Ноги' },
+  zoneAcc: { head: 'голову', chest: 'грудь', belly: 'живот', legs: 'ноги' },
+  zoneMul: { head: 1.25, chest: 1.0, belly: 1.0, legs: 0.8 },
+  styles: {
+    shield:  { name: 'Меч и щит', short: 'Щит', hits: 1, blocks: 2, power: 1.0,
+               info: 'Закрывает две зоны. Удар обычный.' },
+    axe:     { name: 'Секира', short: 'Секира', hits: 1, blocks: 1, power: 1.45,
+               info: 'Бьёт тяжелее всех, закрывает одну зону.' },
+    daggers: { name: 'Два кинжала', short: 'Кинжалы', hits: 2, blocks: 1, power: 0.78,
+               info: 'Два удара в две разные зоны за ход.' }
+  },
+  statNames: { str: 'Сила', agi: 'Ловкость', luck: 'Удача', sta: 'Стойкость' },
+  statHelp: { str: 'урон', agi: 'шанс увернуться', luck: 'шанс крита', sta: 'здоровье' },
+  statOrder: ['sta', 'str', 'agi', 'luck'],
+  start: { stat: 3, free: 3, perLevel: 3 },
+  hp: { base: 40, perSta: 10, perLevel: 7 },
+  dmg: { base: 4, perStr: 1.5, spread: 0.2 },
+  dodge: { base: 0.04, perAgi: 0.025, perFoeAgi: 0.01, min: 0.02, max: 0.35 },
+  crit: { base: 0.04, perLuck: 0.025, perFoeLuck: 0.01, min: 0.02, max: 0.35, mult: 2 },
+  pierce: 0.5,
+  rage: { max: 100, perDmgPct: 0.8, perBlock: 15, crownMul: 1.5 },
+  reward: { winXp: 30, winXpPerLvl: 10, winGold: 10, winGoldPerLvl: 5, loseXp: 10, loseGold: 0, drawFactor: 0.5 },
+  levelXp: [0, 0, 100, 250, 450, 700], // levelXp[L] = опыт, с которого начинается уровень L
+  levelStep: 300,                      // дальше +300 за уровень
+  koMargin: 1.5, // оба упали в одном ходе: ничья, только если «перебор» урона у них отличается не больше чем на столько здоровья (Infinity = чистый канон)
+  maxRounds: 40,
+  bot: { hitWeights: { head: 0.30, chest: 0.25, belly: 0.25, legs: 0.20 }, smartChance: 0.5, memory: 3 },
+  evenAlloc: ['sta', 'str', 'agi', 'luck'],
+  slots: { helm: 'Шлем', armor: 'Доспех', amulet: 'Амулет' },
+  items: [
+    { id: 'helm1',  slot: 'helm',   name: 'Кожаный шлем',     price: 30,  bonus: { sta: 1 } },
+    { id: 'helm2',  slot: 'helm',   name: 'Бронзовый шлем',   price: 100, bonus: { sta: 2 } },
+    { id: 'armor1', slot: 'armor',  name: 'Стёганый кафтан',  price: 50,  bonus: { hp: 12 } },
+    { id: 'armor2', slot: 'armor',  name: 'Чешуйчатый доспех', price: 150, bonus: { hp: 24 } },
+    { id: 'amu1',   slot: 'amulet', name: 'Заячья лапка',     price: 40,  bonus: { luck: 1 } },
+    { id: 'amu2',   slot: 'amulet', name: 'Жук-бронзовка',    price: 120, bonus: { str: 1, agi: 1 } }
+  ],
+  looks: [
+    { name: 'Охра',   skin: '#e8b98f', hair: '#5a3418', cloak: '#a8412c', trim: '#d39a4a', acc: 'none' },
+    { name: 'Хвоя',   skin: '#c78f62', hair: '#231a14', cloak: '#3f7a52', trim: '#c9d27a', acc: 'none' },
+    { name: 'Лазурь', skin: '#f1cfae', hair: '#d9993a', cloak: '#3a5f9c', trim: '#e8e0d0', acc: 'none' },
+    { name: 'Сумрак', skin: '#8a5a3c', hair: '#e8e0d0', cloak: '#6a4a8c', trim: '#d39a4a', acc: 'none' }
+  ],
+  ladder: [
+    { id: 'gvozd', name: 'Гвоздь',        level: 1, style: 'daggers',
+      alloc: { luck: .3, agi: .3, str: .2, sta: .2 },
+      look: { skin: '#d9a67a', hair: '#7a2f1c', cloak: '#6b6258', trim: '#b9ae9d', acc: 'none' } },
+    { id: 'olha',  name: 'Рыжая Ольха',   level: 2, style: 'shield',
+      alloc: { sta: .35, str: .25, agi: .2, luck: .2 },
+      look: { skin: '#f0c9a5', hair: '#c24a1e', cloak: '#2f6b63', trim: '#e8c07a', acc: 'braid' } },
+    { id: 'pepel', name: 'Брат Пепел',    level: 3, style: 'axe',
+      alloc: { str: .4, sta: .3, agi: .15, luck: .15 },
+      look: { skin: '#b9a999', hair: null, cloak: '#4a4642', trim: '#8a8a8a', acc: 'hood' } },
+    { id: 'hort',  name: 'Тяжёлый Хорт',  level: 4, style: 'shield',
+      alloc: { sta: .4, str: .3, agi: .1, luck: .2 },
+      look: { skin: '#b57b55', hair: '#1a120c', cloak: '#8b5a2b', trim: '#d39a4a', acc: 'helm' } },
+    { id: 'vran',  name: 'Чемпион Вран',  level: 5, style: 'daggers',
+      alloc: { agi: .3, luck: .3, str: .2, sta: .2 },
+      look: { skin: '#9c7a63', hair: '#0e0e12', cloak: '#1e1e2a', trim: '#e0553f', acc: 'crown' } }
+  ],
+  endlessNames: ['Серый Лис', 'Карга Ночь', 'Кузнец Добран', 'Бродяга Тин', 'Ледяной Марк', 'Весна-Гроза', 'Глухарь', 'Мышь-Воровка'],
+  ui: { lunge: 260, settle: 520, endDelay: 1300 },
+  // Бои с друзьями (0.2). Пока url и key пустые и нет ?net=mock — кнопки боёв с друзьями пишут «Скоро».
+  // Сюда вписывают адрес проекта Supabase и ПУБЛИЧНЫЙ ключ (sb_publishable_…). Секретный ключ сюда не класть никогда.
+  net: { url: 'https://prbdvcqzzvsrbgmsiwoe.supabase.co', key: 'sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh', tgAppLink: '', pollMs: 1500, timeoutMs: 8000 }, // tgAppLink: https://t.me/<бот>/<приложение> (без ?startapp)
+  duel: { turnMs: 30000, waitMs: 600000, maxMiss: 2, dailyReward: 5, cloudKey: 'ristalishche_me' }
+};
+
+/* ---------- случайные числа ---------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let RNG = Math.random;
+function seed(n) { RNG = mulberry32(n >>> 0); return RNG; }
+const rnd = () => RNG();
+
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+/* ---------- уровни ---------- */
+function xpForLevel(L) { // опыт, с которого начинается уровень L
+  if (L <= 1) return 0;
+  const t = CONFIG.levelXp;
+  if (L < t.length) return t[L];
+  return t[t.length - 1] + CONFIG.levelStep * (L - (t.length - 1));
+}
+function levelForXp(xp) { let L = 1; while (xp >= xpForLevel(L + 1)) L++; return L; }
+function rewardFor(outcome, oppLevel) {
+  const R = CONFIG.reward;
+  const winXp = R.winXp + R.winXpPerLvl * oppLevel, winGold = R.winGold + R.winGoldPerLvl * oppLevel;
+  if (outcome === 'win') return { xp: winXp, gold: winGold };
+  if (outcome === 'draw') return { xp: Math.floor(winXp * R.drawFactor), gold: Math.floor(winGold * R.drawFactor) };
+  return { xp: R.loseXp, gold: R.loseGold };
+}
+
+/* ---------- боец ---------- */
+function itemById(id) { return CONFIG.items.find(i => i.id === id) || null; }
+function allocate(points, weights) { // раздача очков по весам, метод наибольших остатков
+  const keys = CONFIG.statOrder, out = {}; let used = 0; const rem = [];
+  keys.forEach((k, i) => { const raw = points * (weights[k] || 0); out[k] = Math.floor(raw); used += out[k]; rem.push([raw - out[k], -i, k]); });
+  rem.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  for (let j = 0; used < points; j++, used++) out[rem[j % rem.length][2]]++;
+  return out;
+}
+function baseStatsFor(level, weights) { // 3 + раздача очков (3 свободных + 3 за каждый уровень)
+  const pts = CONFIG.start.free + CONFIG.start.perLevel * (level - 1);
+  const add = weights ? allocate(pts, weights) : evenAdd(pts);
+  const s = {}; CONFIG.statOrder.forEach(k => { s[k] = CONFIG.start.stat + add[k]; }); return s;
+}
+function evenAdd(pts) { const o = { sta: 0, str: 0, agi: 0, luck: 0 }, ord = CONFIG.evenAlloc; for (let i = 0; i < pts; i++) o[ord[i % ord.length]]++; return o; }
+function itemTotals(items) {
+  const t = { str: 0, agi: 0, luck: 0, sta: 0, hp: 0 };
+  (items || []).forEach(id => { const it = itemById(id); if (it) for (const k in it.bonus) t[k] += it.bonus[k]; });
+  return t;
+}
+function maxHpFor(stats, level, bonusHp) { return CONFIG.hp.base + CONFIG.hp.perSta * stats.sta + CONFIG.hp.perLevel * (level - 1) + (bonusHp || 0); }
+function newFighter(o) {
+  o = o || {};
+  const level = o.level || 1, style = o.style || 'shield';
+  const base = o.base || baseStatsFor(level, null);
+  const it = itemTotals(o.items);
+  const stats = { str: base.str + it.str, agi: base.agi + it.agi, luck: base.luck + it.luck, sta: base.sta + it.sta };
+  const maxHp = maxHpFor(stats, level, it.hp);
+  return { name: o.name || 'Боец', level, style, look: o.look || CONFIG.looks[0], base: Object.assign({}, base), stats, maxHp, hp: maxHp, rage: 0, items: (o.items || []).slice(), bonusHp: it.hp };
+}
+function botFighter(def, level) {
+  const L = level || def.level;
+  return newFighter({ name: def.name, look: def.look, style: def.style, level: L, base: baseStatsFor(L, def.alloc), items: [] });
+}
+
+/* ---------- расчёт хода ---------- */
+function dodgeChance(att, def) { const D = CONFIG.dodge; return clamp(D.base + D.perAgi * def.stats.agi - D.perFoeAgi * att.stats.agi, D.min, D.max); }
+function critChance(att, def) { const C = CONFIG.crit; return clamp(C.base + C.perLuck * att.stats.luck - C.perFoeLuck * def.stats.luck, C.min, C.max); }
+
+// Один удар. kind: hit | block | pierce | dodge. Всегда тратит три случайных числа (порядок: уворот, крит, разброс).
+function resolveStrike(att, def, zone, blocked, crown, rng) {
+  rng = rng || rnd;
+  const st = CONFIG.styles[att.style];
+  const u1 = rng(), u2 = rng(), u3 = rng();
+  let dmg = (CONFIG.dmg.base + CONFIG.dmg.perStr * att.stats.str) * (1 + (u3 * 2 - 1) * CONFIG.dmg.spread) * st.power * CONFIG.zoneMul[zone];
+  const ev = { zone, kind: 'hit', dmg: 0, crit: false, crown: !!crown };
+  if (crown) { ev.dmg = Math.max(1, Math.round(dmg * CONFIG.rage.crownMul)); return ev; } // коронный: ни блока, ни уворота, ни крита
+  if (u1 < dodgeChance(att, def)) { ev.kind = 'dodge'; return ev; }
+  const crit = u2 < critChance(att, def);
+  ev.crit = crit;
+  if (crit) dmg *= CONFIG.crit.mult;
+  if (blocked) {
+    if (crit) { ev.kind = 'pierce'; ev.dmg = Math.max(1, Math.round(dmg * CONFIG.pierce)); }
+    else ev.kind = 'block';
+    return ev;
+  }
+  ev.dmg = Math.max(1, Math.round(dmg));
+  return ev;
+}
+function normMove(f, mv) {
+  const st = CONFIG.styles[f.style], Z = CONFIG.zones;
+  mv = mv || {};
+  const pick = (arr, n) => {
+    const out = [];
+    (arr || []).forEach(z => { if (Z.includes(z) && !out.includes(z) && out.length < n) out.push(z); });
+    for (const z of Z) if (out.length < n && !out.includes(z)) out.push(z);
+    return out;
+  };
+  return { hit: pick(mv.hit, st.hits), block: pick(mv.block, st.blocks), crown: !!mv.crown && f.rage >= CONFIG.rage.max };
+}
+// Ход одновременный. moves = { a:{hit:[..],block:[..],crown:bool}, b:{...} }. Меняет a и b (hp, rage).
+function resolveRound(a, b, moves, rng) {
+  rng = rng || rnd;
+  const ma = normMove(a, moves.a), mb = normMove(b, moves.b), events = [];
+  const strike = (att, def, mv, dmv, by) => mv.hit.forEach(z => { const e = resolveStrike(att, def, z, dmv.block.includes(z), mv.crown, rng); e.by = by; events.push(e); });
+  strike(a, b, ma, mb, 'a'); strike(b, a, mb, ma, 'b');
+  const startHp = { a: a.hp, b: b.hp }, took = { a: 0, b: 0 }, blocks = { a: 0, b: 0 };
+  events.forEach(e => { const t = e.by === 'a' ? 'b' : 'a'; took[t] += e.dmg; if (e.kind === 'block') blocks[t]++; });
+  const R = CONFIG.rage;
+  [['a', a, ma], ['b', b, mb]].forEach(([k, f, mv]) => {
+    f.hp = Math.max(0, f.hp - took[k]);
+    if (mv.crown) f.rage = 0;
+    f.rage = Math.min(R.max, f.rage + took[k] / f.maxHp * 100 * R.perDmgPct + blocks[k] * R.perBlock);
+  });
+  const over = a.hp <= 0 || b.hp <= 0;
+  let winner = !over ? null : (a.hp <= 0 && b.hp <= 0) ? 'draw' : (b.hp <= 0 ? 'a' : 'b');
+  let saved = false;
+  if (winner === 'draw') { // перебор = на сколько здоровья ушло ниже нуля
+    const da = took.a - startHp.a, db = took.b - startHp.b;
+    if (Math.abs(da - db) > CONFIG.koMargin) { winner = da < db ? 'a' : 'b'; (winner === 'a' ? a : b).hp = 1; saved = true; }
+  }
+  return { events, moves: { a: ma, b: mb }, took, blocks, over, winner, saved };
+}
+
+/* ---------- бот ---------- */
+function pickWeighted(rng, weights, n) {
+  const left = CONFIG.zones.slice(), out = [];
+  while (out.length < n && left.length) {
+    const tot = left.reduce((s, z) => s + weights[z], 0); let r = rng() * tot, i = 0;
+    for (; i < left.length - 1; i++) { r -= weights[left[i]]; if (r < 0) break; }
+    out.push(left.splice(i, 1)[0]);
+  }
+  return out;
+}
+// history = список прошлых ударов соперника: [[зона,...], ...]
+function botMove(me, foe, history, rng) {
+  rng = rng || rnd;
+  const st = CONFIG.styles[me.style], B = CONFIG.bot;
+  const hit = pickWeighted(rng, B.hitWeights, st.hits);
+  let block = null;
+  if (rng() < B.smartChance && history && history.length) {
+    const cnt = {}; CONFIG.zones.forEach(z => { cnt[z] = 0; });
+    history.slice(-B.memory).forEach(h => h.forEach(z => { cnt[z]++; }));
+    const ranked = CONFIG.zones.filter(z => cnt[z] > 0).map(z => [cnt[z] + rng() * 0.5, z]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
+    block = ranked.slice(0, st.blocks);
+    const rest = pickWeighted(rng, { head: 1, chest: 1, belly: 1, legs: 1 }, 4).filter(z => !block.includes(z));
+    while (block.length < st.blocks) block.push(rest.shift());
+  }
+  if (!block) block = pickWeighted(rng, { head: 1, chest: 1, belly: 1, legs: 1 }, st.blocks);
+  return { hit, block, crown: me.rage >= CONFIG.rage.max };
+}
+
+/* ---------- бой бота с ботом (баланс) ---------- */
+function playBotFight(fa, fb, rng) {
+  const ha = [], hb = []; let rounds = 0, res = null;
+  while (rounds < CONFIG.maxRounds) {
+    const ma = botMove(fa, fb, hb, rng), mb = botMove(fb, fa, ha, rng);
+    res = resolveRound(fa, fb, { a: ma, b: mb }, rng); rounds++;
+    ha.push(res.moves.a.hit); hb.push(res.moves.b.hit);
+    if (res.over) break;
+  }
+  let winner = res.winner;
+  if (!res.over) { const pa = fa.hp / fa.maxHp, pb = fb.hp / fb.maxHp; winner = pa === pb ? 'draw' : pa > pb ? 'a' : 'b'; }
+  return { winner, rounds };
+}
+function simulate(styleA, styleB, n, sd, level) {
+  const rng = mulberry32((sd == null ? 1 : sd) >>> 0), L = level || 1;
+  const r = { styleA, styleB, n, level: L, a: 0, b: 0, draws: 0, rounds: 0, minRounds: 1e9, maxRounds: 0 };
+  for (let i = 0; i < n; i++) {
+    const fa = newFighter({ style: styleA, level: L, base: baseStatsFor(L, null) });
+    const fb = newFighter({ style: styleB, level: L, base: baseStatsFor(L, null) });
+    const f = playBotFight(fa, fb, rng);
+    if (f.winner === 'a') r.a++; else if (f.winner === 'b') r.b++; else r.draws++;
+    r.rounds += f.rounds; r.minRounds = Math.min(r.minRounds, f.rounds); r.maxRounds = Math.max(r.maxRounds, f.rounds);
+  }
+  r.avgRounds = r.rounds / n; r.aWin = r.a / n; r.bWin = r.b / n; r.drawRate = r.draws / n;
+  return r;
+}
+//#/ENGINE
+
+/* ======================== ПЕРЕМЕННЫЕ ======================== */
+const $ = s => document.querySelector(s);
+const qs = location.search;
+const TEST = /[?&]test=1\b/.test(qs);
+const PARAM = k => { const m = new RegExp('[?&]' + k + '=([^&]*)').exec(qs); return m ? decodeURIComponent(m[1]) : ''; };
+const IN_TG = !TEST && /tgWebAppData=/.test(location.hash + location.search);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const TAG = PARAM('me').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12), SUF = TAG ? '_' + TAG : '', SKEY = CONFIG.storageKey + SUF;
+const G = { P: null, screen: 'create', F: null, sel: 0, res: null, endless: null, draft: null, sound: true, tgName: '', nameTouched: false, fast: TEST,
+  D: null, link: null, linkInfo: null, friends: undefined, friendsErr: '', inbox: [], net: { bad: '' }, lastShare: null, toastText: '' };
+let saveEnabled = !TEST || PARAM('keep') === '1', storageImpl = null;
+
+/* ======================== СОХРАНЕНИЕ ======================== */
+function getStore() {
+  if (storageImpl) return storageImpl;
+  try { return window.localStorage || null; } catch (_) { return null; }
+}
+function sanitizeSave(d) {
+  if (!d || typeof d !== 'object' || !d.base || !CONFIG.styles[d.style]) return null;
+  const num = (x, lo, hi, def) => (typeof x === 'number' && isFinite(x)) ? clamp(Math.floor(x), lo, hi) : def;
+  const base = {}; CONFIG.statOrder.forEach(k => { base[k] = num(d.base[k], 1, 99, 3); });
+  const owned = Array.isArray(d.owned) ? d.owned.filter(id => itemById(id)) : [];
+  const equip = { helm: null, armor: null, amulet: null };
+  if (d.equip) for (const s in equip) if (owned.includes(d.equip[s]) && itemById(d.equip[s]).slot === s) equip[s] = d.equip[s];
+  const xp = num(d.xp, 0, 1e7, 0);
+  const name = cleanName(d.name) || 'Боец';
+  return { name, look: num(d.look, 0, CONFIG.looks.length - 1, 0), style: d.style, base, free: num(d.free, 0, 999, 0), xp, level: levelForXp(xp),
+           gold: num(d.gold, 0, 1e7, 0), owned, equip, ladder: num(d.ladder, 0, CONFIG.ladder.length, 0), wins: num(d.wins, 0, 1e6, 0), losses: num(d.losses, 0, 1e6, 0),
+           draws: num(d.draws, 0, 1e6, 0), sound: d.sound !== false,
+           done: Array.isArray(d.done) ? d.done.filter(x => typeof x === 'string' && /^[A-Z2-9]{6}$/.test(x)).slice(-10) : [] };
+}
+function loadSave() {
+  try { const st = getStore(); if (!st) return null; const raw = st.getItem(SKEY); if (!raw) return null; return sanitizeSave(JSON.parse(raw)); } catch (_) { return null; }
+}
+function persist() {
+  netSaveSoon();
+  if (!saveEnabled || !G.P) return false;
+  try { const st = getStore(); if (!st) return false; G.P.sound = G.sound; st.setItem(SKEY, JSON.stringify(Object.assign({ v: CONFIG.version }, G.P))); return true; } catch (_) { return false; }
+}
+function wipeSave() { try { const st = getStore(); if (st) st.removeItem(SKEY); } catch (_) {} }
+
+/* ======================== БОЕЦ ИГРОКА ======================== */
+function cleanName(s) { return String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+function equippedIds(P) { return Object.keys(P.equip).map(s => P.equip[s]).filter(Boolean); }
+function playerFighter(P) { return newFighter({ name: P.name, look: CONFIG.looks[P.look], style: P.style, level: P.level, base: P.base, items: equippedIds(P) }); }
+function newPlayer(d) {
+  return { name: d.name, look: d.look, style: d.style, base: Object.assign({}, d.base), free: d.free, xp: 0, level: 1, gold: 0, owned: [], equip: { helm: null, armor: null, amulet: null },
+           ladder: 0, wins: 0, losses: 0, draws: 0, sound: G.sound, done: [] };
+}
+function defaultDraft() {
+  return { name: G.tgName || 'Новичок', look: 0, style: 'shield', base: { str: 4, agi: 4, luck: 3, sta: 4 }, free: 0 };
+}
+function addPoint(P, stat) { if (P.free <= 0 || !(stat in P.base)) return false; P.base[stat]++; P.free--; persist(); return true; }
+function buyItem(P, id) { // купить или надеть; возвращает 'bought' | 'equipped' | 'poor' | 'none'
+  const it = itemById(id); if (!it) return 'none';
+  if (P.owned.includes(id)) { P.equip[it.slot] = id; persist(); return 'equipped'; }
+  if (P.gold < it.price) return 'poor';
+  P.gold -= it.price; P.owned.push(id); P.equip[it.slot] = id; persist(); return 'bought';
+}
+function applyResult(P, outcome, oppLevel, oppIndex, opts) {
+  const rw = opts && opts.noReward ? { xp: 0, gold: 0 } : rewardFor(outcome, oppLevel), before = P.level;
+  P.xp += rw.xp; P.gold += rw.gold;
+  P.level = levelForXp(P.xp);
+  const gained = P.level - before;
+  P.free += gained * CONFIG.start.perLevel;
+  if (outcome === 'win') P.wins++; else if (outcome === 'lose') P.losses++; else P.draws++;
+  let unlocked = null;
+  if (outcome === 'win' && oppIndex != null && oppIndex === P.ladder && P.ladder < CONFIG.ladder.length) { P.ladder++; unlocked = P.ladder; }
+  persist();
+  return { xp: rw.xp, gold: rw.gold, gained, level: P.level, points: gained * CONFIG.start.perLevel, unlocked };
+}
+function itemDesc(it) {
+  const parts = []; for (const k in it.bonus) parts.push(k === 'hp' ? '+' + it.bonus[k] + ' здоровья' : '+' + it.bonus[k] + ' ' + CONFIG.statNames[k].toLowerCase());
+  return parts.join(', ');
+}
+
+/* ======================== ВИД БОЙЦОВ (SVG) ======================== */
+function shade(hex, f) { // затемнить (f<1) или осветлить (f>1) цвет вида #rrggbb
+  const n = parseInt(hex.slice(1), 16), c = i => clamp(Math.round(((n >> i) & 255) * f), 0, 255);
+  return '#' + [16, 8, 0].map(i => c(i).toString(16).padStart(2, '0')).join('');
+}
+function weaponSVG(style) {
+  const steel = '#cfd6da', wood = '#6b4423', bronze = '#d39a4a';
+  if (style === 'shield') {
+    return `<path d="M8 60 L30 60 L30 84 Q19 100 8 84 Z" fill="#7a4b25" stroke="${bronze}" stroke-width="2.5"/><circle cx="19" cy="74" r="4.5" fill="#e0553f" stroke="${bronze}"/>
+      <g transform="translate(79 75) rotate(24)"><rect x="-2.2" y="-42" width="4.4" height="42" rx="1" fill="${steel}"/><path d="M-2.2 -42 L0 -48 L2.2 -42Z" fill="${steel}"/><rect x="-8" y="-4" width="16" height="4.5" rx="2" fill="${bronze}"/><rect x="-1.8" y="0" width="3.6" height="8" fill="${wood}"/></g>`;
+  }
+  if (style === 'axe') {
+    return `<g transform="translate(79 77) rotate(16)"><rect x="-2.4" y="-56" width="4.8" height="78" rx="2" fill="${wood}"/>
+      <path d="M2 -54 Q26 -58 26 -36 Q26 -18 2 -22 Z" fill="${steel}" stroke="#8f989d" stroke-width="1.5"/><path d="M-2 -52 Q-12 -48 -12 -40 Q-12 -32 -2 -28 Z" fill="#9aa4a9"/></g>`;
+  }
+  return `<g transform="translate(80 76) rotate(32)"><rect x="-2" y="-28" width="4" height="28" rx="1" fill="${steel}"/><path d="M-2 -28 L0 -34 L2 -28Z" fill="${steel}"/><rect x="-6" y="-3" width="12" height="4" rx="2" fill="${bronze}"/><rect x="-1.6" y="1" width="3.2" height="7" fill="${wood}"/></g>
+    <g transform="translate(22 76) rotate(-32)"><rect x="-2" y="-28" width="4" height="28" rx="1" fill="${steel}"/><path d="M-2 -28 L0 -34 L2 -28Z" fill="${steel}"/><rect x="-6" y="-3" width="12" height="4" rx="2" fill="${bronze}"/><rect x="-1.6" y="1" width="3.2" height="7" fill="${wood}"/></g>`;
+}
+function accessorySVG(L) {
+  switch (L.acc) {
+    case 'hood': return `<path d="M34 40 Q32 15 50 15 Q68 15 66 40 Q60 26 50 26 Q40 26 34 40Z" fill="${L.cloak}" stroke="${shade(L.cloak, .6)}" stroke-width="1.5"/><path d="M36 54 Q50 62 64 54 L60 48 Q50 54 40 48Z" fill="${L.cloak}"/>`;
+    case 'helm': return `<path d="M36 33 Q36 17 50 17 Q64 17 64 33 L60 33 Q60 24 50 24 Q40 24 40 33Z" fill="#aab3b8" stroke="#6c757a" stroke-width="1.5"/><rect x="48" y="24" width="4" height="12" fill="#aab3b8"/><path d="M50 15 L50 9" stroke="#e0553f" stroke-width="3" stroke-linecap="round"/>`;
+    case 'crown': return `<path d="M38 22 L40 10 L45 18 L50 8 L55 18 L60 10 L62 22Z" fill="#e8b84a" stroke="#a97a1c" stroke-width="1.5"/>`;
+    case 'braid': return `<path d="M62 32 Q70 44 64 60" stroke="${L.hair}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="64" cy="61" r="2.6" fill="${L.trim}"/>`;
+    case 'horns': return `<path d="M38 24 Q30 18 32 8 Q40 14 42 22Z M62 24 Q70 18 68 8 Q60 14 58 22Z" fill="#e8e0d0"/>`;
+    default: return '';
+  }
+}
+function figureSVG(look, style) {
+  const L = look, dark = shade(L.cloak, .62), pants = shade(L.cloak, .45);
+  const hair = L.hair ? `<path d="M36.5 35 Q36 19 50 19 Q64 19 63.5 35 Q58 27 50 28 Q42 27 36.5 35Z" fill="${L.hair}"/>` : '';
+  return `<svg viewBox="0 0 100 140" aria-hidden="true" focusable="false">
+    <ellipse cx="50" cy="130" rx="30" ry="5" fill="#000" opacity=".35"/>
+    <path d="M35 52 Q50 46 65 52 L76 120 Q50 132 24 120 Z" fill="${dark}" stroke="${L.trim}" stroke-width="1.6"/>
+    <rect x="39" y="94" width="9" height="28" rx="3" fill="${pants}"/><rect x="52" y="94" width="9" height="28" rx="3" fill="${pants}"/>
+    <rect x="36" y="118" width="13" height="8" rx="3" fill="#2b1d14"/><rect x="51" y="118" width="13" height="8" rx="3" fill="#2b1d14"/>
+    <path d="M36 56 L24 74" stroke="${L.cloak}" stroke-width="8" stroke-linecap="round"/><circle cx="23" cy="75" r="4.6" fill="${L.skin}"/>
+    <path d="M34 54 Q50 47 66 54 L64 96 Q50 100 36 96 Z" fill="${L.cloak}" stroke="${shade(L.cloak, .6)}" stroke-width="1.5"/>
+    <rect x="35" y="85" width="30" height="6" rx="2" fill="${L.trim}"/><rect x="47" y="84" width="6" height="8" rx="1.5" fill="#f1d28a"/>
+    <path d="M64 56 L78 74" stroke="${L.cloak}" stroke-width="8" stroke-linecap="round"/><circle cx="79" cy="75" r="4.6" fill="${L.skin}"/>
+    ${weaponSVG(style)}
+    <rect x="45" y="44" width="10" height="9" fill="${L.skin}"/>
+    <circle cx="50" cy="35" r="14" fill="${L.skin}"/>${hair}
+    <circle cx="45" cy="36" r="1.9" fill="#1a1410"/><circle cx="55" cy="36" r="1.9" fill="#1a1410"/><path d="M46 43 Q50 45.5 54 43" stroke="#3a2418" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${accessorySVG(L)}
+  </svg>`;
+}
+
+/* ======================== ЗВУК И ВИБРАЦИЯ ======================== */
+let AC = null;
+function audioInit() {
+  if (TEST || !G.sound) return;
+  try {
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
+    if (AC && AC.state === 'suspended') AC.resume();
+  } catch (_) { AC = null; }
+}
+function tone(f, d, type, vol, slideTo, delay) {
+  if (!AC || !G.sound) return;
+  try {
+    const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + d);
+    g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (_) {}
+}
+function noise(d, vol, delay) {
+  if (!AC || !G.sound) return;
+  try {
+    const t = AC.currentTime + (delay || 0), n = Math.max(1, Math.floor(AC.sampleRate * d)), buf = AC.createBuffer(1, n, AC.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf; g.gain.value = vol || .2; s.connect(g); g.connect(AC.destination); s.start(t);
+  } catch (_) {}
+}
+function sfx(k) {
+  if (TEST || !AC) return;
+  if (k === 'hit') { noise(.12, .25); tone(150, .14, 'triangle', .3, 60); }
+  else if (k === 'block') { tone(900, .12, 'square', .09, 600); tone(1350, .1, 'square', .06, 900, .02); }
+  else if (k === 'crit') { noise(.18, .3); tone(220, .2, 'sawtooth', .22, 70); tone(1100, .2, 'triangle', .12, 1700, .05); }
+  else if (k === 'dodge') { tone(500, .16, 'sine', .1, 1200); }
+  else if (k === 'win') { [392, 494, 587, 784].forEach((f, i) => tone(f, .22, 'triangle', .16, 0, i * .13)); }
+  else if (k === 'lose') { [330, 262, 196].forEach((f, i) => tone(f, .3, 'sawtooth', .1, 0, i * .18)); }
+  else if (k === 'click') { tone(660, .05, 'square', .04); }
+}
+const TG = { on: false, app: null, user: null };
+function buzz(kind) {
+  if (TEST) return;
+  if (TG.on) { const h = TG.app.HapticFeedback; if (!h) return; try { if (kind === 'ok') h.notificationOccurred('success'); else if (kind === 'err') h.notificationOccurred('error'); else h.impactOccurred(kind || 'light'); } catch (_) {} }
+  else if (navigator.vibrate) { try { navigator.vibrate(kind === 'heavy' ? 40 : kind === 'ok' ? [20, 40, 20] : 12); } catch (_) {} }
+}
+function renderSound() { const b = $('#snd'); b.textContent = G.sound ? 'Звук: вкл' : 'Звук: выкл'; b.setAttribute('aria-pressed', G.sound ? 'true' : 'false'); b.hidden = TEST; }
+
+/* ======================== ЭКРАНЫ ======================== */
+function statRows(P, mode) { // mode: 'create' (+ и −), 'camp' (только +)
+  const it = itemTotals(equippedIds(P && P.equip ? P : { equip: {} }));
+  return CONFIG.statOrder.map(k => {
+    const bonus = mode === 'camp' ? it[k] : 0;
+    const minus = mode === 'create' ? `<button class="btn sq" data-act="dec" data-s="${k}" aria-label="Меньше: ${CONFIG.statNames[k]}" ${P.base[k] <= CONFIG.start.stat ? 'disabled' : ''}>−</button>` : '';
+    const plus = (mode === 'create' || P.free > 0) ? `<button class="btn sq" data-act="inc" data-s="${k}" aria-label="Больше: ${CONFIG.statNames[k]}" ${P.free <= 0 ? 'disabled' : ''}>+</button>` : '<span class="slot"></span>';
+    return `<div class="stat"><div class="nm">${CONFIG.statNames[k]}<small>${CONFIG.statHelp[k]}</small></div>${minus}<div class="val">${P.base[k] + bonus}${bonus ? ` <em>+${bonus}</em>` : ''}</div>${plus}</div>`;
+  }).join('');
+}
+function view_create() {
+  const d = G.draft;
+  const looks = CONFIG.looks.map((l, i) => `<button class="btn look" data-act="look" data-i="${i}" aria-pressed="${d.look === i}" aria-label="Облик: ${l.name}"><i style="background:${l.cloak}"></i><b style="background:${l.skin}"></b></button>`).join('');
+  const styles = Object.keys(CONFIG.styles).map(k => { const s = CONFIG.styles[k]; return `<button class="btn style" data-act="style" data-k="${k}" aria-pressed="${d.style === k}"><strong>${s.name}</strong><span>${s.info}</span></button>`; }).join('');
+  return `<div class="screen" id="s-create"><h1>Создай бойца</h1>
+    <div class="card"><label for="nm">Имя (2–16 символов)</label><input type="text" id="nm" maxlength="16" autocomplete="off" value="${esc(d.name)}"><p class="err" id="nmerr" role="alert"></p></div>
+    <div class="card"><div class="row"><div class="fig" style="width:96px;flex:none">${figureSVG(CONFIG.looks[d.look], d.style)}</div><div class="grow"><h3>Облик</h3><div class="looks">${looks}</div></div></div></div>
+    <div class="card"><h3>Стиль боя</h3><div class="styles">${styles}</div></div>
+    <div class="card"><div class="row sp"><h3 style="margin:0">Характеристики</h3><span class="pill">Свободных очков: ${d.free}</span></div>${statRows(d, 'create')}</div>
+    <button class="btn primary block" data-act="start">На Ристалище</button></div>`;
+}
+function oppDef(i) {
+  if (i < CONFIG.ladder.length) return CONFIG.ladder[i];
+  if (!G.endless || G.endless.forLevel !== G.P.level) {
+    const styles = Object.keys(CONFIG.styles), st = styles[Math.floor(rnd() * styles.length)];
+    const skin = ['#e8b98f', '#c78f62', '#8a5a3c', '#f1cfae'][Math.floor(rnd() * 4)], cloaks = ['#7a3b3b', '#3b6a7a', '#6b6b2f', '#5a3b7a', '#2f5a3b'];
+    G.endless = { forLevel: G.P.level, name: CONFIG.endlessNames[Math.floor(rnd() * CONFIG.endlessNames.length)], level: Math.max(G.P.level, CONFIG.ladder.length), style: st,
+      alloc: { sta: .3, str: .25, agi: .2, luck: .25 }, look: { skin, hair: ['#2a1a10', '#8a4a20', '#d9c9a0'][Math.floor(rnd() * 3)], cloak: cloaks[Math.floor(rnd() * cloaks.length)], trim: '#d39a4a', acc: ['none', 'horns', 'hood', 'helm'][Math.floor(rnd() * 4)] } };
+  }
+  return G.endless;
+}
+function maxSel(P) { return Math.min(P.ladder, CONFIG.ladder.length); } // последний открытый индекс (== длина лестницы → бесконечный режим)
+function view_camp() {
+  const P = G.P, need = xpForLevel(P.level + 1), from = xpForLevel(P.level), pf = playerFighter(P);
+  G.sel = clamp(G.sel, 0, maxSel(P));
+  const def = oppDef(G.sel), oppL = def.level, endless = G.sel >= CONFIG.ladder.length;
+  const pct = clamp((P.xp - from) / (need - from) * 100, 0, 100);
+  const soon = NET.on() ? '' : '<span class="soon">Скоро</span>';
+  const inbox = G.inbox && G.inbox.length ? `<div class="banner" id="inbox"><div>Пока тебя не было:</div>${G.inbox.map(i => `<div>${inboxLine(i)}</div>`).join('')}<button class="btn" style="margin-top:8px" data-act="inboxok">Понятно</button></div>` : '';
+  return `<div class="screen" id="s-camp">${inbox}
+    ${P.free > 0 ? `<div class="banner">Есть свободные очки: ${P.free}. Нажми «+» у нужной характеристики.</div>` : ''}
+    <div class="card"><div class="hero"><div class="fig">${figureSVG(CONFIG.looks[P.look], P.style)}</div><div class="grow">
+      <h2>${esc(P.name)}</h2><div class="muted">Уровень ${P.level} · ${CONFIG.styles[P.style].name}</div>
+      <div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div></div></div>
+      <div class="bar xp" role="img" aria-label="Опыт ${P.xp} из ${need}"><i style="width:${pct}%"></i><b>Опыт ${P.xp} / ${need}</b></div></div>
+    <div class="card">${statRows(P, 'camp')}</div>
+    <div class="card"><h3>Соперник</h3><div class="opp">
+      <button class="btn sq" data-act="prev" aria-label="Прошлый соперник" ${G.sel <= 0 ? 'disabled' : ''}>‹</button>
+      <div class="fig">${figureSVG(def.look, def.style)}</div>
+      <div class="mid"><b>${endless ? esc(def.name) + ' (бесконечный режим)' : esc(def.name)}</b><span class="muted">Уровень ${oppL} · ${CONFIG.styles[def.style].name}</span></div>
+      <button class="btn sq" data-act="next" aria-label="Следующий соперник" ${G.sel >= maxSel(P) ? 'disabled' : ''}>›</button></div></div>
+    <button class="btn primary block" data-act="fight">В бой</button>
+    <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="shop">Лавка</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="challenge">Вызвать друга${soon}</button><button class="btn block grow" data-act="friends">Друзья${soon}</button></div>
+    <div style="text-align:center;margin-top:8px"><button class="linkbtn" data-act="restart">Начать заново</button></div></div>`;
+}
+function view_shop() {
+  const P = G.P, pf = playerFighter(P);
+  const rows = Object.keys(CONFIG.slots).map(slot => {
+    const list = CONFIG.items.filter(i => i.slot === slot).map(it => {
+      const have = P.owned.includes(it.id), on = P.equip[slot] === it.id;
+      let btn;
+      if (on) btn = `<button class="btn" disabled>Надето</button>`;
+      else if (have) btn = `<button class="btn" data-act="buy" data-id="${it.id}">Надеть</button>`;
+      else if (P.gold >= it.price) btn = `<button class="btn primary" style="font-size:16px;min-height:48px" data-act="buy" data-id="${it.id}">Купить за ${it.price}</button>`;
+      else btn = `<button class="btn" disabled>Не хватает золота</button>`;
+      return `<div class="item"><div class="grow"><b>${it.name}</b><span class="muted">${itemDesc(it)} · ${it.price} зол.</span></div>${btn}</div>`;
+    }).join('');
+    return `<div class="card"><h3>${CONFIG.slots[slot]}</h3>${list}</div>`;
+  }).join('');
+  return `<div class="screen" id="s-shop"><h1>Лавка</h1>
+    <div class="card"><div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div>
+    <div class="pillrow"><span class="pill">Сила ${pf.stats.str}</span><span class="pill">Ловкость ${pf.stats.agi}</span><span class="pill">Удача ${pf.stats.luck}</span><span class="pill">Стойкость ${pf.stats.sta}</span></div></div>
+    ${rows}<button class="btn primary block" data-act="camp">В лагерь</button></div>`;
+}
+function fcard(side) {
+  const f = G.F[side];
+  return `<div class="fcard ${side}" id="fc-${side}"><div class="fname">${esc(f.name)}</div><div class="fsub">${side === 'foe' && G.F.shadow ? 'Тень · ' : ''}Ур. ${f.level} · ${CONFIG.styles[f.style].short}</div>
+    <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div>
+    <div class="figwrap"><div class="fig">${figureSVG(f.look, f.style)}</div><div class="pops"></div></div></div>`;
+}
+function view_fight() {
+  const zb = kind => CONFIG.zones.map(z => `<button class="btn zone" data-act="${kind}" data-z="${z}" aria-pressed="false">${CONFIG.zoneTitle[z]}</button>`).join('');
+  const D = G.F && G.F.duel;
+  const turn = D ? `<div class="turn" id="turn"><div class="row"><b id="turnHead">Ход 1</b><span id="turnNote"></span><b id="turnLeft">30 с</b></div><div class="tbar" id="turnBar"><i></i></div></div><p class="netnote" id="netNote" hidden>Нет связи. Бой ждёт, пропуски считает сервер.</p>` : '';
+  return `<div class="screen" id="s-fight"><div class="arena">${fcard('me')}${fcard('foe')}</div>${turn}
+    <div class="choose"><div class="col hit"><h3 id="hh"></h3>${zb('hit')}</div><div class="col blk"><h3 id="bh"></h3>${zb('block')}</div></div>
+    <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button></div>
+    <div class="log" id="log" aria-live="polite"></div>${D ? '<div style="text-align:center"><button class="linkbtn" data-act="surrender">Сдаться</button></div>' : ''}</div>`;
+}
+function view_result() {
+  const r = G.res, f = G.F, du = r.duel, sh = r.shadow;
+  const title = r.outcome === 'win' ? 'Победа!' : r.outcome === 'lose' ? 'Поражение' : 'Ничья';
+  const foe = esc(du ? du.foe : sh ? sh.name : f.foe.name);
+  let sub;
+  if (du) {
+    sub = r.outcome === 'win' ? (du.reason === 'fled' ? `${foe} сбежал с Ристалища.` : du.reason === 'surrender' ? `${foe} сдался.` : `Ты одолел: ${foe}.`)
+      : r.outcome === 'lose' ? (du.reason === 'fled' ? 'Ты два хода подряд не выбирал: это бегство с Ристалища.' : du.reason === 'surrender' ? 'Ты сдался.' : `${foe} оказался сильнее. Отыграйся!`)
+      : (du.disputed ? 'У вас разошлись итоги боя: он не засчитан.' : du.reason === 'fled' ? 'Оба сбежали с Ристалища.' : 'Оба упали разом. Награда пополам.');
+  } else if (sh) sub = r.outcome === 'win' ? `Ты победил тень: ${foe}.` : r.outcome === 'lose' ? `Тень ${foe} оказалась сильнее.` : `С тенью ${foe} вышла ничья.`;
+  else sub = r.outcome === 'win' ? `Ты одолел: ${foe}.` : r.outcome === 'lose' ? `${foe} оказался сильнее. Прокачайся и возвращайся.` : 'Оба упали разом. Награда пополам.';
+  const notes = [];
+  if (du && du.score) notes.push(`Счёт боёв с ${foe}: <b>${esc(du.score)}</b>`);
+  if ((du && du.limited) || (sh && sh.limited)) notes.push('Награда за сегодня с этим соперником закончилась: больше 5 боёв в день с одним человеком не награждаем.');
+  if ((du && du.noNet) || (sh && sh.noNet)) notes.push('Нет связи: награда за этот бой не засчитана.');
+  if (du && du.already) notes.push('Награда за этот бой уже выдана.');
+  if (sh) notes.push('Друг увидит твой результат, когда откроет игру.');
+  const buttons = du ? `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="friends">Друзья</button>`
+    : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">Ещё бой</button>`;
+  return `<div class="screen result ${r.outcome}" id="s-result"><div class="card"><div class="big">${title}</div><p>${sub}</p>
+    <div class="pillrow" style="justify-content:center"><span class="pill">Опыт: +${r.xp}</span><span class="pill gold">Золото: +${r.gold}</span></div>
+    ${r.gained > 0 ? `<div class="level-up">Новый уровень! +${r.points} очка. Теперь уровень ${r.level}.</div>` : ''}
+    ${r.unlocked != null ? `<p class="muted">${r.unlocked >= CONFIG.ladder.length ? 'Лестница пройдена. Открыт бесконечный режим.' : 'Открыт новый соперник: ' + esc(CONFIG.ladder[r.unlocked].name) + '.'}</p>` : ''}
+    ${notes.map(n => `<p class="muted">${n}</p>`).join('')}</div>
+    <div class="row">${buttons}</div></div>`;
+}
+
+/* ======================== ЭКРАНЫ БОЁВ С ДРУЗЬЯМИ ======================== */
+function quickForm() {
+  const d = G.draft;
+  const looks = CONFIG.looks.map((l, i) => `<button class="btn look" data-act="look" data-i="${i}" aria-pressed="${d.look === i}" aria-label="Облик: ${l.name}"><i style="background:${l.cloak}"></i><b style="background:${l.skin}"></b></button>`).join('');
+  const styles = Object.keys(CONFIG.styles).map(k => { const s = CONFIG.styles[k]; return `<button class="btn style" data-act="style" data-k="${k}" aria-pressed="${d.style === k}"><strong>${s.name}</strong><span>${s.info}</span></button>`; }).join('');
+  return `<div class="card"><h3>Твой боец (очки раздадутся сами)</h3><label for="nm">Имя (2–16 символов)</label><input type="text" id="nm" maxlength="16" autocomplete="off" value="${esc(d.name)}"><p class="err" id="nmerr" role="alert"></p>
+    <div class="row" style="flex-wrap:wrap"><div class="fig" style="width:80px;flex:none">${figureSVG(CONFIG.looks[d.look], d.style)}</div><div class="looks" style="flex-wrap:wrap">${looks}</div></div></div>
+    <div class="card"><h3>Стиль боя</h3><div class="styles">${styles}</div></div>`;
+}
+function view_invite() {
+  const D = G.D, url = linkFor('d', D.code);
+  return `<div class="screen" id="s-invite"><h1>Вызов брошен</h1>
+    <div class="banner" id="arrive" hidden>Соперник пришёл!</div>
+    <div class="card"><p>Отправь ссылку другу. Как только он откроет её и примет вызов, бой начнётся.</p>
+      <div class="linkbox" id="lnk">${esc(url)}</div>
+      <button class="btn primary block" style="margin-top:8px" data-act="sharelink">Отправить ссылку</button>
+      <button class="btn block" style="margin-top:8px" data-act="copylink">Скопировать ссылку</button>
+      <p class="muted" id="waitTxt" style="margin:10px 0 0">Ждём друга…</p></div>
+    <p class="netnote" id="netNote" hidden>Нет связи. Ждём, пока она вернётся.</p>
+    <button class="btn block" data-act="cancelinvite">Отменить вызов</button></div>`;
+}
+function view_join() {
+  const L = G.link || {}, I = G.linkInfo || {}, shadow = L.kind === 's';
+  let head = shadow ? 'Сразись с тенью друга' : 'Тебя вызвали на бой!', body = '', canGo = false;
+  if (shadow) { body = `<div class="card"><p>Друг зовёт сразиться с его тенью — копией бойца, за которую играет компьютер. Победишь — получишь награду, а друг попадёт в твой список «Друзья».</p></div>`; canGo = true; }
+  else if (I.loading) body = `<div class="card"><p class="muted">Смотрю, кто вызывает…</p></div>`;
+  else if (I.status === 'waiting') {
+    body = `<div class="card"><div class="opp"><div class="fig" style="transform:none">${figureSVG(CONFIG.looks[clamp(I.look | 0, 0, CONFIG.looks.length - 1)], CONFIG.styles[I.style] ? I.style : 'shield')}</div>
+      <div class="mid"><b>${esc(I.name)}</b><span class="muted">Уровень ${esc(I.level)} · ${CONFIG.styles[I.style] ? CONFIG.styles[I.style].name : ''}</span></div></div><p style="margin:8px 0 0">зовёт тебя на бой. Ход — 30 секунд.</p></div>`;
+    canGo = true;
+  } else if (I.status === 'offline') body = `<div class="card"><p>${NO_NET}</p><button class="btn block" data-act="retryjoin">Повторить</button></div>`;
+  else body = `<div class="card"><p>${esc(statusText(I.status))}</p></div>`;
+  if (I.err) body += `<p class="err">${esc(I.err)}</p>`;
+  const form = canGo && !G.P ? quickForm() : '';
+  return `<div class="screen" id="s-join"><h1>${head}</h1>${body}${form}
+    ${canGo ? `<button class="btn primary block" data-act="accept">${shadow ? 'Сразиться с тенью' : 'Принять вызов'}</button>` : ''}
+    <div style="text-align:center;margin-top:8px"><button class="linkbtn" data-act="notnow">${canGo ? 'Не сейчас' : 'В лагерь'}</button></div></div>`;
+}
+function view_friends() {
+  const list = G.friends; let body;
+  if (list === undefined) body = `<div class="card"><p class="muted">Загружаю список…</p></div>`;
+  else if (list === null) body = `<div class="card"><p>${esc(G.friendsErr || NO_NET)}</p><button class="btn block" data-act="friendsretry">Повторить</button></div>`;
+  else if (!list.length) body = `<div class="card"><p>Пока никого. Вызови друга на бой или отправь ему ссылку на свою тень.</p></div>`;
+  else body = list.map(f => `<div class="card friend"><div class="row sp"><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? CONFIG.styles[f.style].short : ''}</div></div>
+      <div class="scorebox" aria-label="Счёт боёв ${f.wins} : ${f.losses}"><div class="score">${f.wins} : ${f.losses}</div><div class="muted">счёт</div></div></div>
+      <button class="btn block" style="margin-top:6px" data-act="shadowfriend" data-c="${esc(f.code)}">Бой с тенью</button></div>`).join('');
+  return `<div class="screen" id="s-friends"><h1>Друзья</h1>
+    <div class="card"><h3>Позови на свою тень</h3><p>Кто откроет ссылку, сразу дерётся с твоей тенью и попадает к тебе в друзья.</p>
+      <button class="btn primary block" data-act="shareshadow">Отправить ссылку</button><button class="btn block" style="margin-top:8px" data-act="copyshadow">Скопировать ссылку</button></div>
+    ${body}<button class="btn block" data-act="camp">В лагерь</button></div>`;
+}
+
+/* ======================== ОТРИСОВКА ======================== */
+function render() {
+  const app = $('#app'), s = G.screen;
+  app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'invite' ? view_invite() : s === 'join' ? view_join() : s === 'friends' ? view_friends() : '';
+  if (s === 'fight') { refreshFight(); }
+  renderSound();
+}
+function go(s) { G.screen = s; render(); try { window.scrollTo(0, 0); } catch (_) {} }
+
+/* ======================== БОЙ: ЭКРАН ======================== */
+function barUpdate(card, f) {
+  const hp = $(`#fc-${card} .bar.hp`), rg = $(`#fc-${card} .bar.rage`);
+  hp.querySelector('i').style.width = (f.hp / f.maxHp * 100) + '%'; hp.querySelector('b').textContent = f.hp + '/' + f.maxHp;
+  const r = Math.floor(f.rage); rg.querySelector('i').style.width = r + '%'; rg.querySelector('b').textContent = r >= CONFIG.rage.max ? 'Ярость полная!' : 'Ярость ' + r;
+  rg.classList.toggle('full', r >= CONFIG.rage.max);
+  hp.setAttribute('role', 'img'); hp.setAttribute('aria-label', 'Здоровье ' + f.hp + ' из ' + f.maxHp);
+}
+function refreshFight(opts) {
+  const F = G.F; if (!F) return;
+  const st = CONFIG.styles[F.me.style];
+  barUpdate('me', F.me); barUpdate('foe', F.foe);
+  $('#hh').innerHTML = 'Бью<span>выбери ' + st.hits + '</span>'; $('#bh').innerHTML = 'Закрываю<span>выбери ' + st.blocks + '</span>';
+  document.querySelectorAll('#s-fight .zone').forEach(b => { const k = b.dataset.act; b.setAttribute('aria-pressed', F.pick[k].includes(b.dataset.z) ? 'true' : 'false'); });
+  const cr = $('#s-fight .crown'), can = F.me.rage >= CONFIG.rage.max;
+  if (!can) F.pick.crown = false;
+  cr.hidden = !can; cr.setAttribute('aria-pressed', F.pick.crown ? 'true' : 'false'); cr.textContent = F.pick.crown ? 'Коронный удар: включён' : 'Коронный удар';
+  let ready = F.pick.hit.length === st.hits && F.pick.block.length === st.blocks && !F.busy && !F.over;
+  const D = F.duel, wait = !!(D && !F.over && isSubmitted(D));
+  if (D) ready = ready && !wait && !!D.st && D.st.status === 'active' && D.st.round === D.applied + 1;
+  $('#s-fight .go').disabled = !ready; $('#s-fight .go').textContent = wait ? 'Ждём соперника…' : 'Ход!';
+  if (!(opts && opts.keepLog)) { if (!F.logHtml) F.logHtml = `<div>Выбери, куда бить и что закрыть, потом нажми «Ход!».</div><div class="dim">Голова бьёт сильнее всего, но её чаще закрывают.</div>`; $('#log').innerHTML = F.logHtml; }
+}
+function startFight() {
+  const P = G.P, def = oppDef(G.sel);
+  G.F = { me: playerFighter(P), foe: botFighter(def, def.level), def, idx: G.sel, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [] };
+  go('fight');
+}
+function togglePick(kind, z) {
+  const F = G.F; if (!F || F.busy || F.over || (F.duel && isSubmitted(F.duel))) return;
+  const st = CONFIG.styles[F.me.style], n = kind === 'hit' ? st.hits : st.blocks, a = F.pick[kind], i = a.indexOf(z);
+  if (i >= 0) a.splice(i, 1); else { a.push(z); while (a.length > n) a.shift(); }
+  refreshFight({ keepLog: true });
+}
+function evText(e) {
+  if (e.crown) return 'Коронный! −' + e.dmg;
+  if (e.kind === 'dodge') return 'Уворот!';
+  if (e.kind === 'block') return 'Блок!';
+  if (e.kind === 'pierce') return 'Пробил блок! −' + e.dmg;
+  if (e.crit) return 'Крит! −' + e.dmg;
+  return '−' + e.dmg;
+}
+function evClass(e) { return e.crown ? 'k-crown' : e.kind === 'dodge' ? 'k-dodge' : e.kind === 'block' ? 'k-block' : e.kind === 'pierce' ? 'k-pierce' : e.crit ? 'k-crit' : 'k-hit'; }
+function roundLog(F, res) {
+  const names = { a: 'Ты', b: F.foe.name };
+  const line = by => { const evs = res.events.filter(e => e.by === by); return `<div><b>${esc(names[by])}</b> ${by === 'a' ? 'бьёшь' : 'бьёт'}: ` + evs.map(e => `${CONFIG.zoneAcc[e.zone]} — ${evText(e)}`).join('; ') + '</div>'; };
+  const zn = arr => arr.map(z => CONFIG.zoneAcc[z]).join(', ');
+  const autoNote = ['a', 'b'].filter(k => res.auto && res.auto[k]).map(k => `<div class="dim">${k === 'a' ? 'Ты не успел' : esc(F.foe.name) + ' не успел'}: ход сделан сам, как прошлый.</div>`).join('');
+  return line('a') + line('b') + autoNote + (res.saved ? `<div><b>${res.winner === 'a' ? 'Ты устоял на волоске!' : esc(F.foe.name) + ' устоял на волоске!'}</b></div>` : '') + `<div class="dim">Закрывали: ты — ${zn(res.moves.a.block)}; ${esc(F.foe.name)} — ${zn(res.moves.b.block)}.</div>`;
+}
+function showRoundView(res, instant) {
+  const F = G.F, T = G.fast ? 0.02 : 1, U = CONFIG.ui;
+  const sides = { a: 'me', b: 'foe' };
+  const apply = () => {
+    ['me', 'foe'].forEach(s => { const p = $(`#fc-${s} .pops`); p.innerHTML = ''; });
+    res.events.forEach(e => { const tgt = e.by === 'a' ? 'foe' : 'me', p = $(`#fc-${tgt} .pops`); p.insertAdjacentHTML('beforeend', `<span class="pop ${evClass(e)}">${evText(e)}</span>`); });
+    res.events.forEach(e => { const tgt = e.by === 'a' ? 'foe' : 'me', fig = $(`#fc-${tgt} .fig`); if (e.kind === 'dodge') fig.classList.add('dodged'); else { fig.classList.add('hurt'); } });
+    const kinds = res.events.map(e => e.crown ? 'crit' : e.kind === 'dodge' ? 'dodge' : e.kind === 'block' ? 'block' : (e.crit || e.kind === 'pierce') ? 'crit' : 'hit');
+    sfx(kinds.includes('crit') ? 'crit' : kinds.includes('hit') ? 'hit' : kinds.includes('block') ? 'block' : 'dodge');
+    buzz(kinds.includes('crit') ? 'heavy' : kinds.includes('hit') ? 'medium' : 'light');
+    F.logHtml = roundLog(F, res); $('#log').innerHTML = F.logHtml;
+    refreshFight({ keepLog: true });
+  };
+  const settle = () => {
+    document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('lunge', 'dodged'));
+    document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('hurt'));
+    F.busy = false;
+    if (res.over) { F.over = true; F.tmr.push(setTimeout(finishFight, U.endDelay * T)); }
+    else if (F.duel) { duelPump(); duelEndCheck(); }
+    refreshFight({ keepLog: true }); if (F.duel) tickUI();
+  };
+  if (instant) { document.body.classList.add('still'); apply(); settle(); document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('hurt')); return; }
+  document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.add('lunge'));
+  F.tmr.push(setTimeout(() => { apply(); F.tmr.push(setTimeout(settle, U.settle * T)); }, U.lunge * T));
+}
+function playRound() {
+  const F = G.F; if (!F || F.busy || F.over) return null;
+  const st = CONFIG.styles[F.me.style];
+  if (F.pick.hit.length !== st.hits || F.pick.block.length !== st.blocks) return null;
+  F.busy = true; F.round++;
+  const mine = { hit: F.pick.hit.slice(), block: F.pick.block.slice(), crown: F.pick.crown };
+  const theirs = botMove(F.foe, F.me, F.hist.me, rnd);
+  const res = resolveRound(F.me, F.foe, { a: mine, b: theirs }, rnd);
+  F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit);
+  if (res.moves.a.crown) F.pick.crown = false;
+  F.last = res;
+  if (!res.over && F.round >= CONFIG.maxRounds) { // страховка от бесконечного боя
+    const pa = F.me.hp / F.me.maxHp, pb = F.foe.hp / F.foe.maxHp; res.over = true; res.winner = pa === pb ? 'draw' : pa > pb ? 'a' : 'b';
+  }
+  refreshFight({ keepLog: true });
+  showRoundView(res, false);
+  return res;
+}
+function finishFight() {
+  if (G.F && G.F.duel) { finishDuel(); return; }
+  if (G.F && G.F.shadow) { finishShadow(); return; }
+  const F = G.F, w = F.last.winner, outcome = w === 'a' ? 'win' : w === 'b' ? 'lose' : 'draw';
+  const r = applyResult(G.P, outcome, F.def.level, F.idx);
+  G.res = Object.assign({ outcome }, r);
+  if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
+  go('result');
+}
+function clearTimers() { if (G.F && G.F.tmr) G.F.tmr.forEach(clearTimeout); }
+
+/* ======================== ДЕЙСТВИЯ ======================== */
+function validName(s) { const n = cleanName(s); return n.length >= 2 && n.length <= 16 ? n : ''; }
+function openConfirm() {
+  $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>Начать заново?</h2><p>Боец, золото и вещи пропадут. Это нельзя отменить.</p>
+    <div class="row"><button class="btn block grow" data-act="no">Отмена</button><button class="btn block grow" style="background:var(--red);color:var(--on-red);border-color:#ff8a6e" data-act="yes">Стереть</button></div></div></div>`;
+}
+function onAct(a, el) {
+  const d = el.dataset;
+  switch (a) {
+    case 'look': G.draft.look = +d.i; render(); break;
+    case 'style': G.draft.style = d.k; render(); break;
+    case 'inc': if (G.screen === 'create') { if (G.draft.free > 0) { G.draft.base[d.s]++; G.draft.free--; } render(); } else { addPoint(G.P, d.s); render(); } break;
+    case 'dec': if (G.draft.base[d.s] > CONFIG.start.stat) { G.draft.base[d.s]--; G.draft.free++; } render(); break;
+    case 'start': {
+      const nm = validName($('#nm').value);
+      if (!nm) { $('#nmerr').textContent = 'Имя: от 2 до 16 символов.'; $('#nm').focus(); return; }
+      G.draft.name = nm; G.P = newPlayer(G.draft); G.sel = 0; persist(); go('camp'); break;
+    }
+    case 'prev': G.sel = Math.max(0, G.sel - 1); render(); break;
+    case 'next': G.sel = Math.min(maxSel(G.P), G.sel + 1); render(); break;
+    case 'fight': startFight(); break;
+    case 'again': if (G.res && G.res.shadow) startShadowFight(G.res.shadow.owner); else startFight(); break;
+    case 'challenge': actChallenge(); break;
+    case 'friends': actFriends(); break;
+    case 'friendsretry': G.friends = undefined; render(); loadFriends(); break;
+    case 'shadowfriend': actShadowFriend(d.c); break;
+    case 'shareshadow': actShareShadow(false); break;
+    case 'copyshadow': actShareShadow(true); break;
+    case 'sharelink': if (G.D) shareLink('d', G.D.code); break;
+    case 'copylink': if (G.D) { G.lastShare = { url: linkFor('d', G.D.code), how: 'copy' }; copyText(linkFor('d', G.D.code)); } break;
+    case 'cancelinvite': actCancelInvite(); break;
+    case 'accept': actAccept(); break;
+    case 'retryjoin': if (G.link) peekAndJoin(G.link); break;
+    case 'notnow': G.link = null; go(G.P ? 'camp' : 'create'); break;
+    case 'inboxok': G.inbox = []; render(); break;
+    case 'surrender': $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>Сдаться?</h2><p>Бой будет засчитан как поражение.</p><div class="row"><button class="btn block grow" data-act="surno">Продолжить бой</button><button class="btn block grow" style="background:var(--red);color:var(--on-red);border-color:#ff8a6e" data-act="suryes">Сдаться</button></div></div></div>`; break;
+    case 'surno': $('#modal').innerHTML = ''; break;
+    case 'suryes': $('#modal').innerHTML = ''; if (G.D) { const D = G.D; guarded(async () => { const st = await callMe('arena_surrender', { p_code: D.code }); onState(st); }); } break;
+    case 'shop': go('shop'); break;
+    case 'camp': G.sel = clamp(G.sel, 0, maxSel(G.P)); go('camp'); break;
+    case 'buy': buyItem(G.P, d.id); sfx('click'); render(); break;
+    case 'restart': openConfirm(); break;
+    case 'no': $('#modal').innerHTML = ''; break;
+    case 'yes': $('#modal').innerHTML = ''; resetAll(); break;
+    case 'hit': case 'block': togglePick(a, d.z); sfx('click'); break;
+    case 'crown': if (G.F && G.F.me.rage >= CONFIG.rage.max) { G.F.pick.crown = !G.F.pick.crown; refreshFight({ keepLog: true }); } break;
+    case 'go': if (G.F && G.F.duel) submitDuelMove(); else playRound(); break;
+  }
+}
+function resetAll() {
+  clearTimers(); pollStop(); duelStore(null); G.D = null; G.link = null; G.inbox = []; G.friends = undefined; wipeSave(); G.P = null; G.F = null; G.res = null; G.sel = 0; G.endless = null; G.draft = defaultDraft(); $('#modal').innerHTML = ''; go('create');
+}
+document.addEventListener('click', ev => { audioInit(); const el = ev.target.closest('[data-act]'); if (el && !el.disabled) onAct(el.dataset.act, el); });
+document.addEventListener('pointerdown', audioInit, { passive: true });
+document.addEventListener('input', ev => { if (ev.target.id === 'nm') { G.draft.name = ev.target.value; G.nameTouched = true; } });
+$('#snd').addEventListener('click', () => { G.sound = !G.sound; if (G.sound) audioInit(); renderSound(); persist(); });
+
+/* ======================== БОИ С ДРУЗЬЯМИ (0.2): СВЯЗЬ ======================== */
+/* Один объект NET с двумя реализациями: настоящий Supabase (fetch на <url>/rest/v1/rpc/<функция>) и поддельный сервер MOCK
+   (?net=mock: внутри браузера, localStorage + BroadcastChannel). Пока в CONFIG.net пусто и нет ?net=mock — режим «off»:
+   кнопки боёв с друзьями пишут «Скоро». Ответы всех функций — один jsonb-объект со словом status (так же в supabase.sql). */
+function cyrb53(str, sd) {
+  let h1 = 0xdeadbeef ^ (sd || 0), h2 = 0x41c6ce57 ^ (sd || 0);
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function seededHex(str, n) { let out = '', i = 0; while (out.length < n) out += cyrb53(str + '#' + (i++), 1).toString(16).padStart(14, '0'); return out.slice(0, n); }
+function randHex(n) {
+  try { const a = new Uint8Array(Math.ceil(n / 2)); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join('').slice(0, n); }
+  catch (_) { let s = ''; while (s.length < n) s += Math.floor(Math.random() * 16).toString(16); return s; }
+}
+function toUuid(h) { return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-8' + h.slice(17, 20) + '-' + h.slice(20, 32); }
+function hashSeed(s, r) { // зерно хода = хеш(зерно боя, номер хода)
+  let h = (s | 0) ^ Math.imul((r | 0) + 0x9E3779B9, 0x85EBCA6B);
+  h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B); h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/* ---------- личность: id + секрет, у Telegram — ещё в облаке Telegram ---------- */
+const ME = { id: '', secret: '', code: '' };
+const MEKEY = 'ristalishche_me' + SUF;
+function meValid(o) { return !!o && /^[0-9a-f-]{36}$/.test(o.id || '') && /^[0-9a-f]{32}$/.test(o.secret || ''); }
+function meStore() {
+  if (TEST && PARAM('keep') !== '1') return;
+  try { const st = getStore(); if (st) st.setItem(MEKEY, JSON.stringify({ id: ME.id, secret: ME.secret, code: ME.code })); } catch (_) {}
+}
+function meInit() {
+  if (TAG && TEST) { ME.id = toUuid(seededHex('id' + TAG, 32)); ME.secret = seededHex('sec' + TAG, 32); return; }
+  let o = null;
+  try { const st = getStore(); const raw = st && !TEST ? st.getItem(MEKEY) : null; o = raw ? JSON.parse(raw) : null; } catch (_) {}
+  if (!meValid(o)) o = { id: toUuid(randHex(32)), secret: randHex(32), code: '' };
+  ME.id = o.id; ME.secret = o.secret; ME.code = o.code || ''; meStore();
+}
+
+/* ---------- NET ---------- */
+const NET = {
+  nudge: null,
+  // В режиме проверки (?test=1) настоящая база включается только явно: &net=real (или CONFIG.net.testReal из проверки
+  // с подменённым fetch). Иначе проверки не пишут в настоящую базу.
+  mode() { const n = PARAM('net'); if (n === 'mock') return 'mock'; if (TEST && n !== 'real' && !CONFIG.net.testReal) return 'off'; return CONFIG.net.url && CONFIG.net.key ? 'real' : 'off'; },
+  on() { return this.mode() !== 'off'; },
+  call(fn, args) {
+    const m = this.mode();
+    if (m === 'mock') return MOCK.call(fn, args);
+    if (m === 'real') return realCall(fn, args);
+    return Promise.reject(new Error('off'));
+  }
+};
+function realCall(fn, args) {
+  const c = CONFIG.net, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const t = setTimeout(() => { if (ctl) ctl.abort(); }, c.timeoutMs);
+  return fetch(String(c.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: c.key, Authorization: 'Bearer ' + c.key },
+    body: JSON.stringify(args || {}),
+    signal: ctl ? ctl.signal : undefined
+  }).then(r => { clearTimeout(t); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }, e => { clearTimeout(t); throw e; });
+}
+
+/* ---------- поддельный сервер: та же логика, что в supabase.sql, функция в функцию ---------- */
+const MOCK = {
+  KEY: 'ristalishche_mock_db', offline: false, mem: null, bc: null, fn: {},
+  load() {
+    let raw = null;
+    try { raw = window.localStorage.getItem(this.KEY); } catch (_) { raw = this.mem; }
+    let db = null; try { db = raw ? JSON.parse(raw) : null; } catch (_) {}
+    return db && db.players ? db : { off: 0, players: {}, duels: {}, moves: [], friends: {}, chats: [], shadow: [], rewards: {}, seq: 0 };
+  },
+  save(db) {
+    const s = JSON.stringify(db);
+    try { window.localStorage.setItem(this.KEY, s); } catch (_) { this.mem = s; }
+    try { if (this.bc) this.bc.postMessage(1); } catch (_) {}
+  },
+  reset() { try { window.localStorage.removeItem(this.KEY); } catch (_) {} this.mem = null; },
+  advance(ms) { const db = this.load(); db.off += ms; this.save(db); },
+  call(fn, args) {
+    return new Promise((res, rej) => {
+      setTimeout(() => {
+        if (MOCK.offline) { rej(new Error('offline')); return; }
+        try {
+          const f = MOCK.fn[fn]; if (!f) throw new Error('нет функции ' + fn);
+          const db = MOCK.load(), out = f(db, args || {}); MOCK.save(db);
+          res(JSON.parse(JSON.stringify(out)));
+        } catch (e) { rej(e); }
+      }, 0);
+    });
+  },
+  direct(fn, args) { const db = this.load(), out = this.fn[fn](db, args || {}); this.save(db); return JSON.parse(JSON.stringify(out)); } // для демо-экранов
+};
+try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChannel('ristalishche_mock'); MOCK.bc.onmessage = () => { try { if (NET.nudge) NET.nudge(); } catch (_) {} }; } } catch (_) {}
+
+(function mockFunctions() {
+  const F = MOCK.fn, TURN = 30000, WAIT = 600000, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const now = db => Date.now() + db.off;
+  const hash = s => cyrb53(String(s == null ? '' : s), 7).toString(16) + cyrb53(String(s == null ? '' : s), 9).toString(16);
+  const rcode = n => { let r = ''; for (let i = 0; i < n; i++) r += ABC[Math.floor(Math.random() * 32)]; return r; };
+  const day = db => new Date(now(db) + 3 * 3600000).toISOString().slice(0, 10); // по Минску (UTC+3)
+  const O = Object.assign;
+  const ok = (x) => O({ status: 'ok' }, x || {});
+  const who = (db, id, secret) => {
+    if (!id || String(secret || '').length < 16) return 'forbidden';
+    const p = db.players[id]; if (!p) return 'no_player';
+    return p.hash === hash(secret) ? 'ok' : 'forbidden';
+  };
+  const badName = p => {
+    const map = { a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', 0: 'о', 3: 'з' };
+    const low = String(p || '').toLowerCase(), tr = low.replace(/[aceopxykmth03]/g, c => map[c]).replace(/[^а-яё]/g, '');
+    return /(хуй|хуё|хуе|хуя|пизд|ёб|ебан|ебат|ебал|ебуч|ебло|заеб|уеб|выеб|поеб|наеб|бля|сука|суки|мудак|мудил|мудо|пидор|пидар|пидр|гандон|залуп|шлюх|дроч)/.test(tr)
+        || /(fuck|shit|bitch|cunt|nigg|whore|fagg)/.test(low.replace(/[^a-z]/g, ''));
+  };
+  const ITEMS = ['helm1', 'helm2', 'armor1', 'armor2', 'amu1', 'amu2'];
+  const isInt = (x, a, b) => typeof x === 'number' && Number.isInteger(x) && x >= a && x <= b;
+  function fighterCheck(f) {
+    if (!f || typeof f !== 'object' || Array.isArray(f) || JSON.stringify(f).length > 700) return 'bad_fighter';
+    if (typeof f.name !== 'string') return 'bad_name';
+    const n = f.name;
+    if (n.length < 2 || n.length > 16 || /[<>&"'`\\]/.test(n) || n !== n.trim()) return 'bad_name';
+    if (badName(n)) return 'bad_word';
+    if (!isInt(f.look, 0, 3)) return 'bad_fighter';
+    if (!['shield', 'axe', 'daggers'].includes(f.style)) return 'bad_fighter';
+    if (!isInt(f.level, 1, 99)) return 'bad_fighter';
+    if (!f.base || typeof f.base !== 'object') return 'bad_fighter';
+    let sum = 0;
+    for (const k of ['str', 'agi', 'luck', 'sta']) { if (!isInt(f.base[k], 3, 99)) return 'bad_fighter'; sum += f.base[k]; }
+    if (sum > 15 + 3 * (f.level - 1)) return 'bad_fighter';
+    if (!Array.isArray(f.items) || f.items.length > 3 || f.items.some(e => typeof e !== 'string' || !ITEMS.includes(e))) return 'bad_fighter';
+    return 'ok';
+  }
+  const fighterClean = f => ({ name: f.name, look: f.look, style: f.style, level: f.level, base: { str: f.base.str, agi: f.base.agi, luck: f.base.luck, sta: f.base.sta }, items: f.items.slice() });
+  function moveClean(m) {
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+    for (const k of ['hit', 'block']) {
+      const a = m[k];
+      if (!Array.isArray(a) || a.length < 1 || a.length > 2) return null;
+      if (a.some(z => typeof z !== 'string' || !['head', 'chest', 'belly', 'legs'].includes(z))) return null;
+      if (new Set(a).size !== a.length) return null;
+    }
+    return { hit: m.hit.slice(), block: m.block.slice(), crown: m.crown === true };
+  }
+  const fkey = (a, b) => (a < b ? a : b) + '|' + (a < b ? b : a);
+  function friendTouch(db, a, b, source) {
+    if (a === b) return;
+    const k = fkey(a, b); if (db.friends[k]) return;
+    db.friends[k] = { p1: a < b ? a : b, p2: a < b ? b : a, w1: 0, w2: 0, draws: 0, source, last: null };
+  }
+  function score(db, a, b, res, source, sign) {
+    sign = sign == null ? 1 : sign;
+    if (a === b) return;
+    friendTouch(db, a, b, source);
+    const f = db.friends[fkey(a, b)], win = res === 'a' ? a : res === 'b' ? b : null;
+    f.w1 = Math.max(0, f.w1 + (win === f.p1 ? sign : 0));
+    f.w2 = Math.max(0, f.w2 + (win === f.p2 ? sign : 0));
+    f.draws = Math.max(0, f.draws + (res === 'draw' ? sign : 0));
+    if (sign > 0) f.last = now(db);
+  }
+  function stateJson(db, d, role) {
+    const rows = db.moves.filter(x => x.code === d.code && x.round < d.round);
+    const rounds = Array.from(new Set(rows.map(x => x.round))).sort((x, y) => x - y);
+    const moves = rounds.map(r => {
+      const a = rows.find(x => x.round === r && x.side === 'a'), b = rows.find(x => x.round === r && x.side === 'b');
+      return { round: r, a: a ? a.move : null, b: b ? b.move : null, a_auto: !!(a && a.auto), b_auto: !!(b && b.auto) };
+    });
+    const mine = db.moves.find(x => x.code === d.code && x.round === d.round && x.side === role);
+    const foe = db.moves.some(x => x.code === d.code && x.round === d.round && x.side !== role);
+    const left = d.status === 'active' ? Math.max(0, Math.floor(d.deadline - now(db))) : d.status === 'waiting' ? Math.max(0, Math.floor(d.created + WAIT - now(db))) : 0;
+    const ap = db.players[d.a_id], bp = d.b_id ? db.players[d.b_id] : null;
+    return { status: d.status, code: d.code, role, round: d.round, left_ms: left, my_moved: !!mine, foe_moved: foe, my_move: mine ? mine.move : null, moves,
+      a: { name: ap.name, code: ap.code, fighter: d.a_fighter },
+      b: bp ? { name: bp.name, code: bp.code, fighter: d.b_fighter } : null,
+      seed: d.seed, winner: d.winner, reason: d.reason, disputed: d.disputed, missed: { a: d.a_missed, b: d.b_missed } };
+  }
+  function tick(db, code) {
+    for (let g = 0; g < 200; g++) {
+      const d = db.duels[code]; if (!d) return;
+      if (d.status === 'waiting') { if (d.created < now(db) - WAIT) { d.status = 'expired'; d.reason = 'cancel'; } return; }
+      if (d.status !== 'active') return;
+      if (now(db) < d.deadline) return;
+      for (const s of ['a', 'b']) {
+        if (!db.moves.some(x => x.code === code && x.round === d.round && x.side === s)) {
+          db.moves.push({ code, round: d.round, side: s, move: {}, auto: true }); d[s + '_missed']++;
+        }
+      }
+      if (d.a_missed >= 2 || d.b_missed >= 2) {
+        d.winner = d.a_missed >= 2 && d.b_missed >= 2 ? 'draw' : d.a_missed >= 2 ? 'b' : 'a';
+        d.status = 'done'; d.reason = 'fled';
+        score(db, d.a_id, d.b_id, d.winner, 'duel');
+        return;
+      }
+      d.round++; d.deadline += TURN;
+    }
+  }
+  const roleOf = (d, id) => d.a_id === id ? 'a' : d.b_id === id ? 'b' : null;
+  const upc = c => String(c == null ? '' : c).toUpperCase();
+  const busyCode = (db, id) => { const d = Object.values(db.duels).find(x => x.status === 'active' && (x.a_id === id || x.b_id === id)); return d ? d.code : null; };
+
+  F.arena_save = (db, a) => {
+    if (!a.p_id || String(a.p_secret || '').length < 16) return { status: 'bad_secret' };
+    const err = fighterCheck(a.p_fighter); if (err !== 'ok') return { status: err };
+    const f = fighterClean(a.p_fighter), w = who(db, a.p_id, a.p_secret);
+    if (w === 'forbidden') return { status: 'forbidden' };
+    if (w === 'ok') { const p = db.players[a.p_id]; p.fighter = f; p.name = f.name; p.updated = now(db); return ok({ code: p.code }); }
+    let code; do { code = rcode(8); } while (Object.values(db.players).some(p => p.code === code));
+    db.players[a.p_id] = { id: a.p_id, hash: hash(a.p_secret), code, name: f.name, fighter: f, created: now(db), updated: now(db) };
+    return ok({ code });
+  };
+  F.arena_duel_peek = (db, a) => {
+    const code = upc(a.p_code); tick(db, code);
+    const d = db.duels[code]; if (!d) return { status: 'not_found' };
+    if (d.status !== 'waiting') return { status: d.status };
+    const p = db.players[d.a_id];
+    return { status: 'waiting', name: p.name, level: p.fighter.level, style: p.fighter.style, look: p.fighter.look, left_ms: Math.max(0, Math.floor(d.created + WAIT - now(db))) };
+  };
+  F.arena_duel_create = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    for (const k of Object.keys(db.duels)) if (db.duels[k].created < now(db) - 86400000) { delete db.duels[k]; db.moves = db.moves.filter(m => m.code !== k); }
+    Object.values(db.duels).filter(d => (d.status === 'waiting' || d.status === 'active') && (d.a_id === a.p_id || d.b_id === a.p_id)).forEach(d => tick(db, d.code));
+    const busy = busyCode(db, a.p_id); if (busy) return { status: 'busy', code: busy };
+    Object.values(db.duels).forEach(d => { if (d.a_id === a.p_id && d.status === 'waiting') { d.status = 'expired'; d.reason = 'cancel'; } });
+    let code; do { code = rcode(6); } while (db.duels[code]);
+    db.duels[code] = { code, a_id: a.p_id, b_id: null, a_fighter: db.players[a.p_id].fighter, b_fighter: null, seed: null, round: 1, deadline: null,
+      status: 'waiting', winner: null, reason: null, a_missed: 0, b_missed: 0, report_round: null, disputed: false, created: now(db) };
+    return ok({ code });
+  };
+  F.arena_duel_join = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const code = upc(a.p_code); tick(db, code);
+    const d = db.duels[code]; if (!d) return { status: 'not_found' };
+    if (d.a_id === a.p_id) return O(stateJson(db, d, 'a'), { status: d.status === 'waiting' ? 'own' : d.status });
+    if (d.b_id === a.p_id) return stateJson(db, d, 'b');
+    if (d.status === 'expired') return { status: 'expired' };
+    if (d.status !== 'waiting' || d.b_id) return { status: 'full' };
+    const busy = busyCode(db, a.p_id); if (busy) return { status: 'busy', code: busy };
+    d.b_id = a.p_id; d.b_fighter = db.players[a.p_id].fighter; d.a_fighter = db.players[d.a_id].fighter;
+    d.seed = Math.floor(Math.random() * 2147483646) + 1; d.round = 1; d.deadline = now(db) + TURN; d.status = 'active';
+    friendTouch(db, d.a_id, a.p_id, 'duel');
+    return stateJson(db, d, 'b');
+  };
+  F.arena_duel_move = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const code = upc(a.p_code); tick(db, code);
+    const d = db.duels[code]; if (!d) return { status: 'not_found' };
+    const role = roleOf(d, a.p_id); if (!role) return { status: 'not_yours' };
+    if (d.status !== 'active') return O(stateJson(db, d, role), { move_status: 'late' });
+    const mv = moveClean(a.p_move); if (!mv) return O(stateJson(db, d, role), { move_status: 'bad_move' });
+    if (a.p_round !== d.round) return O(stateJson(db, d, role), { move_status: 'wrong_round' });
+    if (db.moves.some(x => x.code === code && x.round === d.round && x.side === role)) return O(stateJson(db, d, role), { move_status: 'dup' });
+    db.moves.push({ code, round: d.round, side: role, move: mv, auto: false });
+    d[role + '_missed'] = 0;
+    if (db.moves.filter(x => x.code === code && x.round === d.round).length === 2) { d.round++; d.deadline = now(db) + TURN; }
+    return O(stateJson(db, d, role), { move_status: 'ok' });
+  };
+  F.arena_duel_state = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const code = upc(a.p_code); tick(db, code);
+    const d = db.duels[code]; if (!d) return { status: 'not_found' };
+    const role = roleOf(d, a.p_id); if (!role) return { status: 'not_yours' };
+    return stateJson(db, d, role);
+  };
+  F.arena_duel_finish = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const code = upc(a.p_code); tick(db, code);
+    const d = db.duels[code]; if (!d) return { status: 'not_found' };
+    const role = roleOf(d, a.p_id); if (!role) return { status: 'not_yours' };
+    if (!['a', 'b', 'draw'].includes(a.p_winner)) return { status: 'bad_winner' };
+    if (d.status === 'active') {
+      if (!(typeof a.p_round === 'number') || a.p_round < 1 || a.p_round >= d.round) return { status: 'bad_round' };
+      d.status = 'done'; d.winner = a.p_winner; d.reason = 'ko'; d.report_round = a.p_round;
+      score(db, d.a_id, d.b_id, a.p_winner, 'duel');
+      return { status: 'ok', winner: a.p_winner, reason: 'ko' };
+    }
+    if (d.status === 'done' && d.reason === 'ko') {
+      if (d.winner !== a.p_winner && !d.disputed) { score(db, d.a_id, d.b_id, d.winner, 'duel', -1); d.disputed = true; return { status: 'disputed', winner: d.winner, reason: 'ko' }; }
+      return { status: d.disputed ? 'disputed' : 'ok', winner: d.winner, reason: 'ko' };
+    }
+    return { status: 'already', winner: d.winner, reason: d.reason };
+  };
+  F.arena_surrender = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const code = upc(a.p_code); tick(db, code);
+    const d = db.duels[code]; if (!d) return { status: 'not_found' };
+    const role = roleOf(d, a.p_id); if (!role) return { status: 'not_yours' };
+    if (d.status === 'waiting') { d.status = 'expired'; d.reason = 'cancel'; }
+    else if (d.status === 'active') { d.status = 'done'; d.winner = role === 'a' ? 'b' : 'a'; d.reason = 'surrender'; score(db, d.a_id, d.b_id, d.winner, 'duel'); }
+    return stateJson(db, d, role);
+  };
+  F.arena_friends = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const pairs = {}; Object.values(db.friends).forEach(f => { if (f.p1 === a.p_id || f.p2 === a.p_id) { const mine = f.p1 === a.p_id; pairs[mine ? f.p2 : f.p1] = { mine: mine ? f.w1 : f.w2, theirs: mine ? f.w2 : f.w1, draws: f.draws, source: f.source, last: f.last }; } });
+    const ids = new Set(Object.keys(pairs));
+    const my = db.chats.filter(c => c.pid === a.p_id).map(c => c.chat);
+    db.chats.forEach(c => { if (c.pid !== a.p_id && my.includes(c.chat)) ids.add(c.pid); });
+    const list = Array.from(ids).slice(0, 50).filter(id => db.players[id]).map(id => {
+      const p = db.players[id], f = pairs[id];
+      return { last: f ? f.last : null, name: p.name, j: { code: p.code, name: p.name, level: p.fighter.level, style: p.fighter.style, wins: f ? f.mine : 0, losses: f ? f.theirs : 0, draws: f ? f.draws : 0, source: f ? f.source : 'chat', fighter: p.fighter } };
+    }).sort((x, y) => (y.last == null ? -1 : y.last) - (x.last == null ? -1 : x.last) || (x.name < y.name ? -1 : 1));
+    return ok({ friends: list.map(x => x.j) });
+  };
+  F.arena_shadow_get = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const o = Object.values(db.players).find(p => p.code === upc(a.p_owner_code)); if (!o) return { status: 'not_found' };
+    if (o.id === a.p_id) return { status: 'own' };
+    friendTouch(db, a.p_id, o.id, 'link');
+    return ok({ owner: { code: o.code, name: o.name, level: o.fighter.level, style: o.fighter.style, fighter: o.fighter } });
+  };
+  F.arena_shadow_report = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    if (!['win', 'lose', 'draw'].includes(a.p_result)) return { status: 'bad_result' };
+    const o = Object.values(db.players).find(p => p.code === upc(a.p_owner_code)); if (!o) return { status: 'not_found' };
+    if (o.id === a.p_id) return { status: 'own' };
+    if (db.shadow.filter(s => s.owner === o.id && s.who === a.p_id && s.at > now(db) - 86400000).length >= 50) return { status: 'limit' };
+    db.shadow.push({ owner: o.id, who: a.p_id, result: a.p_result, at: now(db), seen: false });
+    score(db, a.p_id, o.id, a.p_result === 'win' ? 'a' : a.p_result === 'lose' ? 'b' : 'draw', 'link');
+    return ok();
+  };
+  F.arena_inbox = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const mine = db.shadow.filter(s => s.owner === a.p_id && !s.seen).sort((x, y) => y.at - x.at);
+    const items = mine.slice(0, 20).map(s => ({ who: db.players[s.who].name, result: s.result, at: s.at }));
+    mine.forEach(s => { s.seen = true; });
+    return ok({ items });
+  };
+  F.arena_chat_join = (db, a) => {
+    if (typeof a.p_chat !== 'string' || !/^[0-9A-Za-z_-]{1,64}$/.test(a.p_chat)) return { status: 'bad_chat' };
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    if (db.chats.filter(c => c.pid === a.p_id).length >= 50) return { status: 'too_many' };
+    if (!db.chats.some(c => c.pid === a.p_id && c.chat === a.p_chat)) db.chats.push({ pid: a.p_id, chat: a.p_chat });
+    return ok();
+  };
+  F.arena_reward_ok = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const o = Object.values(db.players).find(p => p.code === upc(a.p_opponent)); if (!o) return { status: 'not_found' };
+    if (o.id === a.p_id) return { status: 'ok', ok: false, left: 0 };
+    const k = day(db) + '|' + a.p_id + '|' + o.id, n = db.rewards[k] || 0;
+    if (n >= CONFIG.duel.dailyReward) return { status: 'ok', ok: false, left: 0 };
+    db.rewards[k] = n + 1;
+    return { status: 'ok', ok: true, left: CONFIG.duel.dailyReward - (n + 1) };
+  };
+})();
+
+/* ======================== БОИ С ДРУЗЬЯМИ: ИГРА ======================== */
+const NO_NET = 'Нет связи. Бои с ботами работают как обычно, а бой с другом ждёт — повтори позже.';
+const SOON = 'Скоро: бои с друзьями появятся, когда игру откроют для всех.';
+const callMe = (fn, extra) => {
+  const args = () => Object.assign({ p_id: ME.id, p_secret: ME.secret }, extra || {});
+  return NET.call(fn, args()).then(r => { // сервер забыл игрока (например, базу пересоздали): записываем бойца заново и повторяем один раз
+    if (r && r.status === 'no_player' && fn !== 'arena_save' && G.P) { lastSaved = ''; return netSave().then(s => (s && s.status === 'ok' ? NET.call(fn, args()) : r)); }
+    return r;
+  });
+};
+let toastT = null;
+function toast(msg, ms) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.hidden = false; G.toastText = msg;
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 4500);
+}
+const STATUS_TEXT = {
+  not_found: 'Такого вызова нет. Попроси друга прислать ссылку ещё раз.',
+  expired: 'Вызов сгорел: друг не дождался. Попроси новую ссылку.',
+  full: 'Этот вызов уже принял кто-то другой.',
+  busy: 'У тебя уже идёт бой.',
+  bad_word: 'Имя не подходит для боёв с друзьями. Начни заново и выбери другое имя.',
+  bad_name: 'Имя не подходит для боёв с друзьями. Начни заново и выбери другое имя.',
+  bad_fighter: 'Бойца не удалось записать на сервер. Попробуй ещё раз позже.',
+  forbidden: 'Сервер не узнал тебя. Закрой игру и открой снова.',
+  no_player: 'Сервер тебя пока не знает. Попробуй ещё раз.',
+  own: 'Это твой собственный вызов.'
+};
+const statusText = s => STATUS_TEXT[s] || 'Не получилось (' + s + '). Попробуй ещё раз.';
+function netFail(e) { toast(NO_NET); return null; }
+
+/* ---------- тень игрока на сервере ---------- */
+function fighterSpec(P) { return { name: P.name, look: P.look, style: P.style, level: P.level, base: { str: P.base.str, agi: P.base.agi, luck: P.base.luck, sta: P.base.sta }, items: equippedIds(P) }; }
+function specToFighter(s) {
+  const n = v => clamp(Math.floor(+v || 0), 1, 99), b = s.base || {};
+  return newFighter({ name: cleanName(s.name) || 'Боец', look: CONFIG.looks[clamp(Math.floor(+s.look || 0), 0, CONFIG.looks.length - 1)], style: CONFIG.styles[s.style] ? s.style : 'shield',
+    level: n(s.level), base: { str: n(b.str), agi: n(b.agi), luck: n(b.luck), sta: n(b.sta) }, items: (s.items || []).filter(itemById) });
+}
+let lastSaved = '', saveTimer = null;
+function netSaveSoon() { if (!NET.on() || !G.P) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => { netSave().catch(() => {}); }, 400); }
+function netSave() {
+  if (!NET.on() || !G.P) return Promise.resolve(null);
+  const spec = fighterSpec(G.P), fp = JSON.stringify(spec);
+  if (fp === lastSaved && ME.code) return Promise.resolve({ status: 'ok', code: ME.code });
+  return callMe('arena_save', { p_fighter: spec }).then(r => {
+    if (r && r.status === 'ok') { lastSaved = fp; if (ME.code !== r.code) { ME.code = r.code; meStore(); } G.net.bad = ''; }
+    else if (r) G.net.bad = r.status;
+    return r;
+  });
+}
+
+/* ---------- ссылки ---------- */
+function linkFor(kind, code) {
+  const base = CONFIG.net.tgAppLink;
+  if (base) return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'startapp=' + kind + code;
+  return location.href.split(/[?#]/)[0] + '?' + kind + '=' + code + (NET.mode() === 'mock' ? '&net=mock' : '');
+}
+function parseLink(s) { const m = /^([ds])([A-Z2-9]{6,8})$/.exec(String(s || '')); return m ? { kind: m[1], code: m[2] } : null; }
+function linkFromUrl() {
+  let l = null;
+  ['d', 's'].forEach(k => { if (!l) { const v = PARAM(k); if (/^[A-Z2-9]{6,8}$/.test(v)) l = { kind: k, code: v }; } });
+  if (!l) { const m = /[?&#]tgWebAppStartParam=([^&]*)/.exec(location.hash + location.search); if (m) l = parseLink(decodeURIComponent(m[1])); }
+  return l;
+}
+function copyText(s) {
+  const done = () => toast('Ссылка скопирована.');
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(s).then(done, () => toast('Не удалось скопировать. Выдели ссылку и скопируй сам.')); return; } } catch (_) {}
+  try { const t = document.createElement('textarea'); t.value = s; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  catch (_) { toast('Не удалось скопировать. Выдели ссылку и скопируй сам.'); }
+}
+function shareLink(kind, code) {
+  const url = linkFor(kind, code), text = kind === 'd' ? 'Вызываю тебя на бой в «Ристалище»! Принимай:' : 'Сразись с моей тенью в «Ристалище»!';
+  G.lastShare = { url, text };
+  if (TG.on && TG.app.openTelegramLink) { try { TG.app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); G.lastShare.how = 'telegram'; return; } catch (_) {} }
+  if (navigator.share && !TEST) { G.lastShare.how = 'share'; navigator.share({ title: 'Ристалище', text, url }).catch(() => copyText(url)); return; }
+  G.lastShare.how = 'copy'; copyText(url);
+}
+
+/* ---------- живой бой: состояние ---------- */
+const DUELKEY = 'ristalishche_duel' + SUF;
+function duelStore(code) { if (!saveEnabled) return; try { const st = getStore(); if (st) { if (code) st.setItem(DUELKEY, code); else st.removeItem(DUELKEY); } } catch (_) {} }
+function duelStored() { try { const st = getStore(); return st && saveEnabled ? st.getItem(DUELKEY) : null; } catch (_) { return null; } }
+function newD(code, role) { return { code, role, st: null, applied: 0, last: { a: null, b: null }, fa: null, fb: null, seed: 0, subRound: 0, left0: 0, leftAt: 0, offline: false, rounds: [], over: null, finishing: false, arriving: false, pollT: null, tickT: null, noPoll: false }; }
+const isSubmitted = D => !!(D.st && (D.st.my_moved || D.subRound === D.st.round));
+const pollMs = () => (+PARAM('poll') > 0 ? +PARAM('poll') : CONFIG.net.pollMs);
+function pollStop() { const D = G.D; if (!D) return; clearInterval(D.pollT); clearInterval(D.tickT); D.pollT = D.tickT = null; }
+function pollStart() {
+  const D = G.D; if (!D || D.noPoll) return; pollStop();
+  D.pollT = setInterval(duelPoll, pollMs()); D.tickT = setInterval(tickUI, 250); duelPoll();
+}
+let polling = false;
+function duelPoll() {
+  const D = G.D; if (!D || polling || D.finishing || D.noPoll || (document.hidden && !TEST)) return;
+  polling = true;
+  callMe('arena_duel_state', { p_code: D.code }).then(st => { polling = false; D.offline = false; onState(st); }, () => { polling = false; D.offline = true; tickUI(); });
+}
+NET.nudge = () => duelPoll();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { duelPoll(); if (G.screen === 'camp') fetchInbox(); } });
+
+function onState(st) {
+  const D = G.D; if (!D || !st) return;
+  if (!st.role) { // not_found, no_player, forbidden, not_yours
+    if (st.status === 'no_player') { lastSaved = ''; netSave().catch(() => {}); return; }
+    pollStop(); duelStore(null); G.D = null; toast(statusText(st.status)); go('camp'); return;
+  }
+  if (D.st && st.status === D.st.status && st.round < D.st.round) return; // устаревший ответ
+  D.st = st; D.left0 = st.left_ms; D.leftAt = performance.now();
+  if (G.screen === 'invite') {
+    if (st.status === 'active' && !D.arriving) {
+      D.arriving = true; const a = $('#arrive'); if (a) a.hidden = false; sfx('win'); buzz('ok');
+      setTimeout(() => { if (G.D === D) beginDuelFight(); }, G.fast ? 30 : 1300);
+    } else if (st.status === 'expired' || st.status === 'done') { pollStop(); duelStore(null); G.D = null; toast('Вызов сгорел: друг не пришёл.'); go('camp'); }
+    else tickUI();
+    return;
+  }
+  if (G.screen === 'fight' && G.F && G.F.duel === D) { duelPump(); duelEndCheck(); refreshFight({ keepLog: true }); tickUI(); }
+}
+
+function beginDuelFight() {
+  const D = G.D, st = D.st; D.seed = st.seed; D.fa = specToFighter(st.a.fighter); D.fb = specToFighter(st.b.fighter);
+  const me = D.role === 'a' ? D.fa : D.fb, foe = D.role === 'a' ? D.fb : D.fa, foeInfo = D.role === 'a' ? st.b : st.a;
+  G.F = { me, foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false,
+    logHtml: `<div>Бой с <b>${esc(foe.name)}</b> начался. Ход — ${Math.round(CONFIG.duel.turnMs / 1000)} секунд.</div><div class="dim">Не успел — ход сделается сам, как твой прошлый.</div>`, tmr: [], duel: D, foeCode: foeInfo.code };
+  duelStore(D.code); go('fight');
+  duelPump(); duelEndCheck(); refreshFight({ keepLog: true });
+  if (!D.tickT) pollStart();
+}
+function effMove(D, side, e) {
+  const f = side === 'a' ? D.fa : D.fb; let mv;
+  if (!e[side + '_auto'] && e[side]) mv = e[side];
+  else if (D.last[side]) mv = { hit: D.last[side].hit, block: D.last[side].block, crown: false };
+  else {
+    const r = mulberry32(hashSeed(D.seed, e.round) ^ (side === 'a' ? 0x1111 : 0x2222)), st = CONFIG.styles[f.style], eq = { head: 1, chest: 1, belly: 1, legs: 1 };
+    mv = { hit: pickWeighted(r, eq, st.hits), block: pickWeighted(r, eq, st.blocks), crown: false };
+  }
+  const nm = normMove(f, mv); D.last[side] = { hit: nm.hit.slice(), block: nm.block.slice() };
+  return mv;
+}
+function computeRound(D, e) {
+  const rng = mulberry32(hashSeed(D.seed, e.round)), ma = effMove(D, 'a', e), mb = effMove(D, 'b', e);
+  const res = resolveRound(D.fa, D.fb, { a: ma, b: mb }, rng);
+  if (!res.over && e.round >= CONFIG.maxRounds) { const pa = D.fa.hp / D.fa.maxHp, pb = D.fb.hp / D.fb.maxHp; res.over = true; res.winner = pa === pb ? 'draw' : pa > pb ? 'a' : 'b'; }
+  res.auto = { a: !!e.a_auto, b: !!e.b_auto };
+  D.rounds.push({ round: e.round, events: res.events.map(x => ({ by: x.by, zone: x.zone, kind: x.kind, dmg: x.dmg, crit: x.crit, crown: x.crown })), hp: { a: D.fa.hp, b: D.fb.hp }, rage: { a: Math.floor(D.fa.rage), b: Math.floor(D.fb.rage) }, over: res.over, winner: res.winner });
+  return res;
+}
+function viewRes(res, role) {
+  if (role === 'a') return res;
+  const sw = o => ({ a: o.b, b: o.a });
+  return Object.assign({}, res, { events: res.events.map(e => Object.assign({}, e, { by: e.by === 'a' ? 'b' : 'a' })), moves: sw(res.moves), took: sw(res.took), blocks: sw(res.blocks), auto: sw(res.auto),
+    winner: res.winner === 'a' ? 'b' : res.winner === 'b' ? 'a' : res.winner });
+}
+function duelPump() {
+  const F = G.F, D = G.D; if (!F || !F.duel || F.duel !== D || F.busy || F.over || !D.st) return;
+  const pend = D.st.moves.filter(m => m.round > D.applied).sort((x, y) => x.round - y.round);
+  if (!pend.length) return;
+  const e = pend[0]; if (e.round !== D.applied + 1) return;
+  const canon = computeRound(D, e), view = viewRes(canon, D.role);
+  D.applied = e.round; F.round = e.round; F.last = view; F.busy = true;
+  F.hist.me.push(view.moves.a.hit); F.hist.foe.push(view.moves.b.hit);
+  if (view.moves.a.crown) F.pick.crown = false;
+  if (canon.over) D.over = { round: e.round, winner: canon.winner };
+  const instant = pend.length > 1 || D.restoring;
+  showRoundView(view, instant);
+  if (instant) document.body.classList.remove('still');
+}
+function duelEndCheck() {
+  const F = G.F, D = G.D; if (!F || !F.duel || F.duel !== D || F.busy || F.over || !D.st) return;
+  if (D.st.moves.some(m => m.round > D.applied)) return;
+  if (D.st.status === 'done' || D.st.status === 'expired') {
+    F.over = true; D.restoring = false;
+    const why = D.st.reason === 'fled' ? (D.st.winner === D.role ? 'Соперник сбежал с Ристалища!' : D.st.winner === 'draw' ? 'Оба сбежали с Ристалища.' : 'Ты не делал ходы два раза подряд: это бегство.') : D.st.reason === 'surrender' ? (D.st.winner === D.role ? 'Соперник сдался.' : 'Ты сдался.') : '';
+    if (why) { F.logHtml = `<div><b>${why}</b></div>`; $('#log').innerHTML = F.logHtml; }
+    F.tmr.push(setTimeout(finishFight, CONFIG.ui.endDelay * (G.fast ? 0.02 : 1)));
+  } else D.restoring = false;
+}
+function turnTexts() {
+  const D = G.D, F = G.F; if (!D || !D.st) return { head: '', note: '', left: 0 };
+  const st = D.st, left = st.status === 'active' ? Math.max(0, D.left0 - (performance.now() - D.leftAt)) : 0;
+  let note;
+  if ((F && F.over) || st.status !== 'active') note = 'Бой окончен';
+  else if ((F && F.busy) || st.round > D.applied + 1) note = 'Раскрываем ходы…';
+  else if (isSubmitted(D)) note = 'Ждём соперника…';
+  else if (st.foe_moved) note = 'Соперник выбрал';
+  else note = 'Выбери ход';
+  return { head: 'Ход ' + st.round, note, left };
+}
+function tickUI() {
+  const D = G.D; if (!D || !D.st) return;
+  const nn = $('#netNote'); if (nn) nn.hidden = !D.offline;
+  if (G.screen === 'fight' && G.F && G.F.duel === D) {
+    const t = turnTexts(), a = $('#turnHead'), b = $('#turnLeft'), c = $('#turnNote'), bar = $('#turnBar');
+    if (!a) return;
+    a.textContent = t.head; b.textContent = D.st.status === 'active' ? Math.ceil(t.left / 1000) + ' с' : '—'; c.textContent = t.note;
+    bar.firstElementChild.style.width = (D.st.status === 'active' ? clamp(t.left / CONFIG.duel.turnMs * 100, 0, 100) : 0) + '%'; bar.classList.toggle('low', t.left < 8000);
+    if (t.left <= 0 && D.st.status === 'active' && !polling) duelPoll();
+  } else if (G.screen === 'invite') {
+    const w = $('#waitTxt'); if (w && !D.arriving) { const s = Math.ceil(Math.max(0, D.left0 - (performance.now() - D.leftAt)) / 1000); w.textContent = 'Ждём друга… вызов сгорит через ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  }
+}
+function submitDuelMove() {
+  const F = G.F, D = F && F.duel; if (!D || F.busy || F.over || !D.st || D.st.status !== 'active' || isSubmitted(D) || D.st.round !== D.applied + 1) return;
+  const st = CONFIG.styles[F.me.style]; if (F.pick.hit.length !== st.hits || F.pick.block.length !== st.blocks) return;
+  const mv = { hit: F.pick.hit.slice(), block: F.pick.block.slice(), crown: !!F.pick.crown }, round = D.st.round;
+  D.subRound = round; refreshFight({ keepLog: true }); tickUI();
+  callMe('arena_duel_move', { p_code: D.code, p_round: round, p_move: mv }).then(st2 => {
+    D.offline = false;
+    if (st2.move_status && st2.move_status !== 'ok' && st2.move_status !== 'dup' && D.subRound === round) D.subRound = 0;
+    onState(st2);
+  }, () => { if (D.subRound === round) D.subRound = 0; D.offline = true; refreshFight({ keepLog: true }); tickUI(); toast(NO_NET); });
+}
+
+/* ---------- конец боя с другом ---------- */
+function retry(fn, tries) {
+  return fn().catch(e => (tries > 1 ? new Promise(r => setTimeout(r, G.fast ? 50 : 1200)).then(() => retry(fn, tries - 1)) : Promise.reject(e)));
+}
+async function finishDuel() {
+  const F = G.F, D = G.D; if (!F || !D || D.finishing) return; D.finishing = true; pollStop();
+  let st = D.st, fin = null, noNet = false;
+  try {
+    if (D.over) fin = await retry(() => callMe('arena_duel_finish', { p_code: D.code, p_round: D.over.round, p_winner: D.over.winner }), 3);
+    const s2 = await retry(() => callMe('arena_duel_state', { p_code: D.code }), 3); if (s2 && s2.role) st = s2;
+  } catch (_) { noNet = true; }
+  const canon = st.status === 'done' ? st.winner : (D.over ? D.over.winner : 'draw');
+  const disputed = !!(st.disputed || (fin && fin.status === 'disputed'));
+  const outcome = disputed || canon === 'draw' ? 'draw' : canon === D.role ? 'win' : 'lose';
+  const foeInfo = D.role === 'a' ? st.b : st.a;
+  let allow = !disputed && !noNet && !(G.P.done || []).includes(D.code), limited = false;
+  if (allow) { try { const rw = await retry(() => callMe('arena_reward_ok', { p_opponent: F.foeCode }), 2); if (!rw || !rw.ok) { allow = false; limited = true; } } catch (_) { noNet = true; allow = false; } }
+  const already = (G.P.done || []).includes(D.code);
+  const r = applyResult(G.P, outcome, F.foe.level, null, { noReward: !allow });
+  if (!already) { G.P.done = (G.P.done || []).concat(D.code).slice(-10); persist(); }
+  let score = '';
+  try { const fr = await callMe('arena_friends'); const me = fr && fr.friends && fr.friends.find(x => x.code === F.foeCode); if (me) score = me.wins + ' : ' + me.losses; } catch (_) {}
+  G.res = Object.assign({ outcome }, r, { duel: { foe: F.foe.name, reason: st.reason, role: D.role, winner: canon, score, limited, noNet, disputed, already } });
+  if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
+  duelStore(null); G.D = null; go('result');
+}
+
+/* ---------- бой с тенью ---------- */
+function startShadowFight(owner) {
+  const foe = specToFighter(owner.fighter), P = G.P;
+  G.F = { me: playerFighter(P), foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], shadow: { code: owner.code, name: owner.name, owner } };
+  go('fight');
+}
+async function finishShadow() {
+  const F = G.F, sh = F.shadow, w = F.last.winner, outcome = w === 'a' ? 'win' : w === 'b' ? 'lose' : 'draw';
+  let allow = true, limited = false, noNet = false;
+  try { await retry(() => callMe('arena_shadow_report', { p_owner_code: sh.code, p_result: outcome }), 2); } catch (_) { noNet = true; }
+  if (!noNet) { try { const rw = await retry(() => callMe('arena_reward_ok', { p_opponent: sh.code }), 2); if (!rw || !rw.ok) { allow = false; limited = true; } } catch (_) { noNet = true; } }
+  if (noNet) allow = false;
+  const r = applyResult(G.P, outcome, F.foe.level, null, { noReward: !allow });
+  G.res = Object.assign({ outcome }, r, { shadow: { name: sh.name, owner: sh.owner, limited, noNet } });
+  if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
+  go('result');
+}
+
+/* ---------- действия: вызвать, принять, друзья, тень ---------- */
+let netBusy = false;
+async function guarded(fn) { if (netBusy) return; netBusy = true; try { await fn(); } catch (e) { netFail(e); } finally { netBusy = false; } }
+function needNet() { if (NET.on()) return true; toast(SOON); return false; }
+function actChallenge() {
+  if (!needNet()) return;
+  guarded(async () => {
+    const s = await netSave(); if (!s || s.status !== 'ok') { toast(statusText(s && s.status)); return; }
+    const r = await callMe('arena_duel_create');
+    if (r.status === 'busy') { await resumeDuel(r.code); return; }
+    if (r.status !== 'ok') { toast(statusText(r.status)); return; }
+    G.D = newD(r.code, 'a'); G.D.st = { status: 'waiting', left_ms: CONFIG.duel.waitMs, moves: [] }; G.D.left0 = CONFIG.duel.waitMs; G.D.leftAt = performance.now();
+    duelStore(r.code); go('invite'); pollStart();
+  });
+}
+function actCancelInvite() {
+  const D = G.D; if (!D) { go('camp'); return; }
+  pollStop(); duelStore(null); G.D = null; go('camp');
+  callMe('arena_surrender', { p_code: D.code }).catch(() => {});
+}
+async function resumeDuel(code) {
+  try {
+    const st = await callMe('arena_duel_state', { p_code: code });
+    if (!st.role || st.status === 'expired') { duelStore(null); if (G.P && G.screen !== 'camp') go('camp'); return false; }
+    if (st.status === 'done' && G.P && (G.P.done || []).includes(code)) { duelStore(null); return false; }
+    const D = newD(code, st.role); D.st = st; D.left0 = st.left_ms; D.leftAt = performance.now(); D.restoring = true; G.D = D;
+    if (st.status === 'waiting') { go('invite'); pollStart(); } else beginDuelFight();
+    return true;
+  } catch (e) { toast(NO_NET); return false; }
+}
+function peekAndJoin(link) {
+  G.link = link; G.linkInfo = { loading: true };
+  go('join');
+  if (link.kind === 'd') {
+    NET.call('arena_duel_peek', { p_code: link.code }).then(r => { G.linkInfo = r; if (G.screen === 'join') render(); }, () => { G.linkInfo = { status: 'offline' }; if (G.screen === 'join') render(); });
+  } else {
+    G.linkInfo = { status: 'shadow' }; render();
+    if (G.P) actAccept(); // у кого уже есть боец, сразу дерётся с тенью
+  }
+}
+function actAccept() {
+  const L = G.link; if (!L) return;
+  if (!G.P) { // быстрое создание бойца: имя, облик, стиль; очки уже розданы
+    const nm = validName(($('#nm') || {}).value || G.draft.name);
+    if (!nm) { const e = $('#nmerr'); if (e) e.textContent = 'Имя: от 2 до 16 символов.'; return; }
+    G.draft.name = nm; G.P = newPlayer(G.draft); G.sel = 0; persist();
+  }
+  guarded(async () => {
+    const s = await netSave(); if (!s || s.status !== 'ok') { G.linkInfo = Object.assign({}, G.linkInfo, { err: statusText(s && s.status) }); render(); return; }
+    if (L.kind === 'd') {
+      const r = await callMe('arena_duel_join', { p_code: L.code });
+      if (r.status === 'active' || (r.role && r.status !== 'own' && r.status !== 'waiting' && r.status !== 'expired')) { G.D = newD(L.code, r.role); G.D.st = r; G.D.left0 = r.left_ms; G.D.leftAt = performance.now(); G.link = null; beginDuelFight(); return; }
+      if (r.status === 'own' || r.status === 'waiting') { G.link = null; await resumeDuel(L.code); return; }
+      if (r.status === 'busy') { G.link = null; await resumeDuel(r.code); return; }
+      G.linkInfo = Object.assign({}, G.linkInfo, { err: statusText(r.status) }); render();
+    } else {
+      const r = await callMe('arena_shadow_get', { p_owner_code: L.code });
+      if (r.status === 'ok') { G.link = null; startShadowFight(r.owner); return; }
+      if (r.status === 'own') { G.link = null; toast('Это твоя собственная тень.'); go('camp'); return; }
+      G.linkInfo = Object.assign({}, G.linkInfo, { err: r.status === 'not_found' ? 'Такого бойца нет. Попроси друга прислать ссылку ещё раз.' : statusText(r.status) }); render();
+    }
+  });
+}
+function actFriends() {
+  if (!needNet()) return;
+  G.friends = undefined; go('friends'); loadFriends();
+}
+function loadFriends() {
+  guarded(async () => {
+    try { const s = await netSave(); const r = await callMe('arena_friends'); G.friends = r.status === 'ok' ? r.friends : null; G.friendsErr = r.status === 'ok' ? '' : statusText(r.status); }
+    catch (e) { G.friends = null; G.friendsErr = NO_NET; }
+    if (G.screen === 'friends') render();
+  });
+}
+function actShadowFriend(code) {
+  const fr = (G.friends || []).find(f => f.code === code); if (!fr) return;
+  startShadowFight(fr);
+}
+function actShareShadow(copy) {
+  if (!needNet()) return;
+  (async () => {
+    const s = await netSave(); if (!s || s.status !== 'ok') { toast(statusText(s && s.status)); return; }
+    if (copy) { G.lastShare = { url: linkFor('s', ME.code), how: 'copy' }; copyText(linkFor('s', ME.code)); } else shareLink('s', ME.code);
+  })().catch(netFail);
+}
+function fetchInbox() {
+  if (!NET.on() || !G.P || !ME.code) return;
+  callMe('arena_inbox').then(r => { if (r && r.status === 'ok' && r.items.length) { G.inbox = r.items.concat(G.inbox || []).slice(0, 20); if (G.screen === 'camp') render(); } }, () => {});
+}
+function inboxLine(it) {
+  const who = esc(it.who);
+  return it.result === 'win' ? `${who} победил твою тень` : it.result === 'lose' ? `${who} проиграл твоей тени` : `${who} сыграл с твоей тенью вничью`;
+}
+let netStarted = false;
+function netStart() {
+  if (netStarted || !NET.on()) return; netStarted = true;
+  const afterSave = () => {
+    if (TG.on && TG.chat) callMe('arena_chat_join', { p_chat: TG.chat }).catch(() => {});
+    fetchInbox();
+  };
+  const l = G.link || linkFromUrl();
+  const next = async () => {
+    const stored = duelStored();
+    if (stored && G.P) { if (await resumeDuel(stored)) return; }
+    if (l && !G.D) { G.link = l; if (G.screen !== 'fight') peekAndJoin(l); }
+  };
+  if (G.P) netSave().then(r => { if (r && r.status === 'ok') afterSave(); }, () => {}).then(next, next);
+  else next();
+}
+function tgSyncIdentity() {
+  const app = TG.app, cs = app && app.CloudStorage;
+  if (!cs || (app.isVersionAtLeast && !app.isVersionAtLeast('6.9'))) { netStart(); return; }
+  try {
+    cs.getItem(CONFIG.duel.cloudKey, (err, val) => {
+      let c = null; try { c = val ? JSON.parse(val) : null; } catch (_) {}
+      if (!err && meValid(c) && c.id !== ME.id) { ME.id = c.id; ME.secret = c.secret; ME.code = c.code || ''; lastSaved = ''; meStore(); }
+      else if (!err && (!c || c.id !== ME.id)) { try { cs.setItem(CONFIG.duel.cloudKey, JSON.stringify({ id: ME.id, secret: ME.secret, code: ME.code }), () => {}); } catch (_) {} }
+      netStart();
+    });
+  } catch (_) { netStart(); }
+}
+
+/* ======================== TELEGRAM ======================== */
+function tgNameOf(u) { if (!u) return ''; const n = cleanName([u.first_name, u.last_name ? u.last_name[0] + '.' : ''].filter(Boolean).join(' ')); return n.length >= 2 ? n : cleanName(u.username || '').length >= 2 ? cleanName(u.username) : ''; }
+function tgInit(app) {
+  if (!app || TG.on) return;
+  TG.on = true; TG.app = app; TG.user = (app.initDataUnsafe || {}).user || null;
+  try { app.ready(); } catch (_) {}
+  try { app.expand(); } catch (_) {}
+  try { if (app.disableVerticalSwipes) app.disableVerticalSwipes(); } catch (_) {}
+  try { if (app.setHeaderColor) app.setHeaderColor('#17120f'); if (app.setBackgroundColor) app.setBackgroundColor('#17120f'); } catch (_) {}
+  TG.chat = (app.initDataUnsafe || {}).chat_instance ? String(app.initDataUnsafe.chat_instance).slice(0, 64) : null;
+  if (!G.link) G.link = parseLink((app.initDataUnsafe || {}).start_param) || linkFromUrl();
+  tgSyncIdentity();
+  const n = tgNameOf(TG.user); if (n) { G.tgName = n; if (G.screen === 'create' && !G.nameTouched && G.draft) { G.draft.name = n; render(); } }
+}
+if (IN_TG) {
+  if (window.Telegram && window.Telegram.WebApp) tgInit(window.Telegram.WebApp);
+  else { const sc = document.createElement('script'); sc.src = 'https://telegram.org/js/telegram-web-app.js'; sc.onload = () => tgInit(window.Telegram && window.Telegram.WebApp); document.head.appendChild(sc); }
+}
+
+/* ======================== ДЕМО-ЭКРАНЫ (для снимков и проверок, только ?test=1) ======================== */
+function demoPlayer() {
+  const P = newPlayer({ name: 'Ратибор', look: 1, style: 'shield', base: { str: 5, agi: 4, luck: 3, sta: 5 }, free: 0 });
+  P.xp = 130; P.level = levelForXp(P.xp); P.gold = 85; P.free = 2; P.ladder = 1; P.owned = ['helm1']; P.equip.helm = 'helm1'; return P;
+}
+function demo(name, o) {
+  o = o || {};
+  clearTimers(); $('#modal').innerHTML = '';
+  G.fast = true; G.draft = defaultDraft();
+  if (name === 'create') { G.P = null; go('create'); return; }
+  if (name === 'join') { G.P = null; G.link = { kind: 'd', code: 'K7M2QX' }; G.linkInfo = { status: 'waiting', name: 'Гоша-Громобой', level: 3, style: 'axe', look: 2, left_ms: 500000 }; go('join'); return; }
+  G.P = demoPlayer(); G.sel = 0;
+  if (name === 'camp') { go('camp'); return; }
+  if (name === 'shop') { G.P.gold = 120; go('shop'); return; }
+  if (name === 'fight') {
+    startFight();
+    const F = G.F; F.pick.hit = ['head']; F.pick.block = ['chest', 'belly'];
+    for (let s = o.seed || 1; s < (o.seed || 1) + 800; s++) { // ищем ход, где видно и блок, и крит/уворот
+      const a = JSON.parse(JSON.stringify(F.me)), b = JSON.parse(JSON.stringify(F.foe)), r = mulberry32(s), mb = botMove(b, a, [], r);
+      const res = resolveRound(a, b, { a: { hit: ['head'], block: ['chest', 'belly'] }, b: mb }, r);
+      const k = res.events.map(e => e.kind + (e.crit ? '+c' : ''));
+      if (k.includes('block') && (k.some(x => x.endsWith('+c')) || k.includes('dodge')) ) { seed(s); break; }
+      if (s === (o.seed || 1) + 799) seed(s - 790);
+    }
+    const mb2 = botMove(F.foe, F.me, [], rnd);
+    const res = resolveRound(F.me, F.foe, { a: { hit: ['head'], block: ['chest', 'belly'] }, b: mb2 }, rnd);
+    F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit); F.round = 1; F.last = res;
+    if (o.rage) F.me.rage = 100;
+    F.logHtml = roundLog(F, res); showRoundView(res, true);
+    return;
+  }
+  if (name === 'invite') {
+    G.D = newD('K7M2QX', 'a'); G.D.st = { status: 'waiting', left_ms: 583000, moves: [] }; G.D.left0 = 583000; G.D.leftAt = performance.now(); G.D.noPoll = true;
+    go('invite'); tickUI(); return;
+  }
+  if (name === 'friends') {
+    const fighter = (nm, st, lv) => ({ name: nm, look: 2, style: st, level: lv, base: { str: 4, agi: 4, luck: 3, sta: 4 }, items: [] });
+    G.friends = [{ code: 'ABCD2345', name: 'Гоша', level: 3, style: 'axe', wins: 3, losses: 2, draws: 0, source: 'duel', fighter: fighter('Гоша', 'axe', 3) },
+                 { code: 'EFGH6789', name: 'Маша-Гроза', level: 2, style: 'daggers', wins: 0, losses: 1, draws: 0, source: 'link', fighter: fighter('Маша-Гроза', 'daggers', 2) },
+                 { code: 'JKLM2345', name: 'Тимофей', level: 1, style: 'shield', wins: 0, losses: 0, draws: 0, source: 'chat', fighter: fighter('Тимофей', 'shield', 1) }];
+    go('friends'); return;
+  }
+  if (name === 'inbox') { G.inbox = [{ who: 'Гоша', result: 'win' }, { who: 'Маша-Гроза', result: 'lose' }]; go('camp'); return; }
+  if (name === 'duel' || name === 'duelwait' || name === 'duelresult') { demoDuel(name === 'duelwait', name === 'duelresult'); return; }
+  if (name === 'result') {
+    G.P.xp = 70; G.P.level = 1; G.P.free = 0; startFight(); const F = G.F; F.foe.hp = 0; F.last = { winner: 'a' };
+    clearTimers(); G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', F.def.level, 0)); go('result'); return;
+  }
+}
+
+function demoDuel(waiting, result) { // настоящий бой на поддельном сервере: два игрока, два раскрытых хода
+  MOCK.reset(); G.P.free = 0; G.P.owned = []; G.P.equip = { helm: null, armor: null, amulet: null };
+  const opp = { id: toUuid(seededHex('idDemoFoe', 32)), secret: seededHex('secDemoFoe', 32) };
+  MOCK.direct('arena_save', { p_id: ME.id, p_secret: ME.secret, p_fighter: fighterSpec(G.P) });
+  MOCK.direct('arena_save', { p_id: opp.id, p_secret: opp.secret, p_fighter: { name: 'Гоша', look: 2, style: 'axe', level: 2, base: { str: 6, agi: 4, luck: 4, sta: 4 }, items: [] } });
+  const code = MOCK.direct('arena_duel_create', { p_id: ME.id, p_secret: ME.secret }).code;
+  MOCK.direct('arena_duel_join', { p_id: opp.id, p_secret: opp.secret, p_code: code });
+  const mv = (id, sec, r, h, b) => MOCK.direct('arena_duel_move', { p_id: id, p_secret: sec, p_code: code, p_round: r, p_move: { hit: h, block: b, crown: false } });
+  mv(ME.id, ME.secret, 1, ['head'], ['chest', 'belly']); mv(opp.id, opp.secret, 1, ['belly'], ['head']);
+  mv(ME.id, ME.secret, 2, ['chest'], ['head', 'legs']); mv(opp.id, opp.secret, 2, ['head'], ['chest']);
+  if (waiting) mv(ME.id, ME.secret, 3, ['legs'], ['head', 'chest']);
+  const st = MOCK.direct('arena_duel_state', { p_id: ME.id, p_secret: ME.secret, p_code: code });
+  const D = newD(code, 'a'); D.st = st; D.left0 = 21000; D.leftAt = performance.now(); D.noPoll = true; D.restoring = true; G.D = D;
+  beginDuelFight(); duelStore(null); D.left0 = 21000; D.leftAt = performance.now();
+  if (waiting) G.F.pick = { hit: ['legs'], block: ['head', 'chest'], crown: false };
+  refreshFight({ keepLog: true }); tickUI();
+  if (result) {
+    clearTimers(); G.D = null;
+    G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', 2, null), { duel: { foe: 'Гоша', reason: 'ko', role: 'a', winner: 'a', score: '3 : 2', limited: false, noNet: false } });
+    go('result');
+  }
+}
+
+/* ======================== ДОСТУП ДЛЯ ПРОВЕРОК ======================== */
+window.arena = {
+  CONFIG, resolveRound, resolveStrike, newFighter, botFighter, botMove, simulate, seed, rng: rnd,
+  baseStatsFor, rewardFor, xpForLevel, levelForXp, applyResult, buyItem, addPoint, itemTotals, dodgeChance, critChance, figureSVG, playBotFight,
+  state: () => JSON.parse(JSON.stringify({ screen: G.screen, P: G.P, sel: G.sel, draft: G.draft, sound: G.sound, fight: G.F && { me: G.F.me, foe: G.F.foe, round: G.F.round, pick: G.F.pick, over: G.F.over }, res: G.res })),
+  reset: () => { seed(1); resetAll(); G.sound = true; },
+  show: s => { G.fast = true; go(s); }, demo,
+  setPlayer: (P) => { G.P = P; }, newPlayer, playerFighter, startFight, playRound, togglePick, pickState: () => G.F && G.F.pick,
+  enableSave: (store) => { storageImpl = store || null; saveEnabled = true; }, disableSave: () => { saveEnabled = false; storageImpl = null; },
+  persist, loadSave, sanitizeSave, tgNameOf, G,
+  // бои с друзьями
+  NET, MOCK, ME, netSave, netStart, fetchInbox, resumeDuel, fighterSpec, specToFighter, hashSeed, linkFor, parseLink, tgSyncIdentity, TGref: TG, toast,
+  advance: ms => MOCK.advance(ms), setOffline: b => { MOCK.offline = !!b; },
+  duel: () => { const D = G.D; return D && { code: D.code, role: D.role, st: D.st, applied: D.applied, rounds: D.rounds, over: D.over, submitted: isSubmitted(D) }; }
+};
+
+/* ======================== СТАРТ ======================== */
+G.draft = defaultDraft();
+(function boot() {
+  meInit();
+  if (TEST) G.sound = false;
+  const sc = TEST ? PARAM('screen') : '';
+  if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1' }); return; }
+  const P = !TEST || PARAM('keep') === '1' ? loadSave() : null;
+  if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('create');
+  if (TEST) { if (NET.on()) netStart(); return; }
+  if (IN_TG) setTimeout(netStart, 4000); else netStart();
+})();
+</script>
+</body>
+</html>
