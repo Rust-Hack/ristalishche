@@ -112,7 +112,7 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 /* бой: одна общая арена (версия 0.4) */
 :root{--fb:2px}
 /* высоту сцены и размер фигур считает fitArena() от высоты окна: сцена занимает всё место, что осталось под ней */
-.arena{--fw:140px;--fh:calc(var(--fw) * 1.25);position:relative;height:300px;margin-bottom:6px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#241a14}
+.arena{--fw:140px;--fh:calc(var(--fw) * 1.25);position:relative;height:300px;margin-bottom:3px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#241a14}
 .arena .bg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .fcard{position:absolute;inset:0;pointer-events:none;min-width:0}
 .hud{position:absolute;top:4px;z-index:5;width:calc(50% - 6px);background:rgba(18,13,10,.9);border:1px solid var(--line);border-radius:10px;padding:2px 6px 3px;min-width:0}
@@ -222,15 +222,17 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .col.hit .zone[aria-pressed=true]{background:var(--red);border-color:#ff8a6e;color:var(--on-red)}
 .col.blk .zone[aria-pressed=true]{background:var(--steel);border-color:#b5eee8;color:var(--on-steel)}
 .zone[aria-pressed=true]::after{content:"";position:absolute;top:3px;right:6px;width:4px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-.goRow{display:flex;gap:8px;margin:2px 0 6px;align-items:stretch;height:50px}
+.goRow{display:flex;gap:8px;margin:1px 0 4px;align-items:stretch;height:48px}
 .goRow .go{flex:1;min-height:48px}.goRow .btn{min-height:48px}
 .goRow .surr{flex:none;min-width:92px;min-height:48px;padding:6px 10px;color:var(--muted)}
 .crown{flex:1;background:#4a3414;border-color:#ffcf7a;color:#ffe3aa;padding:2px 6px;line-height:1.15}
 .crown[aria-pressed=true]{background:#ffcf7a;color:#2a1a00}
 .crown[hidden]{display:none}
-.logwrap{position:relative;height:112px} /* места на самую длинную летопись (пять строк на 360 px): высота не меняется от хода к ходу, вёрстка не прыгает */
+.logwrap{position:relative;height:90px} /* четыре строки летописи на 360 px (0.4.2: место отдано строке «Прошлый ход соперника»; длиннее — прокрутка внутри летописи): высота не меняется от хода к ходу, вёрстка не прыгает */
 @media (min-width:480px){.logwrap{height:72px}}
-.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px;height:100%;overflow-y:auto;line-height:1.25}
+.memo{min-height:39px;margin:0 0 1px;padding:0 2px;display:flex;align-items:center;font:600 16px/1.2 var(--font);color:var(--text)} /* память хода: место держится всегда (две строки на узком экране), текст появляется со второго хода */
+.btn.nowait{margin-top:10px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px 6px;height:100%;overflow-y:auto;line-height:1.25}
 .log div{margin:0 0 1px}
 .sr{position:absolute;left:0;top:0;width:100%;clip-path:inset(50%);pointer-events:none}
 .log .dim{color:var(--muted)}
@@ -254,8 +256,8 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal .card{max-width:340px;width:100%;margin:0}
 .sndbtn{min-height:44px;min-width:44px}
-.turn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 10px 4px;margin-bottom:6px}
-.turn .row{gap:8px}.turn b{font-size:17px}
+.turn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 10px 4px;margin-bottom:4px}
+.turn .row{gap:8px;line-height:1.2}.turn b{font-size:17px}
 .turn #turnNote{flex:1;min-width:0;text-align:center;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbar{height:8px;border-radius:6px;background:#0f0b09;border:1px solid var(--line);overflow:hidden;margin-top:2px}
 .tbar i{display:block;height:100%;width:100%;background:var(--bronze);transition:width .25s linear}
@@ -297,6 +299,7 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .col.nudge{padding:2px 4px 0;margin:-2px -4px 0}
 .tip{position:absolute;inset:0;display:flex;align-items:center;gap:8px;background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:3px 4px 3px 10px;font-weight:700;z-index:2}
 .tip[hidden]{display:none}
+.tip.low{inset:auto 0 0 0;height:48px;padding-top:0;padding-bottom:0} /* шаги 1–3 — низкая плашка: над ней видна первая строка летописи («Это тень» / «Это бот») */
 .tip .tipt{flex:1;min-width:0;line-height:1.25}
 .tip .tipn{flex:none;background:#ffcf7a;color:#2a1a00;border-radius:999px;padding:0 8px;font-weight:800}
 .tip .btn{min-height:44px;min-width:44px;padding:4px 10px;flex:none;background:#2a1a00;border-color:#ffcf7a}
@@ -310,7 +313,7 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .allocrow .btn{flex:1;min-height:48px;font-size:16px}
 .stat .val em.stg{color:#ffd98a}
 .friend .btns{display:flex;gap:8px;margin-top:6px}
-body.infight #wrap{padding-top:4px;padding-bottom:4px}
+body.infight #wrap{padding-top:3px;padding-bottom:2px}
 @media (max-height:760px){body.infight .top{display:none}}
 @media (min-width:700px){body{font-size:17px}}
 body.still .pop,body.still .say{animation:none}body.still .fig .rc,body.still .fig .f-head,body.still .fig.lunge,body.still .fig.lunge .f-arm-w,body.still .fig.lunge .f-arm-o{animation:none!important}body.still .zv .fx{animation:none}
@@ -1154,7 +1157,8 @@ function view_offline() { return `<div class="screen" id="s-offline"><h1>Нет 
 function view_search() {
   return `<div class="screen" id="s-search">${topbar('cancelsearch', 'Отмена')}<h1>Ищем соперника…</h1>
     <div class="card" style="text-align:center"><div class="bigsec" id="searchSec">0 с</div><p id="searchTxt">Ищем живого бойца твоего уровня. Ждём до ${Math.round(CONFIG.queue.searchMs / 1000)} секунд.</p>
-      <p class="banner" id="searchFound" hidden>Соперник найден!</p></div></div>`;
+      <p class="banner" id="searchFound" hidden>Соперник найден!</p></div>
+    <button class="btn primary block nowait" id="nowaitBtn" data-act="nowait">Не ждать: бой сейчас</button></div>`;
 }
 function view_pre() {
   const r = G.pre || {}, I = r.foe || {}, look = typeof I.look === 'number' ? CONFIG.looks[I.look] : I.look;
@@ -1162,7 +1166,7 @@ function view_pre() {
     : I.kind === 'bot' ? `<p class="bigtext" id="preText">Живых соперников твоего уровня сейчас нет. Дерёшься с ботом: ${esc(I.name)}.</p>` : `<p class="bigtext" id="preText">Соперник: ${esc(I.name)}.</p>`;
   return `<div class="screen" id="s-pre">${topbar('precancel', 'Отмена')}<h1>${I.shadow ? 'Бой с тенью' : 'Бой'}</h1>
     <div class="card">${head}<div class="opp"><div class="fig" style="transform:none;margin-right:14px;width:104px">${figureSVG(look, I.style)}</div><div class="mid"><b>${I.shadow ? 'Тень · ' : ''}${esc(I.name)}</b><span class="muted">Уровень ${I.level} · ${BEAST_INFO[beastOf(I.style)].name}</span></div></div>
-      <p class="muted" style="margin:8px 0 0">Выбирать ничего не надо: ты бьёшься как обычно. Награда — как за обычный бой.</p></div>
+      <p class="muted" style="margin:8px 0 0">Награда — как за обычный бой.</p></div>
     <button class="btn primary block" data-act="prego">Начать бой</button></div>`;
 }
 function view_challenge() {
@@ -1213,8 +1217,8 @@ function arenaBG() {
     ${torch(20)}${torch(340)}</g></svg>`);
 }
 function fcard(side) {
-  const f = G.F[side], b = beastOf(f.style), sh = side === 'foe' && G.F.shadow;
-  return `<div class="fcard ${side}" id="fc-${side}"><div class="hud"><div class="fname"><span class="nm">${esc(f.name)}</span><span class="lv">${sh ? 'Тень · ' : ''}Ур. ${f.level}</span></div>
+  const f = G.F[side], b = beastOf(f.style), sh = side === 'foe' && G.F.shadow, bt = side === 'foe' && !sh && G.F.srv && G.F.srv.kind === 'bot';
+  return `<div class="fcard ${side}" id="fc-${side}"><div class="hud"><div class="fname"><span class="nm">${esc(f.name)}</span><span class="lv">${sh ? 'Тень · ' : bt ? 'Бот · ' : ''}Ур. ${f.level}</span></div>
     <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div></div>
     <div class="figwrap"><div class="fig k-${b}"><div class="rc">${figureSVG(f.look, f.style, true)}</div></div><div class="ring"></div><div class="pops"></div></div><div class="say" hidden></div></div>`;
 }
@@ -1222,10 +1226,17 @@ function view_fight() {
   const zb = kind => '<div class="zgrid">' + CONFIG.zones.map(z => `<button class="btn zone" data-act="${kind}" data-z="${z}" aria-pressed="false">${CONFIG.zoneTitle[z]}</button>`).join('') + '</div>';
   const D = G.F && G.F.duel;
   const turn = D ? `<div class="turn" id="turn"><div class="row"><b id="turnHead">Ход 1</b><span id="turnNote"></span><b id="turnLeft">30 с</b></div><div class="tbar" id="turnBar"><i></i></div></div><p class="netnote" id="netNote" hidden>Нет связи. Бой ждёт, пропуски считает сервер.</p>` : '';
-  return `<div class="screen" id="s-fight"><div class="arena" id="arena">${arenaBG()}${fcard('me')}${fcard('foe')}</div>${turn}
+  return `<div class="screen${D ? ' duel' : ''}" id="s-fight"><div class="arena" id="arena">${arenaBG()}${fcard('me')}${fcard('foe')}</div>${turn}
+    <div class="memo" id="memo" aria-live="polite"></div>
     <div class="choose"><div class="col hit"><h3 id="hh"></h3>${zb('hit')}</div><div class="col blk"><h3 id="bh"></h3>${zb('block')}</div></div>
     <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button>${D ? '<button class="btn ghost surr" data-act="surrender">Сдаться</button>' : '<button class="btn ghost surr" data-act="fightexit" id="exitBtn">Отменить бой</button>'}</div>
     <div class="logwrap"><div class="log" id="log" aria-live="polite"></div><div class="tip" id="tip" hidden></div></div></div>`;
+}
+function againLabel(r) { // «Дальше: <имя>» после победы, открывшей нового соперника в «Испытаниях»; «Реванш» после поражения там; иначе «Ещё бой»
+  const a = r.again;
+  if (a && a.next) return 'Дальше: ' + esc(a.next);
+  if (a && a.kind === 'ladder' && r.outcome === 'lose') return 'Реванш';
+  return 'Ещё бой';
 }
 function view_result() {
   const r = G.res, f = G.F, du = r.duel, sh = r.shadow;
@@ -1249,7 +1260,7 @@ function view_result() {
   if (du && du.already) notes.push('Награда за этот бой уже выдана.');
   if (sh && sh.owner) notes.push('Хозяин тени увидит твой результат, когда откроет игру.');
   const buttons = du ? `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="friends">Друзья</button>`
-    : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">Ещё бой</button>`;
+    : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">${againLabel(r)}</button>`;
   return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig beastbg">${figureSVG(fg.look, fg.style, false, { face: r.outcome === 'win' ? 'joy' : r.outcome === 'lose' ? 'ko' : 'calm' })}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
     ${r.say ? `<div class="say st" id="rsay">${esc(r.say)}</div>` : ''}
     <div class="rstats" id="rstats"><div class="rstat"><b id="rs-rounds">${S.rounds}</b><span>${ruPlural(S.rounds, 'ход', 'хода', 'ходов')}</span></div><div class="rstat"><b id="rs-blocks">${S.blocks}</b><span>${ruPlural(S.blocks, 'блок', 'блока', 'блоков')}</span></div><div class="rstat"><b id="rs-crits">${S.crits}</b><span>${ruPlural(S.crits, 'крит', 'крита', 'критов')}</span></div>
@@ -1344,11 +1355,17 @@ function refreshFight(opts) {
   const D = F.duel, wait = !!(D && !F.over && isSubmitted(D));
   if (D) ready = ready && !wait && !!D.st && D.st.status === 'active' && D.st.round === D.applied + 1;
   $('#s-fight .go').disabled = !ready; $('#s-fight .go').textContent = wait ? 'Ждём соперника…' : 'Ход!';
+  const mm = $('#memo'); if (mm) mm.textContent = memoText(F);
   if (!(opts && opts.keepLog)) { if (!F.logHtml) F.logHtml = `<div>Выбери, куда бить и что закрыть, потом нажми «Ход!».</div><div class="dim">Голова бьёт сильнее всего, но её чаще закрывают.</div>`; $('#log').innerHTML = F.logHtml; }
   const ex = $('#exitBtn'); if (ex) { ex.textContent = F.round >= 1 ? 'Сдаться' : 'Отменить бой'; ex.disabled = !!(F.busy || F.over); }
   renderTip();
 }
 /* ---------- подсказки новичку (один раз, флаг P.tips) ---------- */
+function memoText(F) { // «Прошлый ход соперника: удар — голова, живот; защита — грудь.» Зоны в именительном падеже сверху вниз; в первом ходе строки нет
+  if (!F || !F.memo) return '';
+  const zl = a => CONFIG.zones.filter(z => a.includes(z)).map(z => CONFIG.zoneTitle[z].toLowerCase()).join(', ');
+  return 'Прошлый ход соперника: удар — ' + zl(F.memo.hit) + '; защита — ' + zl(F.memo.block) + '.';
+}
 function tipStepOf(F) {
   const st = CONFIG.styles[F.me.style];
   if (F.round >= 1) return F.busy ? 0 : 4;
@@ -1361,6 +1378,7 @@ function renderTip() {
   const step = F.tipOn && !F.over ? tipStepOf(F) : 0;
   F.tipStep = step;
   if (!step) { el.hidden = true; el.innerHTML = ''; return; }
+  el.classList.toggle('low', step < 4);
   const txt = ['', 'Выбери, куда бить', 'Выбери, что закрыть', 'Жми «Ход!»', 'Видишь щиты на сопернике? Это закрытые зоны. Бей туда, где щита нет.'][step];
   const html = (step < 4 ? `<span class="tipn">${step}/3</span><span class="tipt">${txt}</span><button class="btn" data-act="tipx" aria-label="Закрыть подсказки">✕</button>`
     : `<span class="tipt">${txt}</span><button class="btn" data-act="tipx">Понятно</button>`);
@@ -1439,6 +1457,7 @@ function showRoundView(res, instant, say) {
   const figOf = s => $(`#fc-${s} .fig`), other = s => (s === 'me' ? 'foe' : 'me');
   const bk = s => beastOf(F[s].style), impact = Math.max(ANIM.imp[bk('me')], ANIM.imp[bk('foe')]);
   const apply = () => {
+    F.memo = { hit: res.moves.b.hit.slice(), block: res.moves.b.block.slice() }; // что реально сыграл соперник (в том числе авто-ход по таймеру)
     ['me', 'foe'].forEach(s => { $(`#fc-${s} .pops`).innerHTML = ''; });
     const hurtSide = {};
     res.events.forEach(e => {
@@ -1538,9 +1557,10 @@ function onAct(a, el) {
     case 'prev': G.sel = Math.max(0, G.sel - 1); render(); break;
     case 'next': G.sel = Math.min(maxSel(G.P), G.sel + 1); render(); break;
     case 'fight': actFight(); break;
-    case 'trials': G.sel = clamp(G.sel, 0, maxSel(G.P)); go('trials'); break;
+    case 'nowait': searchTimeUp(); break;
+    case 'trials': G.sel = maxSel(G.P); go('trials'); break; // открывается на самом сильном из открытых (0.4.2)
     case 'trialgo': if (NET.on()) guarded(async () => { await startServerFight('ladder', G.sel); }); else startFight(); break;
-    case 'again': if (G.res && G.res.again && NET.on()) guarded(async () => { await startServerFight(G.res.again.kind, G.res.again.ref); }); else actFight(); break;
+    case 'again': if (G.res && G.res.again && NET.on()) { if (G.res.again.kind === 'ladder') G.sel = clamp(+G.res.again.ref, 0, maxSel(G.P)); guarded(async () => { await startServerFight(G.res.again.kind, G.res.again.ref); }); } else actFight(); break;
     case 'cancelsearch': cancelSearch(); break;
     case 'prego': go('fight'); break;
     case 'precancel': { const F = G.F; G.F = null; go('camp'); if (F && F.srv) callMe('arena_fight_cancel', { p_fight: F.srv.id }).catch(() => {}); break; }
@@ -2272,7 +2292,7 @@ function applyMe(me) { // что вернул сервер — единстве�
   if (!P) return false;
   P.tips = me.tips === true;
   if (!G.P || G.P.free !== P.free) G.alloc = {};
-  G.P = P; persist();
+  G.P = P; G.fresh = true; persist(); // fresh: прогресс получен с сервера в этой сессии (счёт боёв можно считать)
   return true;
 }
 const saveForImport = P => ({ name: P.name, look: P.look, style: P.style, base: P.base, free: P.free, xp: P.xp, gold: P.gold, owned: P.owned, equip: P.equip, ladder: P.ladder, wins: P.wins, losses: P.losses, draws: P.draws, tips: P.tips });
@@ -2417,42 +2437,60 @@ function cancelChallenge() {
 }
 
 /* ---------- поиск соперника («В бой») ---------- */
-const SEARCH = { gen: 0, t0: 0, poll: null, tick: null, found: false };
+const SEARCH = { gen: 0, t0: 0, poll: null, tick: null, found: false, leaving: false, joined: null, pollP: null, late: null, wait: false };
+const NEWBIE_FIGHTS = 3; // «новичок» (0.4.2): сыграл меньше трёх боёв (победы + поражения + ничьи с сервера) — ему «В бой» даёт бой сразу, без очереди
 function searchStop() { clearInterval(SEARCH.poll); clearInterval(SEARCH.tick); SEARCH.poll = SEARCH.tick = null; }
-function actFight() {
+function isNewbie(P) { return !!(G.fresh && P && (P.wins | 0) + (P.losses | 0) + (P.draws | 0) < NEWBIE_FIGHTS); }
+function freshWait(ms) { // пока прогресс с сервера не пришёл, новичком считать нельзя: ждём данных (не дольше ms)
+  return new Promise(res => { const t0 = performance.now(), iv = setInterval(() => { if (G.fresh || performance.now() - t0 >= ms) { clearInterval(iv); res(!!G.fresh); } }, 40); });
+}
+async function actFight() {
   if (!NET.on()) { startFight(); return; } // без сервера (только проверки): бой с ботом на месте
-  if (!G.P) return;
-  searchStop(); const gen = ++SEARCH.gen; SEARCH.t0 = performance.now(); SEARCH.found = false;
+  if (!G.P || SEARCH.wait) return;
+  if (!G.fresh) { const scr0 = G.screen; SEARCH.wait = true; try { await freshWait(3000); } finally { SEARCH.wait = false; } if (G.screen !== scr0 || !G.P) return; }
+  if (isNewbie(G.P)) { guarded(async () => { await startServerFight('shadow', null); }); return; } // тот же вызов сервера, что и после неудачного поиска: сервер сам даёт тень или бота
+  searchStop(); const gen = ++SEARCH.gen; SEARCH.t0 = performance.now(); SEARCH.found = false; SEARCH.leaving = false; SEARCH.late = null;
   go('search');
-  callMe('arena_queue_join').then(r => { if (gen === SEARCH.gen) searchReply(r); }, () => { if (gen !== SEARCH.gen) return; searchStop(); toast(NO_NET); go('camp'); });
+  SEARCH.joined = callMe('arena_queue_join').then(r => { if (gen === SEARCH.gen) searchReply(r); return r; }, e => { if (gen === SEARCH.gen) { searchStop(); SEARCH.gen++; toast(NO_NET); go('camp'); } throw e; });
+  SEARCH.joined.catch(() => {});
   SEARCH.tick = setInterval(searchTick, 250); SEARCH.poll = setInterval(searchPoll, CONFIG.queue.pollMs);
 }
 function searchReply(r) {
   if (SEARCH.found) return;
+  if (SEARCH.leaving) { if (r.status === 'matched') SEARCH.late = r.code; return; } // нашли живого, пока выходили из очереди: запомним, выход проверит
   if (r.status === 'matched') searchMatched(r.code);
   else if (r.status === 'not_queued') callMe('arena_queue_join').then(r2 => { if (r2.status === 'matched') searchMatched(r2.code); }, () => {});
   else if (r.status !== 'waiting') { searchStop(); SEARCH.gen++; toast(statusText(r.status)); go('camp'); }
 }
-function searchPoll() { const gen = SEARCH.gen; callMe('arena_queue_poll').then(r => { if (gen === SEARCH.gen) searchReply(r); }, () => {}); }
+function searchPoll() { const gen = SEARCH.gen; SEARCH.pollP = callMe('arena_queue_poll').then(r => { if (gen === SEARCH.gen) searchReply(r); }, () => {}); }
 function searchTick() {
   const el = performance.now() - SEARCH.t0, e = $('#searchSec'); if (e) e.textContent = Math.floor(el / 1000) + ' с';
-  if (el >= CONFIG.queue.searchMs && !SEARCH.found && G.screen === 'search') searchTimeUp();
+  if (el >= CONFIG.queue.searchMs && !SEARCH.found && !SEARCH.leaving && G.screen === 'search') searchTimeUp();
 }
 function searchMatched(code) {
   SEARCH.found = true; searchStop(); const gen = SEARCH.gen;
   const f = $('#searchFound'); if (f) f.hidden = false; sfx('win'); buzz('ok');
-  setTimeout(() => { if (gen === SEARCH.gen && G.screen === 'search') resumeDuel(code); else if (gen === SEARCH.gen) resumeDuel(code); }, G.fast ? 30 : 900);
+  setTimeout(() => { if (gen === SEARCH.gen) resumeDuel(code); }, G.fast ? 30 : 900);
 }
-function searchTimeUp() { // 15 секунд без живого соперника: тень настоящего игрока (или бот, если игроков совсем нет)
-  SEARCH.found = true; searchStop(); const gen = SEARCH.gen;
-  callMe('arena_queue_leave').then(r => {
-    if (gen !== SEARCH.gen) return;
-    if (r.status === 'matched') { searchMatched(r.code); return; }
-    startServerFight('shadow', null, { pre: true }).then(okk => { if (!okk && G.screen === 'search') go('camp'); });
-  }, () => { if (gen === SEARCH.gen) { toast(NO_NET); go('camp'); } });
+function searchTimeUp() { // 15 секунд без живого соперника или кнопка «Не ждать: бой сейчас»: тень настоящего игрока (или бот, если игроков совсем нет), сразу бой
+  if (SEARCH.found || SEARCH.leaving || G.screen !== 'search') return;
+  SEARCH.leaving = true; searchStop(); const gen = SEARCH.gen, stale = () => gen !== SEARCH.gen;
+  const nb = $('#nowaitBtn'); if (nb) { nb.disabled = true; nb.textContent = 'Начинаем бой…'; }
+  // сначала дождаться ответов на вход в очередь и на последний опрос (выход не должен их обогнать: живой соперник мог быть подобран в этот момент)
+  Promise.all([(SEARCH.joined || Promise.resolve(null)).catch(() => null), (SEARCH.pollP || Promise.resolve(null)).catch(() => null)]).then(([j]) => {
+    if (stale()) return;
+    if (j && j.status === 'matched') { SEARCH.leaving = false; searchMatched(j.code); return; }
+    if (SEARCH.late) { const lc = SEARCH.late; SEARCH.leaving = false; searchMatched(lc); return; }
+    return callMe('arena_queue_leave').then(r => {
+      if (stale()) return;
+      const code = r.status === 'matched' ? r.code : SEARCH.late; // ответ выхода или последний опрос: живой соперник уже подобран — идём к нему
+      if (code) { SEARCH.leaving = false; searchMatched(code); return; }
+      return startServerFight('shadow', null, { gen }).then(okk => { if (!okk && !stale() && G.screen === 'search') go('camp'); });
+    });
+  }).catch(() => { if (!stale()) { toast(NO_NET); go('camp'); } });
 }
 function cancelSearch() {
-  const was = SEARCH.found; searchStop(); SEARCH.gen++;
+  const was = SEARCH.found; searchStop(); SEARCH.gen++; SEARCH.leaving = false;
   go('camp');
   if (!was) callMe('arena_queue_leave').then(r => { if (r.status === 'matched') resumeDuel(r.code); }, () => {});
 }
@@ -2465,10 +2503,14 @@ async function startServerFight(kind, ref, opts) {
   let r;
   try { r = await callMe('arena_fight_start', { p_kind: kind, p_ref: ref == null ? null : String(ref) }); } catch (e) { netFail(); return false; }
   if (r.status !== 'ok') { toast(statusText(r.status)); return false; }
+  if (opts && opts.gen != null && opts.gen !== SEARCH.gen) { callMe('arena_fight_cancel', { p_fight: r.fight }).catch(() => {}); return false; } // пока звали бой, игрок нажал «Отмена»
   const I = r.foe;
   const F = { me: stateFighter(r.me_state), foe: stateFighter(r.foe_state), def: { level: I.level, name: I.name }, idx: I.idx == null ? null : I.idx, round: 0, hist: { me: [], foe: [] },
     pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], tipOn: !G.P.tips, srv: { id: r.fight, kind: r.kind, info: I } };
   if (I.shadow) F.shadow = { code: I.owner_code, name: I.owner_name, owner: null };
+  if (I.shadow || I.kind === 'bot') { // кто перед тобой, сказано в первой строке летописи (0.4.2); имена без рода и падежа
+    F.logHtml = `<div><b>${I.shadow ? esc(I.owner_name) + (I.online ? ' сейчас не играет.' : ' сейчас не в сети.') + ' Это тень: за неё играет компьютер.' : 'Живых соперников сейчас нет. Это бот.'}</b></div><div>Выбери, куда бить и что закрыть, потом нажми «Ход!».</div>`;
+  }
   G.F = F; G.pre = r;
   if (opts && opts.pre) go('pre'); else go('fight');
   return true;
@@ -2504,6 +2546,7 @@ function finishSrv() {
   if (F.shadow) G.res.shadow = { name: F.shadow.name, owner: F.shadow.code, limited: !!R.limited, noNet: false };
   else if (R.limited) G.res.limited = true;
   G.res.again = F.srv.kind === 'ladder' ? { kind: 'ladder', ref: F.srv.info.idx } : null;
+  if (G.res.again && R.outcome === 'win' && R.unlocked != null && R.unlocked < CONFIG.ladder.length) G.res.again = { kind: 'ladder', ref: R.unlocked, next: CONFIG.ladder[R.unlocked].name }; // «Дальше: <имя>» ведёт к новому сопернику (0.4.2)
   if (R.outcome === 'win') { sfx('win'); buzz('ok'); } else if (R.outcome === 'lose') { sfx('lose'); buzz('err'); }
   go('result');
 }
