@@ -194,6 +194,16 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .tip .tipt{flex:1;min-width:0;line-height:1.25}
 .tip .tipn{flex:none;background:#ffcf7a;color:#2a1a00;border-radius:999px;padding:0 8px;font-weight:800}
 .tip .btn{min-height:44px;min-width:44px;padding:4px 10px;flex:none;background:#2a1a00;border-color:#ffcf7a}
+.topbar{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 0 4px}
+.topbar .back{min-height:48px;padding:6px 14px;background:transparent;border-color:var(--line)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#7bd45a;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 2px #1d3a14}
+.online{color:var(--good);font-weight:700}
+.bigtext{font:700 22px/1.3 var(--serif);margin:0 0 10px}
+.bigsec{font:700 40px/1.1 var(--serif);color:#ffd98a;margin:4px 0}
+.allocrow{display:flex;gap:8px;margin-top:8px}
+.allocrow .btn{flex:1;min-height:48px;font-size:16px}
+.stat .val em.stg{color:#ffd98a}
+.friend .btns{display:flex;gap:8px;margin-top:6px}
 body.infight #wrap{padding-top:6px}
 @media (max-height:760px){body.infight .top{display:none}body.infight #wrap{padding-bottom:6px}}
 @media (min-width:700px){body{font-size:17px}}
@@ -281,7 +291,13 @@ const CONFIG = {
   // Бои с друзьями (0.2). Пока url и key пустые и нет ?net=mock — кнопки боёв с друзьями пишут «Скоро».
   // Сюда вписывают адрес проекта Supabase и ПУБЛИЧНЫЙ ключ (sb_publishable_…). Секретный ключ сюда не класть никогда.
   net: { url: 'https://prbdvcqzzvsrbgmsiwoe.supabase.co', key: 'sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh', tgAppLink: 'https://t.me/rist_app_bot', pollMs: 1500, timeoutMs: 8000 }, // tgAppLink: https://t.me/<бот>/<приложение> (без ?startapp)
-  duel: { turnMs: 30000, waitMs: 600000, maxMiss: 2, dailyReward: 5, cloudKey: 'ristalishche_me' }
+  duel: { turnMs: 30000, waitMs: 600000, maxMiss: 2, dailyReward: 5, cloudKey: 'ristalishche_me' },
+  // Версия 0.3: «В бой» (очередь), «в сети», вызов друга без ссылки. Числа читает и сервер (supabase.sql → arena_config()).
+  queue: { searchMs: 15000, pollMs: 1500, gap: 1, beatMs: 20000, onlineMs: 60000, inviteMs: 30000, pingMs: 20000, inboxFastMs: 3000, inboxSlowMs: 10000 },
+  importCap: { level: 10, gold: 2000 }, // перенос старого сохранения на сервер: не больше этого
+  // Соперники «бесконечного режима» после лестницы (случайный набор из этих списков).
+  endless: { alloc: { sta: .3, str: .25, agi: .2, luck: .25 }, skins: ['#e8b98f', '#c78f62', '#8a5a3c', '#f1cfae'], hairs: ['#2a1a10', '#8a4a20', '#d9c9a0'],
+             cloaks: ['#7a3b3b', '#3b6a7a', '#6b6b2f', '#5a3b7a', '#2f5a3b'], accs: ['none', 'horns', 'hood', 'helm'], trim: '#d39a4a' }
 };
 
 /* ---------- случайные числа ---------- */
@@ -504,7 +520,6 @@ function loadSave() {
   try { const st = getStore(); if (!st) return null; const raw = st.getItem(SKEY); if (!raw) return null; return sanitizeSave(JSON.parse(raw)); } catch (_) { return null; }
 }
 function persist() {
-  netSaveSoon();
   if (!saveEnabled || !G.P) return false;
   try { const st = getStore(); if (!st) return false; G.P.sound = G.sound; st.setItem(SKEY, JSON.stringify(Object.assign({ v: CONFIG.version }, G.P))); return true; } catch (_) { return false; }
 }
@@ -656,15 +671,24 @@ function buzz(kind) {
 function renderSound() { const b = $('#snd'); b.textContent = G.sound ? 'Звук: вкл' : 'Звук: выкл'; b.setAttribute('aria-pressed', G.sound ? 'true' : 'false'); b.hidden = TEST; }
 
 /* ======================== ЭКРАНЫ ======================== */
-function statRows(P, mode) { // mode: 'create' (+ и −), 'camp' (только +)
-  const it = itemTotals(equippedIds(P && P.equip ? P : { equip: {} }));
+const allocOf = () => G.alloc || (G.alloc = {});
+const allocSum = () => CONFIG.statOrder.reduce((a, k) => a + (allocOf()[k] || 0), 0);
+function statRows(P, mode) { // mode: 'create' (+ и −), 'camp' (+ и − только намечают раздачу, пока не нажато «Подтвердить»)
+  const it = itemTotals(equippedIds(P && P.equip ? P : { equip: {} })), left = mode === 'camp' ? P.free - allocSum() : 0;
   return CONFIG.statOrder.map(k => {
-    const bonus = mode === 'camp' ? it[k] : 0;
-    const minus = mode === 'create' ? `<button class="btn sq" data-act="dec" data-s="${k}" aria-label="Меньше: ${CONFIG.statNames[k]}" ${P.base[k] <= CONFIG.start.stat ? 'disabled' : ''}>−</button>` : '';
-    const plus = (mode === 'create' || P.free > 0) ? `<button class="btn sq" data-act="inc" data-s="${k}" aria-label="Больше: ${CONFIG.statNames[k]}" ${P.free <= 0 ? 'disabled' : ''}>+</button>` : '<span class="slot"></span>';
-    return `<div class="stat"><div class="nm">${CONFIG.statNames[k]}<small>${CONFIG.statHelp[k]}</small></div>${minus}<div class="val">${P.base[k] + bonus}${bonus ? ` <em>+${bonus}</em>` : ''}</div>${plus}</div>`;
+    const bonus = mode === 'camp' ? it[k] : 0, stg = mode === 'camp' ? (allocOf()[k] || 0) : 0;
+    let minus = '', plus = '<span class="slot"></span>';
+    if (mode === 'create') {
+      minus = `<button class="btn sq" data-act="dec" data-s="${k}" aria-label="Меньше: ${CONFIG.statNames[k]}" ${P.base[k] <= CONFIG.start.stat ? 'disabled' : ''}>−</button>`;
+      plus = `<button class="btn sq" data-act="inc" data-s="${k}" aria-label="Больше: ${CONFIG.statNames[k]}" ${P.free <= 0 ? 'disabled' : ''}>+</button>`;
+    } else if (P.free > 0) {
+      minus = `<button class="btn sq" data-act="dec" data-s="${k}" aria-label="Меньше: ${CONFIG.statNames[k]}" ${stg <= 0 ? 'disabled' : ''}>−</button>`;
+      plus = `<button class="btn sq" data-act="inc" data-s="${k}" aria-label="Больше: ${CONFIG.statNames[k]}" ${left <= 0 ? 'disabled' : ''}>+</button>`;
+    }
+    return `<div class="stat"><div class="nm">${CONFIG.statNames[k]}<small>${CONFIG.statHelp[k]}</small></div>${minus}<div class="val">${P.base[k] + bonus + stg}${bonus ? ` <em>+${bonus}</em>` : ''}${stg ? ` <em class="stg">+${stg}</em>` : ''}</div>${plus}</div>`;
   }).join('');
 }
+const topbar = (act, label) => `<div class="topbar"><button class="btn back" data-act="${act}" aria-label="${label}">‹ ${label}</button></div>`;
 function view_create() {
   const d = G.draft;
   const looks = CONFIG.looks.map((l, i) => `<button class="btn look" data-act="look" data-i="${i}" aria-pressed="${d.look === i}" aria-label="Облик: ${l.name}"><i style="background:${l.cloak}"></i><b style="background:${l.skin}"></b></button>`).join('');
@@ -679,37 +703,64 @@ function view_create() {
 function oppDef(i) {
   if (i < CONFIG.ladder.length) return CONFIG.ladder[i];
   if (!G.endless || G.endless.forLevel !== G.P.level) {
-    const styles = Object.keys(CONFIG.styles), st = styles[Math.floor(rnd() * styles.length)];
-    const skin = ['#e8b98f', '#c78f62', '#8a5a3c', '#f1cfae'][Math.floor(rnd() * 4)], cloaks = ['#7a3b3b', '#3b6a7a', '#6b6b2f', '#5a3b7a', '#2f5a3b'];
-    G.endless = { forLevel: G.P.level, name: CONFIG.endlessNames[Math.floor(rnd() * CONFIG.endlessNames.length)], level: Math.max(G.P.level, CONFIG.ladder.length), style: st,
-      alloc: { sta: .3, str: .25, agi: .2, luck: .25 }, look: { skin, hair: ['#2a1a10', '#8a4a20', '#d9c9a0'][Math.floor(rnd() * 3)], cloak: cloaks[Math.floor(rnd() * cloaks.length)], trim: '#d39a4a', acc: ['none', 'horns', 'hood', 'helm'][Math.floor(rnd() * 4)] } };
+    const styles = Object.keys(CONFIG.styles), E = CONFIG.endless, pick = a => a[Math.floor(rnd() * a.length)];
+    G.endless = { forLevel: G.P.level, name: pick(CONFIG.endlessNames), level: Math.max(G.P.level, CONFIG.ladder.length), style: styles[Math.floor(rnd() * styles.length)],
+      alloc: E.alloc, look: { skin: pick(E.skins), hair: pick(E.hairs), cloak: pick(E.cloaks), trim: E.trim, acc: pick(E.accs) } };
   }
   return G.endless;
 }
 function maxSel(P) { return Math.min(P.ladder, CONFIG.ladder.length); } // последний открытый индекс (== длина лестницы → бесконечный режим)
+function oppCard(def, endless) {
+  return `<div class="opp"><button class="btn sq" data-act="prev" aria-label="Прошлый соперник" ${G.sel <= 0 ? 'disabled' : ''}>‹</button>
+      <div class="fig">${figureSVG(def.look, def.style)}</div>
+      <div class="mid"><b>${endless ? esc(def.name) + ' (бесконечный режим)' : esc(def.name)}</b><span class="muted">Уровень ${def.level} · ${CONFIG.styles[def.style].name}</span></div>
+      <button class="btn sq" data-act="next" aria-label="Следующий соперник" ${G.sel >= maxSel(G.P) ? 'disabled' : ''}>›</button></div>`;
+}
 function view_camp() {
   const P = G.P, need = xpForLevel(P.level + 1), from = xpForLevel(P.level), pf = playerFighter(P);
-  G.sel = clamp(G.sel, 0, maxSel(P));
-  const def = oppDef(G.sel), oppL = def.level, endless = G.sel >= CONFIG.ladder.length;
-  const pct = clamp((P.xp - from) / (need - from) * 100, 0, 100);
+  const pct = clamp((P.xp - from) / (need - from) * 100, 0, 100), sum = allocSum(), left = P.free - sum;
   const soon = NET.on() ? '' : '<span class="soon">Скоро</span>';
   const inbox = G.inbox && G.inbox.length ? `<div class="banner" id="inbox"><div>Пока тебя не было:</div>${G.inbox.map(i => `<div>${inboxLine(i)}</div>`).join('')}<button class="btn" style="margin-top:8px" data-act="inboxok">Понятно</button></div>` : '';
   return `<div class="screen" id="s-camp">${inbox}
-    ${P.free > 0 ? `<div class="banner">Есть свободные очки: ${P.free}. Нажми «+» у нужной характеристики.</div>` : ''}
+    ${P.free > 0 ? `<div class="banner">Свободных очков: ${left}. Нажми «+» у нужной характеристики, потом «Подтвердить».</div>` : ''}
     <div class="card"><div class="hero"><div class="fig">${figureSVG(CONFIG.looks[P.look], P.style)}</div><div class="grow">
       <h2>${esc(P.name)}</h2><div class="muted">Уровень ${P.level} · ${CONFIG.styles[P.style].name}</div>
       <div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div></div></div>
       <div class="bar xp" role="img" aria-label="Опыт ${P.xp} из ${need}"><i style="width:${pct}%"></i><b>Опыт ${P.xp} / ${need}</b></div></div>
-    <div class="card">${statRows(P, 'camp')}</div>
-    <div class="card"><h3>Соперник</h3><div class="opp">
-      <button class="btn sq" data-act="prev" aria-label="Прошлый соперник" ${G.sel <= 0 ? 'disabled' : ''}>‹</button>
-      <div class="fig">${figureSVG(def.look, def.style)}</div>
-      <div class="mid"><b>${endless ? esc(def.name) + ' (бесконечный режим)' : esc(def.name)}</b><span class="muted">Уровень ${oppL} · ${CONFIG.styles[def.style].name}</span></div>
-      <button class="btn sq" data-act="next" aria-label="Следующий соперник" ${G.sel >= maxSel(P) ? 'disabled' : ''}>›</button></div></div>
+    <div class="card">${statRows(P, 'camp')}
+      <div class="allocrow"><button class="btn" data-act="allocreset" ${sum ? '' : 'disabled'}>Сбросить</button><button class="btn primary" data-act="allocok" ${sum ? '' : 'disabled'}>Подтвердить</button></div></div>
     <button class="btn primary block" data-act="fight">В бой</button>
+    <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="trials">Испытания</button><button class="btn block grow" data-act="friends">Друзья${soon}</button></div>
     <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="shop">Лавка</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="challenge">Вызвать друга${soon}</button><button class="btn block grow" data-act="friends">Друзья${soon}</button></div>
     <div style="text-align:center;margin-top:8px"><button class="linkbtn" data-act="restart">Начать заново</button></div></div>`;
+}
+function view_trials() {
+  const P = G.P; G.sel = clamp(G.sel, 0, maxSel(P));
+  const def = oppDef(G.sel), endless = G.sel >= CONFIG.ladder.length;
+  return `<div class="screen" id="s-trials">${topbar('camp', 'В лагерь')}<h1>Испытания</h1>
+    <div class="card"><p>Лестница ботов — тренировка. Победил — открылся следующий соперник. Живых людей тут нет.</p>${oppCard(def, endless)}</div>
+    <button class="btn primary block" data-act="trialgo">Начать испытание</button></div>`;
+}
+function view_loading() { return `<div class="screen" id="s-loading"><h1>Загружаю бойца…</h1><div class="card"><p class="muted">Боец хранится на сервере: так он один и тот же на всех устройствах.</p></div></div>`; }
+function view_offline() { return `<div class="screen" id="s-offline"><h1>Нет связи</h1><div class="card"><p>${NO_NET}</p></div><button class="btn primary block" data-act="retryload">Повторить</button></div>`; }
+function view_search() {
+  return `<div class="screen" id="s-search">${topbar('cancelsearch', 'Отмена')}<h1>Ищем соперника…</h1>
+    <div class="card" style="text-align:center"><div class="bigsec" id="searchSec">0 с</div><p id="searchTxt">Ищем живого бойца твоего уровня. Ждём до ${Math.round(CONFIG.queue.searchMs / 1000)} секунд.</p>
+      <p class="banner" id="searchFound" hidden>Соперник найден!</p></div></div>`;
+}
+function view_pre() {
+  const r = G.pre || {}, I = r.foe || {}, look = typeof I.look === 'number' ? CONFIG.looks[I.look] : I.look;
+  const head = I.shadow ? `<p class="bigtext" id="preText">${esc(I.owner_name)} сейчас ${I.online ? 'занят' : 'не в сети'}. Дерёшься с его тенью — за него играет компьютер.</p>`
+    : I.kind === 'bot' ? `<p class="bigtext" id="preText">Живых соперников твоего уровня сейчас нет. Дерёшься с ботом: ${esc(I.name)}.</p>` : `<p class="bigtext" id="preText">Соперник: ${esc(I.name)}.</p>`;
+  return `<div class="screen" id="s-pre">${topbar('precancel', 'Отмена')}<h1>${I.shadow ? 'Бой с тенью' : 'Бой'}</h1>
+    <div class="card">${head}<div class="opp"><div class="fig" style="transform:none;margin-right:14px">${figureSVG(look, I.style)}</div><div class="mid"><b>${I.shadow ? 'Тень · ' : ''}${esc(I.name)}</b><span class="muted">Уровень ${I.level} · ${CONFIG.styles[I.style].name}</span></div></div>
+      <p class="muted" style="margin:8px 0 0">Выбирать ничего не надо: ты бьёшься как обычно. Награда — как за обычный бой.</p></div>
+    <button class="btn primary block" data-act="prego">Начать бой</button></div>`;
+}
+function view_challenge() {
+  const C = G.CH || {};
+  return `<div class="screen" id="s-challenge">${topbar('cancelchallenge', 'Отменить')}<h1>Вызов отправлен</h1>
+    <div class="card" style="text-align:center"><p>Ждём ответа: <b>${esc(C.name || '')}</b></p><div class="bigsec" id="chSec">30 с</div><p class="muted">Принял — бой начнётся сам. Не ответил — вызов сгорит.</p></div></div>`;
 }
 function view_shop() {
   const P = G.P, pf = playerFighter(P);
@@ -725,10 +776,10 @@ function view_shop() {
     }).join('');
     return `<div class="card"><h3>${CONFIG.slots[slot]}</h3>${list}</div>`;
   }).join('');
-  return `<div class="screen" id="s-shop"><h1>Лавка</h1>
+  return `<div class="screen" id="s-shop">${topbar('camp', 'В лагерь')}<h1>Лавка</h1>
     <div class="card"><div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div>
     <div class="pillrow"><span class="pill">Сила ${pf.stats.str}</span><span class="pill">Ловкость ${pf.stats.agi}</span><span class="pill">Удача ${pf.stats.luck}</span><span class="pill">Стойкость ${pf.stats.sta}</span></div></div>
-    ${rows}<button class="btn primary block" data-act="camp">В лагерь</button></div>`;
+    ${rows}</div>`;
 }
 function fcard(side) {
   const f = G.F[side];
@@ -742,7 +793,7 @@ function view_fight() {
   const turn = D ? `<div class="turn" id="turn"><div class="row"><b id="turnHead">Ход 1</b><span id="turnNote"></span><b id="turnLeft">30 с</b></div><div class="tbar" id="turnBar"><i></i></div></div><p class="netnote" id="netNote" hidden>Нет связи. Бой ждёт, пропуски считает сервер.</p>` : '';
   return `<div class="screen" id="s-fight"><div class="arena">${fcard('me')}${fcard('foe')}</div>${turn}
     <div class="choose"><div class="col hit"><h3 id="hh"></h3>${zb('hit')}</div><div class="col blk"><h3 id="bh"></h3>${zb('block')}</div></div>
-    <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button>${D ? '<button class="btn ghost surr" data-act="surrender">Сдаться</button>' : ''}</div>
+    <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button>${D ? '<button class="btn ghost surr" data-act="surrender">Сдаться</button>' : '<button class="btn ghost surr" data-act="fightexit" id="exitBtn">Отменить бой</button>'}</div>
     <div class="logwrap"><div class="log" id="log" aria-live="polite"></div><div class="tip" id="tip" hidden></div></div></div>`;
 }
 function view_result() {
@@ -763,10 +814,10 @@ function view_result() {
   if ((du && du.limited) || (sh && sh.limited)) notes.push('Награда за сегодня с этим соперником закончилась: больше 5 боёв в день с одним человеком не награждаем.');
   if ((du && du.noNet) || (sh && sh.noNet)) notes.push('Нет связи: награда за этот бой не засчитана.');
   if (du && du.already) notes.push('Награда за этот бой уже выдана.');
-  if (sh) notes.push('Друг увидит твой результат, когда откроет игру.');
+  if (sh && sh.owner) notes.push('Хозяин тени увидит твой результат, когда откроет игру.');
   const buttons = du ? `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="friends">Друзья</button>`
     : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">Ещё бой</button>`;
-  return `<div class="screen result ${r.outcome}" id="s-result"><div class="card"><div class="rhead"><div class="fig">${figureSVG(fg.look, fg.style)}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
+  return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig">${figureSVG(fg.look, fg.style)}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
     <div class="rstats" id="rstats"><div class="rstat"><b id="rs-rounds">${S.rounds}</b><span>${ruPlural(S.rounds, 'ход', 'хода', 'ходов')}</span></div><div class="rstat"><b id="rs-blocks">${S.blocks}</b><span>${ruPlural(S.blocks, 'блок', 'блока', 'блоков')}</span></div><div class="rstat"><b id="rs-crits">${S.crits}</b><span>${ruPlural(S.crits, 'крит', 'крита', 'критов')}</span></div>
       <div class="rstat wide"><b><span id="rs-dealt" style="display:inline;color:var(--good)">${S.dealt}</span> / <span id="rs-taken" style="display:inline;color:#ffb4a6">${S.taken}</span></b><span>урон: нанесён / получен</span></div></div>
     <div class="bar xp rxp" role="img" aria-label="Опыт ${P.xp} из ${xNeed}"><i style="width:${xPct}%"></i><b>Уровень ${P.level} · опыт ${P.xp} / ${xNeed}</b></div>
@@ -786,18 +837,6 @@ function quickForm() {
     <div class="row" style="flex-wrap:wrap"><div class="fig" style="width:80px;flex:none">${figureSVG(CONFIG.looks[d.look], d.style)}</div><div class="looks" style="flex-wrap:wrap">${looks}</div></div></div>
     <div class="card"><h3>Стиль боя</h3><div class="styles">${styles}</div></div>`;
 }
-function view_invite() {
-  const D = G.D, url = linkFor('d', D.code);
-  return `<div class="screen" id="s-invite"><h1>Вызов брошен</h1>
-    <div class="banner" id="arrive" hidden>Соперник пришёл!</div>
-    <div class="card"><p>Отправь ссылку другу. Как только он откроет её и примет вызов, бой начнётся.</p>
-      <div class="linkbox" id="lnk">${esc(url)}</div>
-      <button class="btn primary block" style="margin-top:8px" data-act="sharelink">Отправить ссылку</button>
-      <button class="btn block" style="margin-top:8px" data-act="copylink">Скопировать ссылку</button>
-      <p class="muted" id="waitTxt" style="margin:10px 0 0">Ждём друга…</p></div>
-    <p class="netnote" id="netNote" hidden>Нет связи. Ждём, пока она вернётся.</p>
-    <button class="btn block" data-act="cancelinvite">Отменить вызов</button></div>`;
-}
 function view_join() {
   const L = G.link || {}, I = G.linkInfo || {}, shadow = L.kind === 's';
   let head = shadow ? 'Сразись с тенью друга' : 'Тебя вызвали на бой!', body = '', canGo = false;
@@ -811,28 +850,29 @@ function view_join() {
   else body = `<div class="card"><p>${esc(statusText(I.status))}</p></div>`;
   if (I.err) body += `<p class="err">${esc(I.err)}</p>`;
   const form = canGo && !G.P ? quickForm() : '';
-  return `<div class="screen" id="s-join"><h1>${head}</h1>${body}${form}
+  return `<div class="screen" id="s-join">${topbar('notnow', canGo ? 'Не сейчас' : 'В лагерь')}<h1>${head}</h1>${body}${form}
     ${canGo ? `<button class="btn primary block" data-act="accept">${shadow ? 'Сразиться с тенью' : 'Принять вызов'}</button>` : ''}
-    <div style="text-align:center;margin-top:8px"><button class="linkbtn" data-act="notnow">${canGo ? 'Не сейчас' : 'В лагерь'}</button></div></div>`;
+  </div>`;
 }
 function view_friends() {
   const list = G.friends; let body;
   if (list === undefined) body = `<div class="card"><p class="muted">Загружаю список…</p></div>`;
   else if (list === null) body = `<div class="card"><p>${esc(G.friendsErr || NO_NET)}</p><button class="btn block" data-act="friendsretry">Повторить</button></div>`;
-  else if (!list.length) body = `<div class="card"><p>Пока никого. Вызови друга на бой или отправь ему ссылку на свою тень.</p></div>`;
-  else body = list.map(f => `<div class="card friend"><div class="row sp"><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? CONFIG.styles[f.style].short : ''}</div></div>
+  else if (!list.length) body = `<div class="card"><p>Пока никого. Нажми «В бой» — так знакомятся — или позови друга в игру.</p></div>`;
+  else body = list.map(f => `<div class="card friend"><div class="row sp"><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? CONFIG.styles[f.style].short : ''}${f.online ? ' · <span class="online"><span class="dot" aria-hidden="true"></span>в сети</span>' : ''}</div></div>
       <div class="scorebox" aria-label="Счёт боёв ${f.wins} : ${f.losses}"><div class="score">${f.wins} : ${f.losses}</div><div class="muted">счёт</div></div></div>
-      <button class="btn block" style="margin-top:6px" data-act="shadowfriend" data-c="${esc(f.code)}">Бой с тенью</button></div>`).join('');
-  return `<div class="screen" id="s-friends"><h1>Друзья</h1>
-    <div class="card"><h3>Позови на свою тень</h3><p>Кто откроет ссылку, сразу дерётся с твоей тенью и попадает к тебе в друзья.</p>
-      <button class="btn primary block" data-act="shareshadow">Отправить ссылку</button><button class="btn block" style="margin-top:8px" data-act="copyshadow">Скопировать ссылку</button></div>
-    ${body}<button class="btn block" data-act="camp">В лагерь</button></div>`;
+      <div class="btns">${f.online ? `<button class="btn primary block grow" data-act="invite" data-c="${esc(f.code)}">Вызвать</button>` : `<button class="btn block grow" data-act="shadowfriend" data-c="${esc(f.code)}">Бой с тенью</button>`}</div></div>`).join('');
+  return `<div class="screen" id="s-friends">${topbar('camp', 'В лагерь')}<h1>Друзья</h1>
+    <div class="card"><h3>Позови в игру</h3><p>Кто откроет ссылку, создаст бойца и сразу попадёт к тебе в друзья.</p>
+      <button class="btn primary block" data-act="shareinvite">Позвать в игру</button><button class="btn block" style="margin-top:8px" data-act="copyinvite">Скопировать ссылку</button></div>
+    ${body}</div>`;
 }
 
 /* ======================== ОТРИСОВКА ======================== */
 function render() {
   const app = $('#app'), s = G.screen;
-  app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'invite' ? view_invite() : s === 'join' ? view_join() : s === 'friends' ? view_friends() : '';
+  app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'join' ? view_join() : s === 'friends' ? view_friends()
+    : s === 'trials' ? view_trials() : s === 'search' ? view_search() : s === 'pre' ? view_pre() : s === 'challenge' ? view_challenge() : s === 'loading' ? view_loading() : s === 'offline' ? view_offline() : '';
   document.body.classList.toggle('infight', s === 'fight');
   if (s === 'fight') { refreshFight(); }
   renderSound();
@@ -861,6 +901,7 @@ function refreshFight(opts) {
   if (D) ready = ready && !wait && !!D.st && D.st.status === 'active' && D.st.round === D.applied + 1;
   $('#s-fight .go').disabled = !ready; $('#s-fight .go').textContent = wait ? 'Ждём соперника…' : 'Ход!';
   if (!(opts && opts.keepLog)) { if (!F.logHtml) F.logHtml = `<div>Выбери, куда бить и что закрыть, потом нажми «Ход!».</div><div class="dim">Голова бьёт сильнее всего, но её чаще закрывают.</div>`; $('#log').innerHTML = F.logHtml; }
+  const ex = $('#exitBtn'); if (ex) { ex.textContent = F.round >= 1 ? 'Сдаться' : 'Отменить бой'; ex.disabled = !!(F.busy || F.over); }
   renderTip();
 }
 /* ---------- подсказки новичку (один раз, флаг P.tips) ---------- */
@@ -884,7 +925,7 @@ function renderTip() {
   const target = step === 1 ? '.col.hit' : step === 2 ? '.col.blk' : step === 3 ? '.go' : '#fc-foe';
   const t = $('#s-fight ' + target); if (t) t.classList.add('nudge');
 }
-function closeTips() { const F = G.F; if (G.P && !G.P.tips) { G.P.tips = true; persist(); } if (F) { F.tipOn = false; refreshFight({ keepLog: true }); } }
+function closeTips() { const F = G.F; if (G.P && !G.P.tips) { G.P.tips = true; persist(); netTipsDone(); } if (F) { F.tipOn = false; refreshFight({ keepLog: true }); } }
 function startFight() {
   const P = G.P, def = oppDef(G.sel);
   G.F = { me: playerFighter(P), foe: botFighter(def, def.level), def, idx: G.sel, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], tipOn: !P.tips };
@@ -973,6 +1014,7 @@ function showRoundView(res, instant) {
 }
 function playRound() {
   const F = G.F; if (!F || F.busy || F.over) return null;
+  if (F.srv) return playRoundSrv();
   const st = CONFIG.styles[F.me.style];
   if (F.pick.hit.length !== st.hits || F.pick.block.length !== st.blocks) return null;
   F.busy = true; F.round++;
@@ -991,7 +1033,7 @@ function playRound() {
 }
 function finishFight() {
   if (G.F && G.F.duel) { finishDuel(); return; }
-  if (G.F && G.F.shadow) { finishShadow(); return; }
+  if (G.F && G.F.srv) { finishSrv(); return; }
   const F = G.F, w = F.last.winner, outcome = w === 'a' ? 'win' : w === 'b' ? 'lose' : 'draw';
   G.P.tips = true;
   const r = applyResult(G.P, outcome, F.def.level, F.idx);
@@ -999,7 +1041,7 @@ function finishFight() {
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   go('result');
 }
-function clearTimers() { if (G.F && G.F.tmr) G.F.tmr.forEach(clearTimeout); }
+function clearTimers() { if (G.F) { if (G.F.tmr) G.F.tmr.forEach(clearTimeout); clearTimeout(G.F.hlT); clearTimeout(G.F.popT); } }
 
 /* ======================== ДЕЙСТВИЯ ======================== */
 function validName(s) { const n = cleanName(s); return n.length >= 2 && n.length <= 16 ? n : ''; }
@@ -1012,26 +1054,38 @@ function onAct(a, el) {
   switch (a) {
     case 'look': G.draft.look = +d.i; render(); break;
     case 'style': G.draft.style = d.k; render(); break;
-    case 'inc': if (G.screen === 'create') { if (G.draft.free > 0) { G.draft.base[d.s]++; G.draft.free--; } render(); } else { addPoint(G.P, d.s); render(); } break;
-    case 'dec': if (G.draft.base[d.s] > CONFIG.start.stat) { G.draft.base[d.s]--; G.draft.free++; } render(); break;
+    case 'inc': if (G.screen === 'create') { if (G.draft.free > 0) { G.draft.base[d.s]++; G.draft.free--; } } else if (allocSum() < G.P.free) allocOf()[d.s] = (allocOf()[d.s] || 0) + 1; render(); break;
+    case 'dec': if (G.screen === 'create') { if (G.draft.base[d.s] > CONFIG.start.stat) { G.draft.base[d.s]--; G.draft.free++; } } else if ((allocOf()[d.s] || 0) > 0) allocOf()[d.s]--; render(); break;
+    case 'allocok': actAllocConfirm(); break;
+    case 'allocreset': G.alloc = {}; render(); break;
     case 'start': {
       const nm = validName($('#nm').value);
       if (!nm) { $('#nmerr').textContent = 'Имя: от 2 до 16 символов.'; $('#nm').focus(); return; }
-      G.draft.name = nm; G.P = newPlayer(G.draft); G.sel = 0; persist(); go('camp'); break;
+      if (!NET.on()) { G.draft.name = nm; G.P = newPlayer(G.draft); G.sel = 0; persist(); go('camp'); break; }
+      guarded(async () => { if (await createFighter(nm)) { go('camp'); afterProfile(); } });
+      break;
     }
     case 'prev': G.sel = Math.max(0, G.sel - 1); render(); break;
     case 'next': G.sel = Math.min(maxSel(G.P), G.sel + 1); render(); break;
-    case 'fight': startFight(); break;
-    case 'again': if (G.res && G.res.shadow) startShadowFight(G.res.shadow.owner); else startFight(); break;
-    case 'challenge': actChallenge(); break;
+    case 'fight': actFight(); break;
+    case 'trials': G.sel = clamp(G.sel, 0, maxSel(G.P)); go('trials'); break;
+    case 'trialgo': if (NET.on()) guarded(async () => { await startServerFight('ladder', G.sel); }); else startFight(); break;
+    case 'again': if (G.res && G.res.again && NET.on()) guarded(async () => { await startServerFight(G.res.again.kind, G.res.again.ref); }); else actFight(); break;
+    case 'cancelsearch': cancelSearch(); break;
+    case 'prego': go('fight'); break;
+    case 'precancel': { const F = G.F; G.F = null; go('camp'); if (F && F.srv) callMe('arena_fight_cancel', { p_fight: F.srv.id }).catch(() => {}); break; }
+    case 'fightexit': fightExit(); break;
+    case 'fightsuryes': fightSurrender(); break;
+    case 'invite': actInvite(d.c); break;
+    case 'invyes': answerInvite(true); break;
+    case 'invno': answerInvite(false); break;
+    case 'cancelchallenge': cancelChallenge(); break;
+    case 'retryload': G.screen = 'loading'; render(); netStart(); break;
     case 'friends': actFriends(); break;
     case 'friendsretry': G.friends = undefined; render(); loadFriends(); break;
     case 'shadowfriend': actShadowFriend(d.c); break;
-    case 'shareshadow': actShareShadow(false); break;
-    case 'copyshadow': actShareShadow(true); break;
-    case 'sharelink': if (G.D) shareLink('d', G.D.code); break;
-    case 'copylink': if (G.D) { G.lastShare = { url: linkFor('d', G.D.code), how: 'copy' }; copyText(linkFor('d', G.D.code)); } break;
-    case 'cancelinvite': actCancelInvite(); break;
+    case 'shareinvite': actShareInvite(false); break;
+    case 'copyinvite': actShareInvite(true); break;
     case 'accept': actAccept(); break;
     case 'retryjoin': if (G.link) peekAndJoin(G.link); break;
     case 'notnow': G.link = null; go(G.P ? 'camp' : 'create'); break;
@@ -1041,10 +1095,10 @@ function onAct(a, el) {
     case 'suryes': $('#modal').innerHTML = ''; if (G.D) { const D = G.D; guarded(async () => { const st = await callMe('arena_surrender', { p_code: D.code }); onState(st); }); } break;
     case 'shop': go('shop'); break;
     case 'camp': G.sel = clamp(G.sel, 0, maxSel(G.P)); go('camp'); break;
-    case 'buy': buyItem(G.P, d.id); sfx('click'); render(); break;
+    case 'buy': actBuy(d.id); break;
     case 'restart': openConfirm(); break;
     case 'no': $('#modal').innerHTML = ''; break;
-    case 'yes': $('#modal').innerHTML = ''; resetAll(); break;
+    case 'yes': $('#modal').innerHTML = ''; guarded(async () => { if (NET.on()) { const r = await callMe('arena_reset'); if (r.status !== 'ok') { toast(statusText(r.status)); return; } } resetAll(); }); break;
     case 'tipx': closeTips(); break;
     case 'hit': case 'block': togglePick(a, d.z); sfx('click'); break;
     case 'crown': if (G.F && G.F.me.rage >= CONFIG.rage.max) { G.F.pick.crown = !G.F.pick.crown; refreshFight({ keepLog: true }); } break;
@@ -1052,7 +1106,7 @@ function onAct(a, el) {
   }
 }
 function resetAll() {
-  clearTimers(); pollStop(); duelStore(null); G.D = null; G.link = null; G.inbox = []; G.friends = undefined; wipeSave(); G.P = null; G.F = null; G.res = null; G.sel = 0; G.endless = null; G.draft = defaultDraft(); $('#modal').innerHTML = ''; go('create');
+  clearTimers(); pollStop(); searchStop(); SEARCH.gen++; chStop(); G.CH = null; closeInviteModal(); duelStore(null); G.D = null; G.link = null; G.inbox = []; G.friends = undefined; G.alloc = {}; wipeSave(); G.P = null; G.F = null; G.res = null; G.sel = 0; G.endless = null; G.draft = defaultDraft(); $('#modal').innerHTML = ''; go('create');
 }
 document.addEventListener('click', ev => { audioInit(); const el = ev.target.closest('[data-act]'); if (el && !el.disabled) onAct(el.dataset.act, el); });
 document.addEventListener('pointerdown', audioInit, { passive: true });
@@ -1130,7 +1184,8 @@ const MOCK = {
     let raw = null;
     try { raw = window.localStorage.getItem(this.KEY); } catch (_) { raw = this.mem; }
     let db = null; try { db = raw ? JSON.parse(raw) : null; } catch (_) {}
-    return db && db.players ? db : { off: 0, players: {}, duels: {}, moves: [], friends: {}, chats: [], shadow: [], rewards: {}, seq: 0 };
+    if (db && db.players) { ['fights', 'queue', 'rounds'].forEach(k => { db[k] = db[k] || {}; }); db.invites = db.invites || []; return db; }
+    return { off: 0, players: {}, duels: {}, moves: [], friends: {}, chats: [], shadow: [], rewards: {}, seq: 0, fights: {}, queue: {}, invites: [], rounds: {} };
   },
   save(db) {
     const s = JSON.stringify(db);
@@ -1156,7 +1211,7 @@ const MOCK = {
 try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChannel('ristalishche_mock'); MOCK.bc.onmessage = () => { try { if (NET.nudge) NET.nudge(); } catch (_) {} }; } } catch (_) {}
 
 (function mockFunctions() {
-  const F = MOCK.fn, TURN = 30000, WAIT = 600000, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const F = MOCK.fn, TURN = 30000, WAIT = 600000, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', Q = CONFIG.queue;
   const now = db => Date.now() + db.off;
   const hash = s => cyrb53(String(s == null ? '' : s), 7).toString(16) + cyrb53(String(s == null ? '' : s), 9).toString(16);
   const rcode = n => { let r = ''; for (let i = 0; i < n; i++) r += ABC[Math.floor(Math.random() * 32)]; return r; };
@@ -1174,7 +1229,7 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     return /(хуй|хуё|хуе|хуя|пизд|ёб|ебан|ебат|ебал|ебуч|ебло|заеб|уеб|выеб|поеб|наеб|бля|сука|суки|мудак|мудил|мудо|пидор|пидар|пидр|гандон|залуп|шлюх|дроч)/.test(tr)
         || /(fuck|shit|bitch|cunt|nigg|whore|fagg)/.test(low.replace(/[^a-z]/g, ''));
   };
-  const ITEMS = ['helm1', 'helm2', 'armor1', 'armor2', 'amu1', 'amu2'];
+  const ITEMS = CONFIG.items.map(i => i.id), SLOTS = Object.keys(CONFIG.slots), STATS = CONFIG.statOrder;
   const isInt = (x, a, b) => typeof x === 'number' && Number.isInteger(x) && x >= a && x <= b;
   function fighterCheck(f) {
     if (!f || typeof f !== 'object' || Array.isArray(f) || JSON.stringify(f).length > 700) return 'bad_fighter';
@@ -1203,6 +1258,34 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     }
     return { hit: m.hit.slice(), block: m.block.slice(), crown: m.crown === true };
   }
+  const clampi = (x, lo, hi, def) => (typeof x === 'number' && isFinite(x)) ? Math.min(hi, Math.max(lo, Math.floor(x))) : def;
+  const J = x => JSON.parse(JSON.stringify(x));
+  /* ---- состояние бойца в бою (как arena_fstate) ---- */
+  function fstate(f) { const n = newFighter({ name: f.name, look: f.look, style: f.style, level: f.level, base: f.base, items: f.items });
+    return { name: n.name, look: f.look, style: n.style, level: n.level, base: n.base, items: n.items, stats: n.stats, maxHp: n.maxHp, hp: n.maxHp, rage: 0 }; }
+  const equipIds = p => SLOTS.map(s => p.equip[s]).filter(Boolean);
+  const refresh = p => { p.fighter.level = levelForXp(p.xp); p.fighter.items = equipIds(p); };
+  const meJson = p => ({ name: p.fighter.name, look: p.fighter.look, style: p.fighter.style, base: J(p.fighter.base), free: p.free, xp: p.xp, level: levelForXp(p.xp), gold: p.gold, owned: p.owned.slice(),
+    equip: { helm: p.equip.helm || null, armor: p.equip.armor || null, amulet: p.equip.amulet || null }, ladder: p.ladder, wins: p.wins, losses: p.losses, draws: p.draws, tips: p.tips });
+  function cleanSave(s, fresh) {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    const cap = CONFIG.importCap, st = CONFIG.start.stat;
+    const xp = fresh ? 0 : clampi(s.xp, 0, xpForLevel(cap.level + 1) - 1, 0), gold = fresh ? 0 : clampi(s.gold, 0, cap.gold, 0), lvl = levelForXp(xp);
+    const budget = st * 4 + CONFIG.start.free + CONFIG.start.perLevel * (lvl - 1), base = {};
+    STATS.forEach(k => { base[k] = clampi(s.base && s.base[k], st, 99, st); });
+    let free = fresh ? 0 : clampi(s.free, 0, 999, 0), sum = STATS.reduce((a, k) => a + base[k], 0);
+    if (sum + free > budget) free = Math.max(0, budget - sum);
+    while (sum + free > budget) { let best = null; STATS.forEach(k => { if (base[k] > st && (best === null || base[k] > base[best])) best = k; }); if (best === null) break; base[best]--; sum--; }
+    if (fresh) free = budget - sum;
+    const owned = [], equip = {};
+    if (!fresh && Array.isArray(s.owned)) {
+      s.owned.forEach(id => { if (typeof id === 'string' && ITEMS.includes(id) && !owned.includes(id)) owned.push(id); });
+      if (s.equip && typeof s.equip === 'object') SLOTS.forEach(sl => { const id = s.equip[sl]; if (id && owned.includes(id) && itemById(id).slot === sl) equip[sl] = id; });
+    }
+    const c = (k, hi) => fresh ? 0 : clampi(s[k], 0, hi, 0);
+    return { name: s.name, look: s.look, style: s.style, base, free, xp, gold, level: lvl, owned, equip, ladder: c('ladder', CONFIG.ladder.length), wins: c('wins', 100000), losses: c('losses', 100000), draws: c('draws', 100000), tips: s.tips === true };
+  }
+  const online = (db, p) => !!p.seen && p.seen > now(db) - Q.onlineMs;
   const fkey = (a, b) => (a < b ? a : b) + '|' + (a < b ? b : a);
   function friendTouch(db, a, b, source) {
     if (a === b) return;
@@ -1219,6 +1302,31 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     f.draws = Math.max(0, f.draws + (res === 'draw' ? sign : 0));
     if (sign > 0) f.last = now(db);
   }
+  function rewardTake(db, id, opp) {
+    if (id === opp) return false;
+    const k = day(db) + '|' + id + '|' + opp, n = db.rewards[k] || 0;
+    if (n >= CONFIG.duel.dailyReward) return false;
+    db.rewards[k] = n + 1; return true;
+  }
+  function apply(db, id, outcome, oppLevel, oppIdx, noReward) {
+    const p = db.players[id];
+    if (!p || !p.progress_ok) return { xp: 0, gold: 0, gained: 0, level: 1, points: 0, unlocked: null };
+    const rw = noReward ? { xp: 0, gold: 0 } : rewardFor(outcome, oppLevel), before = levelForXp(p.xp), after = levelForXp(p.xp + rw.xp), gained = after - before;
+    let unlocked = null;
+    if (outcome === 'win' && oppIdx != null && oppIdx === p.ladder && p.ladder < CONFIG.ladder.length) { p.ladder++; unlocked = p.ladder; }
+    p.xp += rw.xp; p.gold += rw.gold; p.free += gained * CONFIG.start.perLevel;
+    if (outcome === 'win') p.wins++; else if (outcome === 'lose') p.losses++; else p.draws++;
+    refresh(p);
+    return { xp: rw.xp, gold: rw.gold, gained, level: after, points: gained * CONFIG.start.perLevel, unlocked };
+  }
+  /* ---- расчёт хода (на сервере) ---- */
+  function resolve(a, b, moves) {
+    const res = resolveRound(a, b, moves, Math.random);
+    return { events: res.events, moves: res.moves, took: res.took, blocks: res.blocks, over: res.over, winner: res.winner, saved: res.saved, a: { hp: a.hp, rage: a.rage }, b: { hp: b.hp, rage: b.rage } };
+  }
+  function byHp(a, b) { const pa = a.hp / a.maxHp, pb = b.hp / b.maxHp; return pa === pb ? 'draw' : pa > pb ? 'a' : 'b'; }
+
+  /* ---- живой бой ---- */
   function stateJson(db, d, role) {
     const rows = db.moves.filter(x => x.code === d.code && x.round < d.round);
     const rounds = Array.from(new Set(rows.map(x => x.round))).sort((x, y) => x - y);
@@ -1230,45 +1338,301 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     const foe = db.moves.some(x => x.code === d.code && x.round === d.round && x.side !== role);
     const left = d.status === 'active' ? Math.max(0, Math.floor(d.deadline - now(db))) : d.status === 'waiting' ? Math.max(0, Math.floor(d.created + WAIT - now(db))) : 0;
     const ap = db.players[d.a_id], bp = d.b_id ? db.players[d.b_id] : null;
-    return { status: d.status, code: d.code, role, round: d.round, left_ms: left, my_moved: !!mine, foe_moved: foe, my_move: mine ? mine.move : null, moves,
+    return J({ status: d.status, code: d.code, role, round: d.round, left_ms: left, my_moved: !!mine, foe_moved: foe, my_move: mine ? mine.move : null, moves, rounds: (db.rounds[d.code] || []),
       a: { name: ap.name, code: ap.code, fighter: d.a_fighter },
       b: bp ? { name: bp.name, code: bp.code, fighter: d.b_fighter } : null,
-      seed: d.seed, winner: d.winner, reason: d.reason, disputed: d.disputed, missed: { a: d.a_missed, b: d.b_missed } };
+      seed: d.seed, winner: d.winner, reason: d.reason, disputed: false, missed: { a: d.a_missed, b: d.b_missed }, result: (role === 'a' ? d.a_res : d.b_res) || null });
+  }
+  function duelEnd(db, d, winner, reason) {
+    if (d.status === 'done') return;
+    d.status = 'done'; d.winner = winner; d.reason = reason;
+    score(db, d.a_id, d.b_id, winner, 'duel');
+    const oa = winner === 'a' ? 'win' : winner === 'b' ? 'lose' : 'draw', ob = winner === 'b' ? 'win' : winner === 'a' ? 'lose' : 'draw';
+    const la = !rewardTake(db, d.a_id, d.b_id), lb = !rewardTake(db, d.b_id, d.a_id);
+    const ra = apply(db, d.a_id, oa, d.b_fighter.level, null, la), rb = apply(db, d.b_id, ob, d.a_fighter.level, null, lb);
+    d.a_res = O(ra, { outcome: oa, limited: la, me: meJson(db.players[d.a_id]) });
+    d.b_res = O(rb, { outcome: ob, limited: lb, me: meJson(db.players[d.b_id]) });
+  }
+  function resolveDuelRound(db, d, timeout) {
+    const sa = fstate(d.a_fighter), sb = fstate(d.b_fighter);
+    if (d.a_hp == null) { d.a_hp = sa.maxHp; d.b_hp = sb.maxHp; }
+    sa.hp = d.a_hp; sb.hp = d.b_hp; sa.rage = d.a_rage; sb.rage = d.b_rage;
+    const mv = {}, auto = { a: false, b: false }, eq = { head: 1, chest: 1, belly: 1, legs: 1 };
+    ['a', 'b'].forEach(side => {
+      const m = db.moves.find(x => x.code === d.code && x.round === d.round && x.side === side), st = CONFIG.styles[(side === 'a' ? sa : sb).style];
+      if (m.auto) {
+        auto[side] = true;
+        const prev = (db.rounds[d.code] || []).find(r => r.round === d.round - 1);
+        mv[side] = prev ? { hit: prev.moves[side].hit, block: prev.moves[side].block, crown: false } : { hit: pickWeighted(Math.random, eq, st.hits), block: pickWeighted(Math.random, eq, st.blocks), crown: false };
+      } else mv[side] = m.move;
+    });
+    const res = resolve(sa, sb, mv);
+    if (!res.over && d.round >= CONFIG.maxRounds) { res.over = true; res.winner = byHp({ hp: res.a.hp, maxHp: sa.maxHp }, { hp: res.b.hp, maxHp: sb.maxHp }); }
+    res.auto = auto; res.round = d.round;
+    (db.rounds[d.code] = db.rounds[d.code] || []).push(res);
+    d.a_hp = res.a.hp; d.b_hp = res.b.hp; d.a_rage = res.a.rage; d.b_rage = res.b.rage;
+    d.round++; d.deadline = timeout ? d.deadline + TURN : now(db) + TURN;
+    if (res.over) duelEnd(db, d, res.winner, 'ko');
   }
   function tick(db, code) {
     for (let g = 0; g < 200; g++) {
       const d = db.duels[code]; if (!d) return;
       if (d.status === 'waiting') { if (d.created < now(db) - WAIT) { d.status = 'expired'; d.reason = 'cancel'; } return; }
       if (d.status !== 'active') return;
+      const has = s => db.moves.some(x => x.code === code && x.round === d.round && x.side === s);
+      if (has('a') && has('b')) { resolveDuelRound(db, d, false); continue; }
       if (now(db) < d.deadline) return;
       for (const s of ['a', 'b']) {
-        if (!db.moves.some(x => x.code === code && x.round === d.round && x.side === s)) {
-          db.moves.push({ code, round: d.round, side: s, move: {}, auto: true }); d[s + '_missed']++;
-        }
+        if (!has(s)) { db.moves.push({ code, round: d.round, side: s, move: {}, auto: true }); d[s + '_missed']++; }
       }
       if (d.a_missed >= 2 || d.b_missed >= 2) {
-        d.winner = d.a_missed >= 2 && d.b_missed >= 2 ? 'draw' : d.a_missed >= 2 ? 'b' : 'a';
-        d.status = 'done'; d.reason = 'fled';
-        score(db, d.a_id, d.b_id, d.winner, 'duel');
+        duelEnd(db, d, d.a_missed >= 2 && d.b_missed >= 2 ? 'draw' : d.a_missed >= 2 ? 'b' : 'a', 'fled');
         return;
       }
-      d.round++; d.deadline += TURN;
+      resolveDuelRound(db, d, true);
     }
   }
   const roleOf = (d, id) => d.a_id === id ? 'a' : d.b_id === id ? 'b' : null;
   const upc = c => String(c == null ? '' : c).toUpperCase();
   const busyCode = (db, id) => { const d = Object.values(db.duels).find(x => x.status === 'active' && (x.a_id === id || x.b_id === id)); return d ? d.code : null; };
+  function duelStart(db, a, b) {
+    let code; do { code = rcode(6); } while (db.duels[code]);
+    const fa = J(db.players[a].fighter), fb = J(db.players[b].fighter);
+    db.duels[code] = { code, a_id: a, b_id: b, a_fighter: fa, b_fighter: fb, seed: Math.floor(Math.random() * 2147483646) + 1, round: 1, deadline: now(db) + TURN, status: 'active', winner: null, reason: null,
+      a_missed: 0, b_missed: 0, created: now(db), a_hp: fstate(fa).maxHp, b_hp: fstate(fb).maxHp, a_rage: 0, b_rage: 0, a_res: null, b_res: null };
+    friendTouch(db, a, b, 'duel');
+    return code;
+  }
+  const needProg = (db, id) => db.players[id].progress_ok;
 
-  F.arena_save = (db, a) => {
+  /* ---- игрок и прогресс ---- */
+  F.arena_save = (db, a) => { // совместимость с 0.2
     if (!a.p_id || String(a.p_secret || '').length < 16) return { status: 'bad_secret' };
     const err = fighterCheck(a.p_fighter); if (err !== 'ok') return { status: err };
     const f = fighterClean(a.p_fighter), w = who(db, a.p_id, a.p_secret);
     if (w === 'forbidden') return { status: 'forbidden' };
-    if (w === 'ok') { const p = db.players[a.p_id]; p.fighter = f; p.name = f.name; p.updated = now(db); return ok({ code: p.code }); }
-    let code; do { code = rcode(8); } while (Object.values(db.players).some(p => p.code === code));
-    db.players[a.p_id] = { id: a.p_id, hash: hash(a.p_secret), code, name: f.name, fighter: f, created: now(db), updated: now(db) };
-    return ok({ code });
+    if (w === 'ok') { const p = db.players[a.p_id]; if (!p.progress_ok) { p.fighter = f; p.name = f.name; } return ok({ code: p.code }); }
+    return ok({ code: newPlayer(db, a.p_id, a.p_secret, f).code });
   };
+  function newPlayer(db, id, secret, f) {
+    let code; do { code = rcode(8); } while (Object.values(db.players).some(p => p.code === code));
+    return (db.players[id] = { id, hash: hash(secret), code, name: f.name, fighter: f, created: now(db), updated: now(db), progress_ok: false, imported: false, xp: 0, gold: 0, free: 0, owned: [], equip: {}, ladder: 0, wins: 0, losses: 0, draws: 0, tips: false, seen: null });
+  }
+  F.arena_import_local = (db, a) => {
+    if (!a.p_id || String(a.p_secret || '').length < 16) return { status: 'bad_secret' };
+    const w = who(db, a.p_id, a.p_secret); if (w === 'forbidden') return { status: 'forbidden' };
+    let p = w === 'ok' ? db.players[a.p_id] : null;
+    if (p && p.progress_ok) return { status: 'exists', me: meJson(p), code: p.code };
+    const fresh = !!(p && p.imported), s = cleanSave(a.p_save, fresh);
+    if (!s) return { status: 'bad_fighter' };
+    const f = { name: s.name, look: s.look, style: s.style, level: s.level, base: s.base, items: SLOTS.map(sl => s.equip[sl]).filter(Boolean) };
+    const err = fighterCheck(f); if (err !== 'ok') return { status: err };
+    const fc = fighterClean(f);
+    if (!p) p = newPlayer(db, a.p_id, a.p_secret, fc);
+    O(p, { fighter: fc, name: fc.name, progress_ok: true, imported: true, xp: s.xp, gold: s.gold, free: s.free, owned: s.owned, equip: s.equip, ladder: s.ladder, wins: s.wins, losses: s.losses, draws: s.draws, tips: s.tips, seen: now(db) });
+    return ok({ me: meJson(p), code: p.code, imported: !fresh });
+  };
+  F.arena_me = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const p = db.players[a.p_id]; p.seen = now(db);
+    if (!p.progress_ok) return { status: 'no_progress', legacy: p.fighter, code: p.code, imported: p.imported };
+    return ok({ me: meJson(p), code: p.code });
+  };
+  F.arena_ping = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    db.players[a.p_id].seen = now(db);
+    return ok({ online: Object.values(db.players).filter(p => online(db, p)).length });
+  };
+  F.arena_add_point = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const pts = a.p_points; if (!pts || typeof pts !== 'object' || Array.isArray(pts)) return { status: 'bad_stat' };
+    let sum = 0;
+    for (const k of Object.keys(pts)) { if (!STATS.includes(k) || !Number.isInteger(pts[k]) || pts[k] < 0 || pts[k] > 999) return { status: 'bad_stat' }; sum += pts[k]; }
+    if (sum < 1) return { status: 'bad_stat' };
+    const p = db.players[a.p_id]; if (!p.progress_ok) return { status: 'no_progress' };
+    if (sum > p.free) return { status: 'no_points', me: meJson(p) };
+    Object.keys(pts).forEach(k => { p.fighter.base[k] += pts[k]; }); p.free -= sum;
+    return ok({ me: meJson(p) });
+  };
+  F.arena_buy = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const p = db.players[a.p_id]; if (!p.progress_ok) return { status: 'no_progress' };
+    const it = itemById(a.p_item); if (!it) return { status: 'none', me: meJson(p) };
+    let st;
+    if (p.owned.includes(it.id)) st = 'equipped';
+    else if (p.gold < it.price) return { status: 'poor', me: meJson(p) };
+    else { st = 'bought'; p.gold -= it.price; p.owned.push(it.id); }
+    p.equip[it.slot] = it.id; refresh(p);
+    return { status: st, me: meJson(p) };
+  };
+  F.arena_tips_done = (db, a) => { const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w }; db.players[a.p_id].tips = true; return ok(); };
+  F.arena_reset = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    Object.values(db.fights).forEach(f => { if (f.player === a.p_id && f.status === 'active') f.status = 'abandoned'; });
+    delete db.queue[a.p_id];
+    O(db.players[a.p_id], { progress_ok: false, imported: true, xp: 0, gold: 0, free: 0, owned: [], equip: {}, ladder: 0, wins: 0, losses: 0, draws: 0, tips: false });
+    return ok();
+  };
+
+  /* ---- бой с ботом / лестницей / тенью ---- */
+  function botState(def, level) { const o = { name: def.name, look: def.look, style: def.style, level, base: baseStatsFor(level, def.alloc), items: [] }; return fstate(o); }
+  function endlessDef(level) {
+    const E = CONFIG.endless, pick = arr => arr[Math.floor(Math.random() * arr.length)], styles = Object.keys(CONFIG.styles);
+    return { name: pick(CONFIG.endlessNames), level: Math.max(level, CONFIG.ladder.length), style: styles[Math.floor(Math.random() * styles.length)], alloc: E.alloc,
+      look: { skin: pick(E.skins), hair: pick(E.hairs), cloak: pick(E.cloaks), trim: E.trim, acc: pick(E.accs) } };
+  }
+  function fightEnd(db, f, winner) {
+    const out = winner === 'a' ? 'win' : winner === 'b' ? 'lose' : 'draw'; let limited = false;
+    if (f.info.kind === 'shadow') {
+      const own = Object.values(db.players).find(p => p.code === f.info.owner_code);
+      if (own && own.id !== f.player) {
+        if (db.shadow.filter(s => s.owner === own.id && s.who === f.player && s.at > now(db) - 86400000).length < 50) db.shadow.push({ owner: own.id, who: f.player, result: out, at: now(db), seen: false });
+        score(db, f.player, own.id, out === 'win' ? 'a' : out === 'lose' ? 'b' : 'draw', 'link');
+        if (!rewardTake(db, f.player, own.id)) limited = true;
+      }
+    }
+    const r = apply(db, f.player, out, f.foe.level, f.info.kind === 'ladder' ? f.info.idx : null, limited);
+    return O(r, { outcome: out, limited, me: meJson(db.players[f.player]) });
+  }
+  F.arena_fight_start = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const pl = db.players[a.p_id]; if (!pl.progress_ok) return { status: 'no_progress' };
+    const kind0 = a.p_kind, ref = a.p_ref == null ? null : String(a.p_ref);
+    if (!['bot', 'ladder', 'shadow'].includes(kind0)) return { status: 'bad_kind' };
+    Object.values(db.fights).forEach(f => { // брошенный бой: до первого хода стирается, после — поражение (как «Сдаться»)
+      if (f.player === a.p_id && f.status === 'active') { if (f.round > 1) { f.result = fightEnd(db, f, 'b'); f.status = 'done'; f.winner = 'b'; } else delete db.fights[f.id]; }
+    });
+    const lvl = levelForXp(pl.xp), len = CONFIG.ladder.length, me = fstate(pl.fighter); let kind = kind0, foe, info, own = null;
+    if (kind === 'ladder') {
+      const idx = /^[0-9]{1,2}$/.test(ref || '') ? +ref : null;
+      if (idx === null || idx > Math.min(pl.ladder, len)) return { status: 'locked' };
+      const def = idx < len ? CONFIG.ladder[idx] : endlessDef(lvl);
+      foe = botState(def, def.level); info = { kind: 'ladder', idx, bot: true, shadow: false };
+    } else if (kind === 'shadow') {
+      if (ref) { own = Object.values(db.players).find(p => p.code === upc(ref)); if (!own) return { status: 'not_found' }; if (own.id === a.p_id) return { status: 'own' }; }
+      else {
+        const cands = Object.values(db.players).filter(o => o.id !== a.p_id && o.progress_ok && Math.abs(levelForXp(o.xp) - lvl) <= Q.gap
+          && !(db.queue[o.id] && db.queue[o.id].beat > now(db) - Q.beatMs));
+        const wgt = o => (online(db, o) ? 0 : 2) + (o.updated > now(db) - 7 * 86400000 ? 1 : 0) + Math.random() * 0.5;
+        cands.sort((x, y) => wgt(y) - wgt(x)); own = cands[0] || null;
+        if (!own) kind = 'bot';
+      }
+      if (own) { foe = fstate(own.fighter); info = { kind: 'shadow', shadow: true, bot: false, owner_code: own.code, owner_name: own.name, online: online(db, own) }; }
+    }
+    if (kind === 'bot') { const def = CONFIG.ladder[Math.floor(Math.random() * len)]; foe = botState(def, lvl); info = { kind: 'bot', bot: true, shadow: false }; }
+    info = O(info, { name: foe.name, level: foe.level, style: foe.style, look: foe.look });
+    const id = toUuid(randHex(32));
+    db.fights[id] = { id, player: a.p_id, kind, me, foe, info, round: 1, hist: [], status: 'active', created: now(db) };
+    return J({ status: 'ok', fight: id, kind, foe: info, me_state: me, foe_state: foe, round: 1 });
+  };
+  F.arena_fight_move = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const f = db.fights[a.p_fight]; if (!f || f.player !== a.p_id) return { status: 'not_found' };
+    if (f.status !== 'active') return { status: 'finished' };
+    const mv = moveClean(a.p_move); if (!mv) return { status: 'bad_move' };
+    if (a.p_round !== f.round) return { status: 'wrong_round', round: f.round };
+    const bm = botMove(f.foe, f.me, f.hist, Math.random), res = resolve(f.me, f.foe, { a: mv, b: bm });
+    if (!res.over && f.round >= CONFIG.maxRounds) { res.over = true; res.winner = byHp(f.me, f.foe); }
+    res.auto = { a: false, b: false }; res.round = f.round;
+    f.hist.push(res.moves.a.hit); const round = ++f.round;
+    let result = null;
+    if (res.over) { result = fightEnd(db, f, res.winner); f.status = 'done'; f.winner = res.winner; f.result = result; }
+    return J({ status: 'ok', res, me: { hp: f.me.hp, rage: f.me.rage }, foe: { hp: f.foe.hp, rage: f.foe.rage }, over: res.over, winner: res.winner, result, round });
+  };
+  F.arena_fight_cancel = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const f = db.fights[a.p_fight]; if (!f || f.player !== a.p_id) return { status: 'not_found' };
+    if (f.status !== 'active') return { status: 'finished' };
+    if (f.round > 1) return { status: 'started' };
+    delete db.fights[a.p_fight]; return ok();
+  };
+  F.arena_fight_surrender = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const f = db.fights[a.p_fight]; if (!f || f.player !== a.p_id) return { status: 'not_found' };
+    if (f.status !== 'active') return { status: 'finished' };
+    if (f.round <= 1) return { status: 'not_started' };
+    const result = fightEnd(db, f, 'b'); f.status = 'done'; f.winner = 'b'; f.result = result;
+    return J({ status: 'ok', over: true, winner: 'b', result });
+  };
+
+  /* ---- очередь «В бой» ---- */
+  F.arena_queue_join = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const pl = db.players[a.p_id]; if (!pl.progress_ok) return { status: 'no_progress' };
+    Object.keys(db.queue).forEach(k => { const q = db.queue[k]; if ((q.beat < now(db) - Q.beatMs && !q.matched) || q.since < now(db) - 120000) delete db.queue[k]; });
+    pl.seen = now(db);
+    const mine = db.queue[a.p_id];
+    if (mine && mine.matched) { delete db.queue[a.p_id]; return { status: 'matched', code: mine.matched }; }
+    const busy = busyCode(db, a.p_id); if (busy) { delete db.queue[a.p_id]; return { status: 'matched', code: busy }; }
+    const lvl = levelForXp(pl.xp);
+    const other = Object.values(db.queue).filter(q => q.pid !== a.p_id && !q.matched && Math.abs(q.level - lvl) <= Q.gap).sort((x, y) => x.since - y.since)[0];
+    if (other) { const code = duelStart(db, other.pid, a.p_id); other.matched = code; delete db.queue[a.p_id]; return { status: 'matched', code }; }
+    if (mine) { mine.beat = now(db); mine.level = lvl; } else db.queue[a.p_id] = { pid: a.p_id, level: lvl, since: now(db), beat: now(db), matched: null };
+    return { status: 'waiting' };
+  };
+  F.arena_queue_poll = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    db.players[a.p_id].seen = now(db);
+    const q = db.queue[a.p_id];
+    if (q) { if (q.matched) { delete db.queue[a.p_id]; return { status: 'matched', code: q.matched }; } q.beat = now(db); return { status: 'waiting' }; }
+    const busy = busyCode(db, a.p_id); if (busy) return { status: 'matched', code: busy };
+    return { status: 'not_queued' };
+  };
+  F.arena_queue_leave = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const q = db.queue[a.p_id]; delete db.queue[a.p_id];
+    if (q && q.matched) return { status: 'matched', code: q.matched };
+    return { status: 'ok' };
+  };
+
+  /* ---- вызов друга без ссылки ---- */
+  const invExpire = db => db.invites.forEach(i => { if (i.status === 'pending' && i.created < now(db) - Q.inviteMs) i.status = 'expired'; });
+  const invLeft = (db, i) => Math.max(0, Math.floor(i.created + Q.inviteMs - now(db)));
+  F.arena_invite = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    invExpire(db);
+    const me = db.players[a.p_id]; if (!me.progress_ok) return { status: 'no_progress' };
+    const o = Object.values(db.players).find(p => p.code === upc(a.p_friend_code)); if (!o) return { status: 'not_found' };
+    if (o.id === a.p_id) return { status: 'own' };
+    if (!online(db, o) || !o.progress_ok) return { status: 'offline' };
+    const busy = busyCode(db, a.p_id); if (busy) return { status: 'busy', code: busy };
+    if (busyCode(db, o.id)) return { status: 'foe_busy' };
+    db.invites.forEach(i => { if (i.from === a.p_id && i.status === 'pending') i.status = 'cancelled'; });
+    const inv = { id: ++db.seq, from: a.p_id, to: o.id, created: now(db), status: 'pending', code: null }; db.invites.push(inv); me.seen = now(db);
+    return ok({ invite: inv.id, left_ms: Q.inviteMs, to: o.name });
+  };
+  F.arena_invite_state = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    invExpire(db);
+    const i = db.invites.find(x => x.id === a.p_invite && x.from === a.p_id); if (!i) return { status: 'not_found' };
+    db.players[a.p_id].seen = now(db);
+    return { status: i.status, code: i.code, left_ms: invLeft(db, i) };
+  };
+  F.arena_invite_cancel = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const i = db.invites.find(x => x.id === a.p_invite && x.from === a.p_id); if (!i) return { status: 'not_found' };
+    if (i.status === 'pending') i.status = 'cancelled';
+    return { status: i.status, code: i.code };
+  };
+  F.arena_invite_answer = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    invExpire(db);
+    const i = db.invites.find(x => x.id === a.p_invite && x.to === a.p_id); if (!i) return { status: 'not_found' };
+    if (i.status !== 'pending') return { status: 'gone', invite_status: i.status };
+    if (!a.p_accept) { i.status = 'declined'; return { status: 'declined' }; }
+    const busy = busyCode(db, a.p_id) || busyCode(db, i.from); if (busy) return { status: 'busy', code: busy };
+    const code = duelStart(db, i.from, a.p_id); i.status = 'accepted'; i.code = code;
+    return stateJson(db, db.duels[code], 'b');
+  };
+  F.arena_friend_link = (db, a) => {
+    const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    const o = Object.values(db.players).find(p => p.code === upc(a.p_owner_code)); if (!o) return { status: 'not_found' };
+    if (o.id === a.p_id) return { status: 'own' };
+    friendTouch(db, a.p_id, o.id, 'link');
+    return ok({ owner: { code: o.code, name: o.name, level: o.fighter.level } });
+  };
+
+  /* ---- живой бой по старым ссылкам и состояния ---- */
   F.arena_duel_peek = (db, a) => {
     const code = upc(a.p_code); tick(db, code);
     const d = db.duels[code]; if (!d) return { status: 'not_found' };
@@ -1278,13 +1642,13 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
   };
   F.arena_duel_create = (db, a) => {
     const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
-    for (const k of Object.keys(db.duels)) if (db.duels[k].created < now(db) - 86400000) { delete db.duels[k]; db.moves = db.moves.filter(m => m.code !== k); }
+    for (const k of Object.keys(db.duels)) if (db.duels[k].created < now(db) - 86400000) { delete db.duels[k]; db.moves = db.moves.filter(m => m.code !== k); delete db.rounds[k]; }
     Object.values(db.duels).filter(d => (d.status === 'waiting' || d.status === 'active') && (d.a_id === a.p_id || d.b_id === a.p_id)).forEach(d => tick(db, d.code));
     const busy = busyCode(db, a.p_id); if (busy) return { status: 'busy', code: busy };
     Object.values(db.duels).forEach(d => { if (d.a_id === a.p_id && d.status === 'waiting') { d.status = 'expired'; d.reason = 'cancel'; } });
     let code; do { code = rcode(6); } while (db.duels[code]);
-    db.duels[code] = { code, a_id: a.p_id, b_id: null, a_fighter: db.players[a.p_id].fighter, b_fighter: null, seed: null, round: 1, deadline: null,
-      status: 'waiting', winner: null, reason: null, a_missed: 0, b_missed: 0, report_round: null, disputed: false, created: now(db) };
+    db.duels[code] = { code, a_id: a.p_id, b_id: null, a_fighter: J(db.players[a.p_id].fighter), b_fighter: null, seed: null, round: 1, deadline: null,
+      status: 'waiting', winner: null, reason: null, a_missed: 0, b_missed: 0, created: now(db), a_hp: null, b_hp: null, a_rage: 0, b_rage: 0, a_res: null, b_res: null };
     return ok({ code });
   };
   F.arena_duel_join = (db, a) => {
@@ -1296,8 +1660,9 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     if (d.status === 'expired') return { status: 'expired' };
     if (d.status !== 'waiting' || d.b_id) return { status: 'full' };
     const busy = busyCode(db, a.p_id); if (busy) return { status: 'busy', code: busy };
-    d.b_id = a.p_id; d.b_fighter = db.players[a.p_id].fighter; d.a_fighter = db.players[d.a_id].fighter;
+    d.b_id = a.p_id; d.b_fighter = J(db.players[a.p_id].fighter); d.a_fighter = J(db.players[d.a_id].fighter);
     d.seed = Math.floor(Math.random() * 2147483646) + 1; d.round = 1; d.deadline = now(db) + TURN; d.status = 'active';
+    d.a_hp = fstate(d.a_fighter).maxHp; d.b_hp = fstate(d.b_fighter).maxHp;
     friendTouch(db, d.a_id, a.p_id, 'duel');
     return stateJson(db, d, 'b');
   };
@@ -1312,7 +1677,7 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     if (db.moves.some(x => x.code === code && x.round === d.round && x.side === role)) return O(stateJson(db, d, role), { move_status: 'dup' });
     db.moves.push({ code, round: d.round, side: role, move: mv, auto: false });
     d[role + '_missed'] = 0;
-    if (db.moves.filter(x => x.code === code && x.round === d.round).length === 2) { d.round++; d.deadline = now(db) + TURN; }
+    tick(db, code);
     return O(stateJson(db, d, role), { move_status: 'ok' });
   };
   F.arena_duel_state = (db, a) => {
@@ -1326,19 +1691,8 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
     const code = upc(a.p_code); tick(db, code);
     const d = db.duels[code]; if (!d) return { status: 'not_found' };
-    const role = roleOf(d, a.p_id); if (!role) return { status: 'not_yours' };
-    if (!['a', 'b', 'draw'].includes(a.p_winner)) return { status: 'bad_winner' };
-    if (d.status === 'active') {
-      if (!(typeof a.p_round === 'number') || a.p_round < 1 || a.p_round >= d.round) return { status: 'bad_round' };
-      d.status = 'done'; d.winner = a.p_winner; d.reason = 'ko'; d.report_round = a.p_round;
-      score(db, d.a_id, d.b_id, a.p_winner, 'duel');
-      return { status: 'ok', winner: a.p_winner, reason: 'ko' };
-    }
-    if (d.status === 'done' && d.reason === 'ko') {
-      if (d.winner !== a.p_winner && !d.disputed) { score(db, d.a_id, d.b_id, d.winner, 'duel', -1); d.disputed = true; return { status: 'disputed', winner: d.winner, reason: 'ko' }; }
-      return { status: d.disputed ? 'disputed' : 'ok', winner: d.winner, reason: 'ko' };
-    }
-    return { status: 'already', winner: d.winner, reason: d.reason };
+    if (!roleOf(d, a.p_id)) return { status: 'not_yours' };
+    return { status: d.status === 'done' ? 'ok' : 'already', winner: d.winner, reason: d.reason };
   };
   F.arena_surrender = (db, a) => {
     const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
@@ -1346,9 +1700,11 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     const d = db.duels[code]; if (!d) return { status: 'not_found' };
     const role = roleOf(d, a.p_id); if (!role) return { status: 'not_yours' };
     if (d.status === 'waiting') { d.status = 'expired'; d.reason = 'cancel'; }
-    else if (d.status === 'active') { d.status = 'done'; d.winner = role === 'a' ? 'b' : 'a'; d.reason = 'surrender'; score(db, d.a_id, d.b_id, d.winner, 'duel'); }
+    else if (d.status === 'active') duelEnd(db, d, role === 'a' ? 'b' : 'a', 'surrender');
     return stateJson(db, d, role);
   };
+
+  /* ---- друзья, почта, тень по ссылке ---- */
   F.arena_friends = (db, a) => {
     const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
     const pairs = {}; Object.values(db.friends).forEach(f => { if (f.p1 === a.p_id || f.p2 === a.p_id) { const mine = f.p1 === a.p_id; pairs[mine ? f.p2 : f.p1] = { mine: mine ? f.w1 : f.w2, theirs: mine ? f.w2 : f.w1, draws: f.draws, source: f.source, last: f.last }; } });
@@ -1356,9 +1712,9 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     const my = db.chats.filter(c => c.pid === a.p_id).map(c => c.chat);
     db.chats.forEach(c => { if (c.pid !== a.p_id && my.includes(c.chat)) ids.add(c.pid); });
     const list = Array.from(ids).slice(0, 50).filter(id => db.players[id]).map(id => {
-      const p = db.players[id], f = pairs[id];
-      return { last: f ? f.last : null, name: p.name, j: { code: p.code, name: p.name, level: p.fighter.level, style: p.fighter.style, wins: f ? f.mine : 0, losses: f ? f.theirs : 0, draws: f ? f.draws : 0, source: f ? f.source : 'chat', fighter: p.fighter } };
-    }).sort((x, y) => (y.last == null ? -1 : y.last) - (x.last == null ? -1 : x.last) || (x.name < y.name ? -1 : 1));
+      const p = db.players[id], f = pairs[id], on = online(db, p);
+      return { last: f ? f.last : null, name: p.name, on, j: { code: p.code, name: p.name, level: p.fighter.level, style: p.fighter.style, wins: f ? f.mine : 0, losses: f ? f.theirs : 0, draws: f ? f.draws : 0, source: f ? f.source : 'chat', online: on, fighter: p.fighter } };
+    }).sort((x, y) => (y.on - x.on) || ((y.last == null ? -1 : y.last) - (x.last == null ? -1 : x.last)) || (x.name < y.name ? -1 : 1));
     return ok({ friends: list.map(x => x.j) });
   };
   F.arena_shadow_get = (db, a) => {
@@ -1373,17 +1729,18 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     if (!['win', 'lose', 'draw'].includes(a.p_result)) return { status: 'bad_result' };
     const o = Object.values(db.players).find(p => p.code === upc(a.p_owner_code)); if (!o) return { status: 'not_found' };
     if (o.id === a.p_id) return { status: 'own' };
-    if (db.shadow.filter(s => s.owner === o.id && s.who === a.p_id && s.at > now(db) - 86400000).length >= 50) return { status: 'limit' };
     db.shadow.push({ owner: o.id, who: a.p_id, result: a.p_result, at: now(db), seen: false });
     score(db, a.p_id, o.id, a.p_result === 'win' ? 'a' : a.p_result === 'lose' ? 'b' : 'draw', 'link');
     return ok();
   };
   F.arena_inbox = (db, a) => {
     const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
+    invExpire(db); db.players[a.p_id].seen = now(db);
     const mine = db.shadow.filter(s => s.owner === a.p_id && !s.seen).sort((x, y) => y.at - x.at);
     const items = mine.slice(0, 20).map(s => ({ who: db.players[s.who].name, result: s.result, at: s.at }));
     mine.forEach(s => { s.seen = true; });
-    return ok({ items });
+    const invites = db.invites.filter(i => i.to === a.p_id && i.status === 'pending').map(i => { const p = db.players[i.from]; return { id: i.id, from: { name: p.name, code: p.code, level: p.fighter.level, style: p.fighter.style, look: p.fighter.look }, left_ms: invLeft(db, i) }; });
+    return ok({ items, invites });
   };
   F.arena_chat_join = (db, a) => {
     if (typeof a.p_chat !== 'string' || !/^[0-9A-Za-z_-]{1,64}$/.test(a.p_chat)) return { status: 'bad_chat' };
@@ -1395,24 +1752,14 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
   F.arena_reward_ok = (db, a) => {
     const w = who(db, a.p_id, a.p_secret); if (w !== 'ok') return { status: w };
     const o = Object.values(db.players).find(p => p.code === upc(a.p_opponent)); if (!o) return { status: 'not_found' };
-    if (o.id === a.p_id) return { status: 'ok', ok: false, left: 0 };
-    const k = day(db) + '|' + a.p_id + '|' + o.id, n = db.rewards[k] || 0;
-    if (n >= CONFIG.duel.dailyReward) return { status: 'ok', ok: false, left: 0 };
-    db.rewards[k] = n + 1;
-    return { status: 'ok', ok: true, left: CONFIG.duel.dailyReward - (n + 1) };
+    return { status: 'ok', ok: rewardTake(db, a.p_id, o.id), left: 0 };
   };
 })();
 
-/* ======================== БОИ С ДРУЗЬЯМИ: ИГРА ======================== */
-const NO_NET = 'Нет связи. Бои с ботами работают как обычно, а бой с другом ждёт — повтори позже.';
-const SOON = 'Скоро: бои с друзьями появятся, когда игру откроют для всех.';
-const callMe = (fn, extra) => {
-  const args = () => Object.assign({ p_id: ME.id, p_secret: ME.secret }, extra || {});
-  return NET.call(fn, args()).then(r => { // сервер забыл игрока (например, базу пересоздали): записываем бойца заново и повторяем один раз
-    if (r && r.status === 'no_player' && fn !== 'arena_save' && G.P) { lastSaved = ''; return netSave().then(s => (s && s.status === 'ok' ? NET.call(fn, args()) : r)); }
-    return r;
-  });
-};
+/* ======================== СЕТЬ: БОИ, ПРОГРЕСС, ДРУЗЬЯ (0.3: СЕРВЕР РЕШАЕТ ВСЁ) ======================== */
+const NO_NET = 'Нет связи. Все бои считает сервер, поэтому без интернета не дерёмся — повтори позже.';
+const SOON = 'Скоро: бои с людьми появятся, когда игру откроют для всех.';
+const callMe = (fn, extra) => NET.call(fn, Object.assign({ p_id: ME.id, p_secret: ME.secret }, extra || {}));
 let toastT = null;
 function toast(msg, ms) {
   const el = $('#toast'); if (!el) return;
@@ -1424,34 +1771,282 @@ const STATUS_TEXT = {
   expired: 'Вызов сгорел: друг не дождался. Попроси новую ссылку.',
   full: 'Этот вызов уже принял кто-то другой.',
   busy: 'У тебя уже идёт бой.',
-  bad_word: 'Имя не подходит для боёв с друзьями. Начни заново и выбери другое имя.',
-  bad_name: 'Имя не подходит для боёв с друзьями. Начни заново и выбери другое имя.',
+  foe_busy: 'У друга уже идёт бой. Попробуй чуть позже.',
+  offline: 'Друг уже не в сети. Можно сразиться с его тенью.',
+  gone: 'Вызов уже не действует: время вышло или ты уже ответил.',
+  locked: 'Этот соперник ещё закрыт: сначала победи предыдущего.',
+  no_points: 'Свободных очков уже нет. Обнови экран.',
+  bad_word: 'Имя не подходит. Выбери другое.',
+  bad_name: 'Имя не подходит. Выбери другое.',
   bad_fighter: 'Бойца не удалось записать на сервер. Попробуй ещё раз позже.',
   forbidden: 'Сервер не узнал тебя. Закрой игру и открой снова.',
   no_player: 'Сервер тебя пока не знает. Попробуй ещё раз.',
-  own: 'Это твой собственный вызов.'
+  no_progress: 'Бойца ещё нет на сервере. Открой игру заново.',
+  own: 'Это твой собственный бой.'
 };
 const statusText = s => STATUS_TEXT[s] || 'Не получилось (' + s + '). Попробуй ещё раз.';
 function netFail(e) { toast(NO_NET); return null; }
+const SERVER_SCREENS = ['fight', 'search', 'challenge', 'pre'];
 
-/* ---------- тень игрока на сервере ---------- */
-function fighterSpec(P) { return { name: P.name, look: P.look, style: P.style, level: P.level, base: { str: P.base.str, agi: P.base.agi, luck: P.base.luck, sta: P.base.sta }, items: equippedIds(P) }; }
-function specToFighter(s) {
-  const n = v => clamp(Math.floor(+v || 0), 1, 99), b = s.base || {};
-  return newFighter({ name: cleanName(s.name) || 'Боец', look: CONFIG.looks[clamp(Math.floor(+s.look || 0), 0, CONFIG.looks.length - 1)], style: CONFIG.styles[s.style] ? s.style : 'shield',
-    level: n(s.level), base: { str: n(b.str), agi: n(b.agi), luck: n(b.luck), sta: n(b.sta) }, items: (s.items || []).filter(itemById) });
+/* ---------- боец с сервера ---------- */
+function applyMe(me) { // что вернул сервер — единственная правда о прогрессе; в браузере остаётся только кеш для быстрого показа
+  const P = sanitizeSave(Object.assign({}, me, { sound: G.P ? G.P.sound : G.sound }));
+  if (!P) return false;
+  P.tips = me.tips === true;
+  if (!G.P || G.P.free !== P.free) G.alloc = {};
+  G.P = P; persist();
+  return true;
 }
-let lastSaved = '', saveTimer = null;
-function netSaveSoon() { if (!NET.on() || !G.P) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => { netSave().catch(() => {}); }, 400); }
-function netSave() {
-  if (!NET.on() || !G.P) return Promise.resolve(null);
-  const spec = fighterSpec(G.P), fp = JSON.stringify(spec);
-  if (fp === lastSaved && ME.code) return Promise.resolve({ status: 'ok', code: ME.code });
-  return callMe('arena_save', { p_fighter: spec }).then(r => {
-    if (r && r.status === 'ok') { lastSaved = fp; if (ME.code !== r.code) { ME.code = r.code; meStore(); } G.net.bad = ''; }
-    else if (r) G.net.bad = r.status;
-    return r;
+const saveForImport = P => ({ name: P.name, look: P.look, style: P.style, base: P.base, free: P.free, xp: P.xp, gold: P.gold, owned: P.owned, equip: P.equip, ladder: P.ladder, wins: P.wins, losses: P.losses, draws: P.draws, tips: P.tips });
+function legacyToSave(f) { // боец из версии 0.2 (есть только на сервере): уровень → опыт, вещи → надетые
+  const equip = {}, owned = (f.items || []).filter(itemById); owned.forEach(id => { equip[itemById(id).slot] = id; });
+  return { name: f.name, look: f.look, style: f.style, base: f.base, free: 0, xp: xpForLevel(f.level), gold: 0, owned, equip, ladder: 0, wins: 0, losses: 0, draws: 0, tips: true };
+}
+// 'ok' — боец загружен; 'new' — такого бойца нет, нужно создать; бросает ошибку, если связи нет
+async function loadProfile() {
+  const r = await callMe('arena_me');
+  if (r.status === 'ok') { ME.code = r.code; meStore(); applyMe(r.me); return 'ok'; }
+  if (r.status === 'no_progress' || r.status === 'no_player') {
+    const save = G.P ? saveForImport(G.P) : (r.legacy ? legacyToSave(r.legacy) : null); // кеш в браузере = старое сохранение: переносим его один раз
+    if (!save) return 'new';
+    const i = await callMe('arena_import_local', { p_save: save });
+    if (i.status === 'ok' || i.status === 'exists') { ME.code = i.code; meStore(); applyMe(i.me); G.migrated = i.status === 'ok'; return 'ok'; }
+    G.P = null; return 'new';
+  }
+  throw new Error('profile ' + r.status);
+}
+async function createFighter(nm) { // создание бойца на сервере (или локально, если сервера нет)
+  G.draft.name = nm;
+  if (!NET.on()) { G.P = newPlayer(G.draft); G.sel = 0; persist(); return true; }
+  const r = await callMe('arena_import_local', { p_save: { name: nm, look: G.draft.look, style: G.draft.style, base: G.draft.base, free: G.draft.free, xp: 0, gold: 0 } });
+  if (r.status === 'ok' || r.status === 'exists') { ME.code = r.code; meStore(); applyMe(r.me); G.sel = 0; return true; }
+  const e = $('#nmerr'); if (e) e.textContent = statusText(r.status); else toast(statusText(r.status));
+  return false;
+}
+let netStarted = false;
+async function netStart() {
+  if (netStarted || !NET.on()) return; netStarted = true;
+  let st;
+  try { st = await loadProfile(); } catch (e) { st = 'offline'; }
+  if (st === 'ok') {
+    if (G.screen === 'loading' || G.screen === 'offline' || G.screen === 'create' || !G.P) go('camp'); else if (G.screen === 'camp') render();
+    afterProfile();
+  } else if (st === 'new') { G.P = null; if (G.screen !== 'create') go('create'); }
+  else { netStarted = false; if (G.P) toast(NO_NET); else go('offline'); }
+}
+async function afterProfile() {
+  pingNow();
+  if (TG.on && TG.chat) callMe('arena_chat_join', { p_chat: TG.chat }).catch(() => {});
+  fetchInbox();
+  const stored = duelStored();
+  if (stored && G.P) { if (await resumeDuel(stored)) return; }
+  const l = G.link || linkFromUrl();
+  if (l && !G.D && G.P) { G.link = l; handleLink(l); }
+}
+function handleLink(l) {
+  if (l.kind === 'i') { // «Позвать в игру»: пришедший становится другом пригласившего
+    G.link = null;
+    callMe('arena_friend_link', { p_owner_code: l.code }).then(r => {
+      if (r.status === 'ok') { toast(r.owner.name + ' теперь в твоих друзьях.'); G.friends = undefined; if (G.screen === 'friends') loadFriends(true); }
+      else if (r.status === 'own') toast('Это твоя собственная ссылка.'); else toast('Такого игрока нет. Попроси друга прислать ссылку ещё раз.');
+    }, () => {});
+    return;
+  }
+  if (G.screen !== 'fight') peekAndJoin(l);
+}
+
+/* ---------- присутствие, почта, вызовы ---------- */
+let lastPing = 0, lastInbox = 0, lastFriends = 0, ticksOn = false;
+function pingNow() { lastPing = performance.now(); if (NET.on() && G.P) callMe('arena_ping').catch(() => {}); }
+function netTick() {
+  if (!NET.on() || G.ticks === false || (document.hidden && !TEST)) return;
+  if (!netStarted) { netStart(); return; }
+  if (!G.P) return;
+  const t = performance.now(), q = CONFIG.queue;
+  if (t - lastPing >= q.pingMs) pingNow();
+  const quiet = SERVER_SCREENS.includes(G.screen) || !!G.D;
+  const every = ['camp', 'friends', 'trials'].includes(G.screen) ? q.inboxFastMs : q.inboxSlowMs;
+  if (!quiet && t - lastInbox >= every) fetchInbox();
+  if (G.screen === 'friends' && G.friends && t - lastFriends >= 5000) loadFriends(true);
+}
+function netTimers() { if (ticksOn) return; ticksOn = true; setInterval(netTick, 1000); }
+function fetchInbox() {
+  if (!NET.on() || !G.P) return Promise.resolve();
+  lastInbox = performance.now();
+  return callMe('arena_inbox').then(r => {
+    if (!r || r.status !== 'ok') return;
+    if (r.items.length) { G.inbox = r.items.concat(G.inbox || []).slice(0, 20); if (G.screen === 'camp') render(); }
+    showInvites(r.invites || []);
+  }, () => {});
+}
+function inboxLine(it) {
+  const who = esc(it.who);
+  return it.result === 'win' ? `${who} победил твою тень` : it.result === 'lose' ? `${who} проиграл твоей тени` : `${who} сыграл с твоей тенью вничью`;
+}
+function closeInviteModal() { clearInterval(G.invT); G.invT = null; if (G.invM) { const m = $('#invm'); if (m) $('#modal').innerHTML = ''; } G.invM = null; }
+function showInvites(list) {
+  if (G.invM && !list.some(i => i.id === G.invM.id)) { closeInviteModal(); return; }
+  if (G.invM || !list.length) return;
+  if (SERVER_SCREENS.includes(G.screen) || G.screen === 'create' || G.screen === 'loading' || G.D || ($('#modal') && $('#modal').innerHTML)) return;
+  const inv = list[0]; G.invM = { id: inv.id, from: inv.from, left0: inv.left_ms, at: performance.now() };
+  const f = inv.from, st = CONFIG.styles[f.style];
+  $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true" id="invm"><div class="card"><h2>${esc(f.name)} вызывает тебя на бой</h2>
+    <p>Уровень ${esc(f.level)}${st ? ' · ' + st.name : ''}. Ответь за <b id="invLeft">${Math.ceil(inv.left_ms / 1000)}</b> с.</p>
+    <div class="row"><button class="btn block grow" data-act="invno">Отказаться</button><button class="btn primary block grow" data-act="invyes">Принять</button></div></div></div>`;
+  G.invT = setInterval(() => {
+    const M = G.invM; if (!M) return; const left = M.left0 - (performance.now() - M.at), e = $('#invLeft');
+    if (e) e.textContent = Math.max(0, Math.ceil(left / 1000));
+    if (left <= 0) { closeInviteModal(); toast('Вызов сгорел: время на ответ вышло.'); }
+  }, 250);
+}
+function answerInvite(accept) {
+  const M = G.invM; if (!M) return;
+  guarded(async () => {
+    const r = await callMe('arena_invite_answer', { p_invite: M.id, p_accept: accept });
+    closeInviteModal();
+    if (!accept) return;
+    if (r.role && r.status === 'active') { G.link = null; G.D = newD(r.code, r.role); G.D.st = r; G.D.left0 = r.left_ms; G.D.leftAt = performance.now(); beginDuelFight(); return; }
+    if (r.status === 'busy') { await resumeDuel(r.code); return; }
+    toast(statusText(r.status));
   });
+}
+function actInvite(code) { // «Вызвать» друга, который в сети
+  if (!needNet()) return;
+  guarded(async () => {
+    const r = await callMe('arena_invite', { p_friend_code: code });
+    if (r.status === 'busy') { await resumeDuel(r.code); return; }
+    if (r.status !== 'ok') { toast(statusText(r.status)); if (r.status === 'offline') loadFriends(true); return; }
+    chStop(); G.CH = { id: r.invite, name: r.to, code, left0: r.left_ms, at: performance.now() }; go('challenge');
+    G.CH.poll = setInterval(chPoll, CONFIG.queue.pollMs); G.CH.tick = setInterval(chTick, 250);
+  });
+}
+function chStop() { const C = G.CH; if (C) { clearInterval(C.poll); clearInterval(C.tick); } }
+function chTick() { const C = G.CH; if (!C) return; const left = Math.max(0, C.left0 - (performance.now() - C.at)), e = $('#chSec'); if (e) e.textContent = Math.ceil(left / 1000) + ' с'; if (left <= 0 && !C.polling) chPoll(); }
+function chPoll() {
+  const C = G.CH; if (!C || C.polling) return; C.polling = true;
+  callMe('arena_invite_state', { p_invite: C.id }).then(r => {
+    C.polling = false; if (G.CH !== C) return;
+    if (r.status === 'pending') return;
+    chStop(); G.CH = null;
+    if (r.status === 'accepted') { resumeDuel(r.code); return; }
+    toast(r.status === 'declined' ? C.name + ' отказался от боя.' : r.status === 'expired' ? C.name + ' не ответил: вызов сгорел.' : 'Вызов отменён.');
+    if (G.screen === 'challenge') { G.friends = undefined; go('friends'); loadFriends(); }
+  }, () => { C.polling = false; });
+}
+function cancelChallenge() {
+  const C = G.CH; chStop(); G.CH = null; G.friends = undefined; go('friends'); loadFriends();
+  if (C) callMe('arena_invite_cancel', { p_invite: C.id }).then(r => { if (r.status === 'accepted') resumeDuel(r.code); }, () => {});
+}
+
+/* ---------- поиск соперника («В бой») ---------- */
+const SEARCH = { gen: 0, t0: 0, poll: null, tick: null, found: false };
+function searchStop() { clearInterval(SEARCH.poll); clearInterval(SEARCH.tick); SEARCH.poll = SEARCH.tick = null; }
+function actFight() {
+  if (!NET.on()) { startFight(); return; } // без сервера (только проверки): бой с ботом на месте
+  if (!G.P) return;
+  searchStop(); const gen = ++SEARCH.gen; SEARCH.t0 = performance.now(); SEARCH.found = false;
+  go('search');
+  callMe('arena_queue_join').then(r => { if (gen === SEARCH.gen) searchReply(r); }, () => { if (gen !== SEARCH.gen) return; searchStop(); toast(NO_NET); go('camp'); });
+  SEARCH.tick = setInterval(searchTick, 250); SEARCH.poll = setInterval(searchPoll, CONFIG.queue.pollMs);
+}
+function searchReply(r) {
+  if (SEARCH.found) return;
+  if (r.status === 'matched') searchMatched(r.code);
+  else if (r.status === 'not_queued') callMe('arena_queue_join').then(r2 => { if (r2.status === 'matched') searchMatched(r2.code); }, () => {});
+  else if (r.status !== 'waiting') { searchStop(); SEARCH.gen++; toast(statusText(r.status)); go('camp'); }
+}
+function searchPoll() { const gen = SEARCH.gen; callMe('arena_queue_poll').then(r => { if (gen === SEARCH.gen) searchReply(r); }, () => {}); }
+function searchTick() {
+  const el = performance.now() - SEARCH.t0, e = $('#searchSec'); if (e) e.textContent = Math.floor(el / 1000) + ' с';
+  if (el >= CONFIG.queue.searchMs && !SEARCH.found && G.screen === 'search') searchTimeUp();
+}
+function searchMatched(code) {
+  SEARCH.found = true; searchStop(); const gen = SEARCH.gen;
+  const f = $('#searchFound'); if (f) f.hidden = false; sfx('win'); buzz('ok');
+  setTimeout(() => { if (gen === SEARCH.gen && G.screen === 'search') resumeDuel(code); else if (gen === SEARCH.gen) resumeDuel(code); }, G.fast ? 30 : 900);
+}
+function searchTimeUp() { // 15 секунд без живого соперника: тень настоящего игрока (или бот, если игроков совсем нет)
+  SEARCH.found = true; searchStop(); const gen = SEARCH.gen;
+  callMe('arena_queue_leave').then(r => {
+    if (gen !== SEARCH.gen) return;
+    if (r.status === 'matched') { searchMatched(r.code); return; }
+    startServerFight('shadow', null, { pre: true }).then(okk => { if (!okk && G.screen === 'search') go('camp'); });
+  }, () => { if (gen === SEARCH.gen) { toast(NO_NET); go('camp'); } });
+}
+function cancelSearch() {
+  const was = SEARCH.found; searchStop(); SEARCH.gen++;
+  go('camp');
+  if (!was) callMe('arena_queue_leave').then(r => { if (r.status === 'matched') resumeDuel(r.code); }, () => {});
+}
+
+/* ---------- бои с ботом, лестницей и тенью: всё считает сервер ---------- */
+function stateFighter(s) {
+  return { name: s.name, level: s.level, style: s.style, look: typeof s.look === 'number' ? (CONFIG.looks[s.look] || CONFIG.looks[0]) : s.look, base: s.base, stats: s.stats, maxHp: s.maxHp, hp: s.hp, rage: s.rage, items: s.items || [], bonusHp: 0 };
+}
+async function startServerFight(kind, ref, opts) {
+  let r;
+  try { r = await callMe('arena_fight_start', { p_kind: kind, p_ref: ref == null ? null : String(ref) }); } catch (e) { netFail(); return false; }
+  if (r.status !== 'ok') { toast(statusText(r.status)); return false; }
+  const I = r.foe;
+  const F = { me: stateFighter(r.me_state), foe: stateFighter(r.foe_state), def: { level: I.level, name: I.name }, idx: I.idx == null ? null : I.idx, round: 0, hist: { me: [], foe: [] },
+    pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], tipOn: !G.P.tips, srv: { id: r.fight, kind: r.kind, info: I } };
+  if (I.shadow) F.shadow = { code: I.owner_code, name: I.owner_name, owner: null };
+  G.F = F; G.pre = r;
+  if (opts && opts.pre) go('pre'); else go('fight');
+  return true;
+}
+function playRoundSrv() {
+  const F = G.F; if (!F || F.busy || F.over) return null;
+  const st = CONFIG.styles[F.me.style];
+  if (F.pick.hit.length !== st.hits || F.pick.block.length !== st.blocks) return null;
+  F.busy = true; const round = F.round + 1, mine = { hit: F.pick.hit.slice(), block: F.pick.block.slice(), crown: !!F.pick.crown };
+  refreshFight({ keepLog: true });
+  callMe('arena_fight_move', { p_fight: F.srv.id, p_round: round, p_move: mine }).then(r => {
+    if (G.F !== F) return;
+    if (r.status !== 'ok') {
+      F.busy = false;
+      if (r.status === 'wrong_round') { F.round = r.round - 1; }
+      else if (r.status === 'not_found' || r.status === 'finished') { toast('Этот бой уже закончен.'); go('camp'); return; }
+      else toast(statusText(r.status));
+      refreshFight({ keepLog: true }); return;
+    }
+    const res = r.res; F.round = round;
+    F.me.hp = r.me.hp; F.me.rage = r.me.rage; F.foe.hp = r.foe.hp; F.foe.rage = r.foe.rage;
+    F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit);
+    F.pick = { hit: [], block: [], crown: false }; F.last = res; F.srvResult = r.result;
+    refreshFight({ keepLog: true });
+    showRoundView(res, false);
+  }, () => { if (G.F !== F) return; F.busy = false; toast(NO_NET); refreshFight({ keepLog: true }); });
+  return true;
+}
+function finishSrv() {
+  const F = G.F, R = F.srvResult; if (!R) { go('camp'); return; }
+  applyMe(R.me); G.P.tips = true; callMe('arena_tips_done').catch(() => {});
+  G.res = Object.assign({ outcome: R.outcome, xp: R.xp, gold: R.gold, gained: R.gained, level: R.level, points: R.points, unlocked: R.unlocked }, resultExtras(F));
+  if (F.shadow) G.res.shadow = { name: F.shadow.name, owner: F.shadow.code, limited: !!R.limited, noNet: false };
+  else if (R.limited) G.res.limited = true;
+  G.res.again = F.srv.kind === 'ladder' ? { kind: 'ladder', ref: F.srv.info.idx } : null;
+  if (R.outcome === 'win') { sfx('win'); buzz('ok'); } else if (R.outcome === 'lose') { sfx('lose'); buzz('err'); }
+  go('result');
+}
+function fightExit() { // «Отменить бой» (до первого хода) или «Сдаться» (после, с подтверждением)
+  const F = G.F; if (!F || F.busy || F.over) return;
+  if (F.round === 0) {
+    const srv = F.srv; clearTimers(); G.F = null; go('camp');
+    if (srv) callMe('arena_fight_cancel', { p_fight: srv.id }).catch(() => {});
+    return;
+  }
+  $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>Сдаться?</h2><p>Бой будет засчитан как поражение.</p><div class="row"><button class="btn block grow" data-act="surno">Продолжить бой</button><button class="btn block grow" style="background:var(--red);color:var(--on-red);border-color:#ff8a6e" data-act="fightsuryes">Сдаться</button></div></div></div>`;
+}
+function fightSurrender() {
+  const F = G.F; $('#modal').innerHTML = ''; if (!F || F.over) return;
+  if (F.srv) {
+    guarded(async () => {
+      const r = await callMe('arena_fight_surrender', { p_fight: F.srv.id });
+      if (r.status !== 'ok') { toast(statusText(r.status)); return; }
+      clearTimers(); F.over = true; F.srvResult = r.result; finishSrv();
+    });
+  } else { clearTimers(); F.over = true; G.P.tips = true; const r = applyResult(G.P, 'lose', F.def.level, F.idx); G.res = Object.assign({ outcome: 'lose' }, r, resultExtras(F)); go('result'); }
 }
 
 /* ---------- ссылки ---------- */
@@ -1461,10 +2056,10 @@ function linkFor(kind, code) {
   if (base) return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'startapp=' + kind + code;
   return location.href.split(/[?#]/)[0] + '?' + kind + '=' + code + (NET.mode() === 'mock' ? '&net=mock' : '');
 }
-function parseLink(s) { const m = /^([ds])([A-Z2-9]{6,8})$/.exec(String(s || '')); return m ? { kind: m[1], code: m[2] } : null; }
+function parseLink(s) { const m = /^([dsi])([A-Z2-9]{6,8})$/.exec(String(s || '')); return m ? { kind: m[1], code: m[2] } : null; }
 function linkFromUrl() {
   let l = null;
-  ['d', 's'].forEach(k => { if (!l) { const v = PARAM(k); if (/^[A-Z2-9]{6,8}$/.test(v)) l = { kind: k, code: v }; } });
+  ['d', 's', 'i'].forEach(k => { if (!l) { const v = PARAM(k); if (/^[A-Z2-9]{6,8}$/.test(v)) l = { kind: k, code: v }; } });
   if (!l) { const m = /[?&#]tgWebAppStartParam=([^&]*)/.exec(location.hash + location.search); if (m) l = parseLink(decodeURIComponent(m[1])); }
   return l;
 }
@@ -1475,18 +2070,23 @@ function copyText(s) {
   catch (_) { toast('Не удалось скопировать. Выдели ссылку и скопируй сам.'); }
 }
 function shareLink(kind, code) {
-  const url = linkFor(kind, code), text = kind === 'd' ? 'Вызываю тебя на бой в «Ристалище»! Принимай:' : 'Сразись с моей тенью в «Ристалище»!';
+  const url = linkFor(kind, code), text = kind === 'i' ? 'Заходи в «Ристалище» — бойцовскую игру в Telegram. По моей ссылке мы сразу будем друзьями!' : 'Сразись с моей тенью в «Ристалище»!';
   G.lastShare = { url, text };
   if (TG.on && TG.app.openTelegramLink) { try { TG.app.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); G.lastShare.how = 'telegram'; return; } catch (_) {} }
   if (navigator.share && !TEST) { G.lastShare.how = 'share'; navigator.share({ title: 'Ристалище', text, url }).catch(() => copyText(url)); return; }
   G.lastShare.how = 'copy'; copyText(url);
+}
+function actShareInvite(copy) {
+  if (!needNet()) return;
+  if (!ME.code) { toast('Подожди секунду: бойца ещё записываем на сервер.'); return; }
+  if (copy) { G.lastShare = { url: linkFor('i', ME.code), how: 'copy' }; copyText(linkFor('i', ME.code)); } else shareLink('i', ME.code);
 }
 
 /* ---------- живой бой: состояние ---------- */
 const DUELKEY = 'ristalishche_duel' + SUF;
 function duelStore(code) { if (!saveEnabled) return; try { const st = getStore(); if (st) { if (code) st.setItem(DUELKEY, code); else st.removeItem(DUELKEY); } } catch (_) {} }
 function duelStored() { try { const st = getStore(); return st && saveEnabled ? st.getItem(DUELKEY) : null; } catch (_) { return null; } }
-function newD(code, role) { return { code, role, st: null, applied: 0, last: { a: null, b: null }, fa: null, fb: null, seed: 0, subRound: 0, left0: 0, leftAt: 0, offline: false, rounds: [], over: null, finishing: false, arriving: false, pollT: null, tickT: null, noPoll: false }; }
+function newD(code, role) { return { code, role, st: null, applied: 0, fa: null, fb: null, subRound: 0, left0: 0, leftAt: 0, offline: false, rounds: [], over: null, finishing: false, pollT: null, tickT: null, noPoll: false }; }
 const isSubmitted = D => !!(D.st && (D.st.my_moved || D.subRound === D.st.round));
 const pollMs = () => (+PARAM('poll') > 0 ? +PARAM('poll') : CONFIG.net.pollMs);
 function pollStop() { const D = G.D; if (!D) return; clearInterval(D.pollT); clearInterval(D.tickT); D.pollT = D.tickT = null; }
@@ -1506,24 +2106,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { du
 function onState(st) {
   const D = G.D; if (!D || !st) return;
   if (!st.role) { // not_found, no_player, forbidden, not_yours
-    if (st.status === 'no_player') { lastSaved = ''; netSave().catch(() => {}); return; }
     pollStop(); duelStore(null); G.D = null; toast(statusText(st.status)); go('camp'); return;
   }
   if (D.st && st.status === D.st.status && st.round < D.st.round) return; // устаревший ответ
   D.st = st; D.left0 = st.left_ms; D.leftAt = performance.now();
-  if (G.screen === 'invite') {
-    if (st.status === 'active' && !D.arriving) {
-      D.arriving = true; const a = $('#arrive'); if (a) a.hidden = false; sfx('win'); buzz('ok');
-      setTimeout(() => { if (G.D === D) beginDuelFight(); }, G.fast ? 30 : 1300);
-    } else if (st.status === 'expired' || st.status === 'done') { pollStop(); duelStore(null); G.D = null; toast('Вызов сгорел: друг не пришёл.'); go('camp'); }
-    else tickUI();
-    return;
-  }
   if (G.screen === 'fight' && G.F && G.F.duel === D) { duelPump(); duelEndCheck(); refreshFight({ keepLog: true }); tickUI(); }
 }
 
 function beginDuelFight() {
-  const D = G.D, st = D.st; D.seed = st.seed; D.fa = specToFighter(st.a.fighter); D.fb = specToFighter(st.b.fighter);
+  const D = G.D, st = D.st; D.fa = specToFighter(st.a.fighter); D.fb = specToFighter(st.b.fighter);
   const me = D.role === 'a' ? D.fa : D.fb, foe = D.role === 'a' ? D.fb : D.fa, foeInfo = D.role === 'a' ? st.b : st.a;
   G.F = { me, foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false,
     logHtml: `<div>Бой с <b>${esc(foe.name)}</b> начался. Ход — ${Math.round(CONFIG.duel.turnMs / 1000)} секунд.</div><div class="dim">Не успел — ход сделается сам, как твой прошлый.</div>`, tmr: [], duel: D, foeCode: foeInfo.code, tipOn: !G.P.tips };
@@ -1531,40 +2122,23 @@ function beginDuelFight() {
   duelPump(); duelEndCheck(); refreshFight({ keepLog: true });
   if (!D.tickT) pollStart();
 }
-function effMove(D, side, e) {
-  const f = side === 'a' ? D.fa : D.fb; let mv;
-  if (!e[side + '_auto'] && e[side]) mv = e[side];
-  else if (D.last[side]) mv = { hit: D.last[side].hit, block: D.last[side].block, crown: false };
-  else {
-    const r = mulberry32(hashSeed(D.seed, e.round) ^ (side === 'a' ? 0x1111 : 0x2222)), st = CONFIG.styles[f.style], eq = { head: 1, chest: 1, belly: 1, legs: 1 };
-    mv = { hit: pickWeighted(r, eq, st.hits), block: pickWeighted(r, eq, st.blocks), crown: false };
-  }
-  const nm = normMove(f, mv); D.last[side] = { hit: nm.hit.slice(), block: nm.block.slice() };
-  return mv;
-}
-function computeRound(D, e) {
-  const rng = mulberry32(hashSeed(D.seed, e.round)), ma = effMove(D, 'a', e), mb = effMove(D, 'b', e);
-  const res = resolveRound(D.fa, D.fb, { a: ma, b: mb }, rng);
-  if (!res.over && e.round >= CONFIG.maxRounds) { const pa = D.fa.hp / D.fa.maxHp, pb = D.fb.hp / D.fb.maxHp; res.over = true; res.winner = pa === pb ? 'draw' : pa > pb ? 'a' : 'b'; }
-  res.auto = { a: !!e.a_auto, b: !!e.b_auto };
-  D.rounds.push({ round: e.round, events: res.events.map(x => ({ by: x.by, zone: x.zone, kind: x.kind, dmg: x.dmg, crit: x.crit, crown: x.crown })), hp: { a: D.fa.hp, b: D.fb.hp }, rage: { a: Math.floor(D.fa.rage), b: Math.floor(D.fb.rage) }, over: res.over, winner: res.winner });
-  return res;
-}
 function viewRes(res, role) {
   if (role === 'a') return res;
   const sw = o => ({ a: o.b, b: o.a });
   return Object.assign({}, res, { events: res.events.map(e => Object.assign({}, e, { by: e.by === 'a' ? 'b' : 'a' })), moves: sw(res.moves), took: sw(res.took), blocks: sw(res.blocks), auto: sw(res.auto),
     winner: res.winner === 'a' ? 'b' : res.winner === 'b' ? 'a' : res.winner });
 }
-function duelPump() {
+function duelPump() { // показываем ходы, которые уже посчитал сервер (ничего не считаем сами)
   const F = G.F, D = G.D; if (!F || !F.duel || F.duel !== D || F.busy || F.over || !D.st) return;
-  const pend = D.st.moves.filter(m => m.round > D.applied).sort((x, y) => x.round - y.round);
+  const pend = (D.st.rounds || []).filter(m => m.round > D.applied).sort((x, y) => x.round - y.round);
   if (!pend.length) return;
   const e = pend[0]; if (e.round !== D.applied + 1) return;
-  const canon = computeRound(D, e), view = viewRes(canon, D.role);
+  D.fa.hp = e.a.hp; D.fa.rage = e.a.rage; D.fb.hp = e.b.hp; D.fb.rage = e.b.rage;
+  const canon = { events: e.events, moves: e.moves, took: e.took, blocks: e.blocks, over: e.over, winner: e.winner, saved: e.saved, auto: e.auto || { a: false, b: false } }, view = viewRes(canon, D.role);
+  D.rounds.push({ round: e.round, events: e.events.map(x => ({ by: x.by, zone: x.zone, kind: x.kind, dmg: x.dmg, crit: x.crit, crown: x.crown })), hp: { a: e.a.hp, b: e.b.hp }, rage: { a: Math.floor(e.a.rage), b: Math.floor(e.b.rage) }, over: e.over, winner: e.winner });
   D.applied = e.round; F.round = e.round; F.last = view; F.busy = true;
   F.hist.me.push(view.moves.a.hit); F.hist.foe.push(view.moves.b.hit);
-  F.pick = { hit: [], block: [], crown: false }; // после хода выбор сбрасывается (решение Глеба 29.11.2026); авто-ход по таймеру всё равно повторяет прошлый
+  F.pick = { hit: [], block: [], crown: false }; // после хода выбор сбрасывается (решение Глеба 29.11.2026)
   if (canon.over) D.over = { round: e.round, winner: canon.winner };
   const instant = pend.length > 1 || D.restoring;
   showRoundView(view, instant);
@@ -1572,7 +2146,7 @@ function duelPump() {
 }
 function duelEndCheck() {
   const F = G.F, D = G.D; if (!F || !F.duel || F.duel !== D || F.busy || F.over || !D.st) return;
-  if (D.st.moves.some(m => m.round > D.applied)) return;
+  if ((D.st.rounds || []).some(m => m.round > D.applied)) return;
   if (D.st.status === 'done' || D.st.status === 'expired') {
     F.over = true; D.restoring = false;
     const why = D.st.reason === 'fled' ? (D.st.winner === D.role ? 'Соперник сбежал с Ристалища!' : D.st.winner === 'draw' ? 'Оба сбежали с Ристалища.' : 'Ты не делал ходы два раза подряд: это бегство.') : D.st.reason === 'surrender' ? (D.st.winner === D.role ? 'Соперник сдался.' : 'Ты сдался.') : '';
@@ -1600,8 +2174,6 @@ function tickUI() {
     a.textContent = t.head; b.textContent = D.st.status === 'active' ? Math.ceil(t.left / 1000) + ' с' : '—'; c.textContent = t.note;
     bar.firstElementChild.style.width = (D.st.status === 'active' ? clamp(t.left / CONFIG.duel.turnMs * 100, 0, 100) : 0) + '%'; bar.classList.toggle('low', t.left < 8000);
     if (t.left <= 0 && D.st.status === 'active' && !polling) duelPoll();
-  } else if (G.screen === 'invite') {
-    const w = $('#waitTxt'); if (w && !D.arriving) { const s = Math.ceil(Math.max(0, D.left0 - (performance.now() - D.leftAt)) / 1000); w.textContent = 'Ждём друга… вызов сгорит через ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   }
 }
 function submitDuelMove() {
@@ -1616,80 +2188,47 @@ function submitDuelMove() {
   }, () => { if (D.subRound === round) D.subRound = 0; D.offline = true; refreshFight({ keepLog: true }); tickUI(); toast(NO_NET); });
 }
 
-/* ---------- конец боя с другом ---------- */
+/* ---------- конец боя с живым соперником: итог и награду присылает сервер ---------- */
 function retry(fn, tries) {
   return fn().catch(e => (tries > 1 ? new Promise(r => setTimeout(r, G.fast ? 50 : 1200)).then(() => retry(fn, tries - 1)) : Promise.reject(e)));
 }
 async function finishDuel() {
   const F = G.F, D = G.D; if (!F || !D || D.finishing) return; D.finishing = true; pollStop();
-  let st = D.st, fin = null, noNet = false;
-  try {
-    if (D.over) fin = await retry(() => callMe('arena_duel_finish', { p_code: D.code, p_round: D.over.round, p_winner: D.over.winner }), 3);
-    const s2 = await retry(() => callMe('arena_duel_state', { p_code: D.code }), 3); if (s2 && s2.role) st = s2;
-  } catch (_) { noNet = true; }
-  const canon = st.status === 'done' ? st.winner : (D.over ? D.over.winner : 'draw');
-  const disputed = !!(st.disputed || (fin && fin.status === 'disputed'));
-  const outcome = disputed || canon === 'draw' ? 'draw' : canon === D.role ? 'win' : 'lose';
-  const foeInfo = D.role === 'a' ? st.b : st.a;
-  let allow = !disputed && !noNet && !(G.P.done || []).includes(D.code), limited = false;
-  if (allow) { try { const rw = await retry(() => callMe('arena_reward_ok', { p_opponent: F.foeCode }), 2); if (!rw || !rw.ok) { allow = false; limited = true; } } catch (_) { noNet = true; allow = false; } }
-  const already = (G.P.done || []).includes(D.code);
+  let st = D.st, noNet = false;
+  try { const s2 = await retry(() => callMe('arena_duel_state', { p_code: D.code }), 3); if (s2 && s2.role) st = s2; } catch (_) { noNet = true; }
+  const R = st.result || null, canon = st.status === 'done' ? st.winner : (D.over ? D.over.winner : 'draw');
+  const outcome = R ? R.outcome : canon === 'draw' ? 'draw' : canon === D.role ? 'win' : 'lose';
+  if (R && R.me) applyMe(R.me); else { try { const m = await callMe('arena_me'); if (m.status === 'ok') applyMe(m.me); } catch (_) {} }
   G.P.tips = true;
-  const r = applyResult(G.P, outcome, F.foe.level, null, { noReward: !allow });
-  if (!already) { G.P.done = (G.P.done || []).concat(D.code).slice(-10); persist(); }
   let score = '';
   try { const fr = await callMe('arena_friends'); const me = fr && fr.friends && fr.friends.find(x => x.code === F.foeCode); if (me) score = me.wins + ' : ' + me.losses; } catch (_) {}
-  G.res = Object.assign({ outcome }, r, resultExtras(F), { duel: { foe: F.foe.name, reason: st.reason, role: D.role, winner: canon, score, limited, noNet, disputed, already } });
+  G.res = Object.assign({ outcome }, R ? { xp: R.xp, gold: R.gold, gained: R.gained, level: R.level, points: R.points, unlocked: null } : { xp: 0, gold: 0, gained: 0, level: G.P.level, points: 0, unlocked: null }, resultExtras(F),
+    { duel: { foe: F.foe.name, reason: st.reason, role: D.role, winner: canon, score, limited: !!(R && R.limited), noNet, disputed: false, already: false } });
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   duelStore(null); G.D = null; go('result');
 }
 
-/* ---------- бой с тенью ---------- */
-function startShadowFight(owner) {
-  const foe = specToFighter(owner.fighter), P = G.P;
-  G.F = { me: playerFighter(P), foe, def: { level: foe.level, name: foe.name }, idx: null, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], shadow: { code: owner.code, name: owner.name, owner }, tipOn: !P.tips };
-  go('fight');
-}
-async function finishShadow() {
-  const F = G.F, sh = F.shadow, w = F.last.winner, outcome = w === 'a' ? 'win' : w === 'b' ? 'lose' : 'draw';
-  let allow = true, limited = false, noNet = false;
-  try { await retry(() => callMe('arena_shadow_report', { p_owner_code: sh.code, p_result: outcome }), 2); } catch (_) { noNet = true; }
-  if (!noNet) { try { const rw = await retry(() => callMe('arena_reward_ok', { p_opponent: sh.code }), 2); if (!rw || !rw.ok) { allow = false; limited = true; } } catch (_) { noNet = true; } }
-  if (noNet) allow = false;
-  G.P.tips = true;
-  const r = applyResult(G.P, outcome, F.foe.level, null, { noReward: !allow });
-  G.res = Object.assign({ outcome }, r, resultExtras(F), { shadow: { name: sh.name, owner: sh.owner, limited, noNet } });
-  if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
-  go('result');
+/* ---------- бой с шаблоном «специальный боец по записи сервера» ---------- */
+function fighterSpec(P) { return { name: P.name, look: P.look, style: P.style, level: P.level, base: { str: P.base.str, agi: P.base.agi, luck: P.base.luck, sta: P.base.sta }, items: equippedIds(P) }; }
+function specToFighter(s) {
+  const n = v => clamp(Math.floor(+v || 0), 1, 99), b = s.base || {};
+  return newFighter({ name: cleanName(s.name) || 'Боец', look: CONFIG.looks[clamp(Math.floor(+s.look || 0), 0, CONFIG.looks.length - 1)], style: CONFIG.styles[s.style] ? s.style : 'shield',
+    level: n(s.level), base: { str: n(b.str), agi: n(b.agi), luck: n(b.luck), sta: n(b.sta) }, items: (s.items || []).filter(itemById) });
 }
 
-/* ---------- действия: вызвать, принять, друзья, тень ---------- */
+/* ---------- действия: вход по ссылке, друзья ---------- */
 let netBusy = false;
 async function guarded(fn) { if (netBusy) return; netBusy = true; try { await fn(); } catch (e) { netFail(e); } finally { netBusy = false; } }
 function needNet() { if (NET.on()) return true; toast(SOON); return false; }
-function actChallenge() {
-  if (!needNet()) return;
-  guarded(async () => {
-    const s = await netSave(); if (!s || s.status !== 'ok') { toast(statusText(s && s.status)); return; }
-    const r = await callMe('arena_duel_create');
-    if (r.status === 'busy') { await resumeDuel(r.code); return; }
-    if (r.status !== 'ok') { toast(statusText(r.status)); return; }
-    G.D = newD(r.code, 'a'); G.D.st = { status: 'waiting', left_ms: CONFIG.duel.waitMs, moves: [] }; G.D.left0 = CONFIG.duel.waitMs; G.D.leftAt = performance.now();
-    duelStore(r.code); go('invite'); pollStart();
-  });
-}
-function actCancelInvite() {
-  const D = G.D; if (!D) { go('camp'); return; }
-  pollStop(); duelStore(null); G.D = null; go('camp');
-  callMe('arena_surrender', { p_code: D.code }).catch(() => {});
-}
 async function resumeDuel(code) {
   try {
     const st = await callMe('arena_duel_state', { p_code: code });
     if (!st.role || st.status === 'expired') { duelStore(null); if (G.P && G.screen !== 'camp') go('camp'); return false; }
-    if (st.status === 'done' && G.P && (G.P.done || []).includes(code)) { duelStore(null); return false; }
+    if (st.status === 'waiting') { duelStore(null); callMe('arena_surrender', { p_code: code }).catch(() => {}); if (G.P && G.screen !== 'camp') go('camp'); return false; }
+    if (st.status === 'done' && !st.result) { duelStore(null); return false; }
+    if (st.status === 'done' && G.D == null && G.screen !== 'fight') { /* бой закончился, пока игра была закрыта: покажем итог ниже */ }
     const D = newD(code, st.role); D.st = st; D.left0 = st.left_ms; D.leftAt = performance.now(); D.restoring = true; G.D = D;
-    if (st.status === 'waiting') { go('invite'); pollStart(); } else beginDuelFight();
+    beginDuelFight();
     return true;
   } catch (e) { toast(NO_NET); return false; }
 }
@@ -1698,20 +2237,16 @@ function peekAndJoin(link) {
   go('join');
   if (link.kind === 'd') {
     NET.call('arena_duel_peek', { p_code: link.code }).then(r => { G.linkInfo = r; if (G.screen === 'join') render(); }, () => { G.linkInfo = { status: 'offline' }; if (G.screen === 'join') render(); });
-  } else {
-    G.linkInfo = { status: 'shadow' }; render();
-    if (G.P) actAccept(); // у кого уже есть боец, сразу дерётся с тенью
-  }
+  } else { G.linkInfo = { status: 'shadow' }; render(); }
 }
 function actAccept() {
   const L = G.link; if (!L) return;
-  if (!G.P) { // быстрое создание бойца: имя, облик, стиль; очки уже розданы
-    const nm = validName(($('#nm') || {}).value || G.draft.name);
-    if (!nm) { const e = $('#nmerr'); if (e) e.textContent = 'Имя: от 2 до 16 символов.'; return; }
-    G.draft.name = nm; G.P = newPlayer(G.draft); G.sel = 0; persist();
-  }
   guarded(async () => {
-    const s = await netSave(); if (!s || s.status !== 'ok') { G.linkInfo = Object.assign({}, G.linkInfo, { err: statusText(s && s.status) }); render(); return; }
+    if (!G.P) { // быстрое создание бойца: имя, облик, стиль; очки уже розданы
+      const nm = validName(($('#nm') || {}).value || G.draft.name);
+      if (!nm) { const e = $('#nmerr'); if (e) e.textContent = 'Имя: от 2 до 16 символов.'; return; }
+      if (!(await createFighter(nm))) return;
+    }
     if (L.kind === 'd') {
       const r = await callMe('arena_duel_join', { p_code: L.code });
       if (r.status === 'active' || (r.role && r.status !== 'own' && r.status !== 'waiting' && r.status !== 'expired')) { G.D = newD(L.code, r.role); G.D.st = r; G.D.left0 = r.left_ms; G.D.leftAt = performance.now(); G.link = null; beginDuelFight(); return; }
@@ -1720,7 +2255,7 @@ function actAccept() {
       G.linkInfo = Object.assign({}, G.linkInfo, { err: statusText(r.status) }); render();
     } else {
       const r = await callMe('arena_shadow_get', { p_owner_code: L.code });
-      if (r.status === 'ok') { G.link = null; startShadowFight(r.owner); return; }
+      if (r.status === 'ok') { G.link = null; await startServerFight('shadow', L.code, { pre: true }); return; }
       if (r.status === 'own') { G.link = null; toast('Это твоя собственная тень.'); go('camp'); return; }
       G.linkInfo = Object.assign({}, G.linkInfo, { err: r.status === 'not_found' ? 'Такого бойца нет. Попроси друга прислать ссылку ещё раз.' : statusText(r.status) }); render();
     }
@@ -1730,55 +2265,41 @@ function actFriends() {
   if (!needNet()) return;
   G.friends = undefined; go('friends'); loadFriends();
 }
-function loadFriends() {
+function loadFriends(silent) {
+  lastFriends = performance.now();
   guarded(async () => {
-    try { const s = await netSave(); const r = await callMe('arena_friends'); G.friends = r.status === 'ok' ? r.friends : null; G.friendsErr = r.status === 'ok' ? '' : statusText(r.status); }
-    catch (e) { G.friends = null; G.friendsErr = NO_NET; }
+    try { const r = await callMe('arena_friends'); G.friends = r.status === 'ok' ? r.friends : null; G.friendsErr = r.status === 'ok' ? '' : statusText(r.status); }
+    catch (e) { if (!silent || G.friends === undefined) { G.friends = null; G.friendsErr = NO_NET; } }
     if (G.screen === 'friends') render();
   });
 }
-function actShadowFriend(code) {
-  const fr = (G.friends || []).find(f => f.code === code); if (!fr) return;
-  startShadowFight(fr);
+function actShadowFriend(code) { if (!needNet()) return; guarded(async () => { await startServerFight('shadow', code, { pre: true }); }); }
+
+/* ---------- очки и лавка ---------- */
+function actAllocConfirm() {
+  const pts = {}; CONFIG.statOrder.forEach(k => { if (allocOf()[k] > 0) pts[k] = allocOf()[k]; });
+  if (!Object.keys(pts).length) return;
+  if (!NET.on()) { CONFIG.statOrder.forEach(k => { for (let i = 0; i < (pts[k] || 0); i++) addPoint(G.P, k); }); G.alloc = {}; render(); return; }
+  guarded(async () => {
+    const r = await callMe('arena_add_point', { p_points: pts });
+    if (r.me) applyMe(r.me);
+    G.alloc = {};
+    if (r.status !== 'ok') toast(statusText(r.status));
+    render();
+  });
 }
-function actShareShadow(copy) {
-  if (!needNet()) return;
-  (async () => {
-    const s = await netSave(); if (!s || s.status !== 'ok') { toast(statusText(s && s.status)); return; }
-    if (copy) { G.lastShare = { url: linkFor('s', ME.code), how: 'copy' }; copyText(linkFor('s', ME.code)); } else shareLink('s', ME.code);
-  })().catch(netFail);
+function actBuy(id) {
+  if (!NET.on()) { buyItem(G.P, id); sfx('click'); render(); return; }
+  guarded(async () => { const r = await callMe('arena_buy', { p_item: id }); if (r.me) applyMe(r.me); else toast(statusText(r.status)); sfx('click'); render(); });
 }
-function fetchInbox() {
-  if (!NET.on() || !G.P || !ME.code) return;
-  callMe('arena_inbox').then(r => { if (r && r.status === 'ok' && r.items.length) { G.inbox = r.items.concat(G.inbox || []).slice(0, 20); if (G.screen === 'camp') render(); } }, () => {});
-}
-function inboxLine(it) {
-  const who = esc(it.who);
-  return it.result === 'win' ? `${who} победил твою тень` : it.result === 'lose' ? `${who} проиграл твоей тени` : `${who} сыграл с твоей тенью вничью`;
-}
-let netStarted = false;
-function netStart() {
-  if (netStarted || !NET.on()) return; netStarted = true;
-  const afterSave = () => {
-    if (TG.on && TG.chat) callMe('arena_chat_join', { p_chat: TG.chat }).catch(() => {});
-    fetchInbox();
-  };
-  const l = G.link || linkFromUrl();
-  const next = async () => {
-    const stored = duelStored();
-    if (stored && G.P) { if (await resumeDuel(stored)) return; }
-    if (l && !G.D) { G.link = l; if (G.screen !== 'fight') peekAndJoin(l); }
-  };
-  if (G.P) netSave().then(r => { if (r && r.status === 'ok') afterSave(); }, () => {}).then(next, next);
-  else next();
-}
+async function netTipsDone() { if (NET.on()) callMe('arena_tips_done').catch(() => {}); }
 function tgSyncIdentity() {
   const app = TG.app, cs = app && app.CloudStorage;
   if (!cs || (app.isVersionAtLeast && !app.isVersionAtLeast('6.9'))) { netStart(); return; }
   try {
     cs.getItem(CONFIG.duel.cloudKey, (err, val) => {
       let c = null; try { c = val ? JSON.parse(val) : null; } catch (_) {}
-      if (!err && meValid(c) && c.id !== ME.id) { ME.id = c.id; ME.secret = c.secret; ME.code = c.code || ''; lastSaved = ''; meStore(); }
+      if (!err && meValid(c) && c.id !== ME.id) { ME.id = c.id; ME.secret = c.secret; ME.code = c.code || ''; meStore(); }
       else if (!err && (!c || c.id !== ME.id)) { try { cs.setItem(CONFIG.duel.cloudKey, JSON.stringify({ id: ME.id, secret: ME.secret, code: ME.code }), () => {}); } catch (_) {} }
       netStart();
     });
@@ -1853,14 +2374,25 @@ function demo(name, o) {
     F.logHtml = roundLog(F, res); showRoundView(res, true);
     return;
   }
-  if (name === 'invite') {
-    G.D = newD('K7M2QX', 'a'); G.D.st = { status: 'waiting', left_ms: 583000, moves: [] }; G.D.left0 = 583000; G.D.leftAt = performance.now(); G.D.noPoll = true;
-    go('invite'); tickUI(); return;
+  if (name === 'search') { G.S = null; go('search'); const e = $('#searchSec'); if (e) e.textContent = '7 с'; return; }
+  if (name === 'searchfound') { go('search'); const e = $('#searchSec'); if (e) e.textContent = '4 с'; const f = $('#searchFound'); if (f) f.hidden = false; return; }
+  if (name === 'trials') { G.P.ladder = 2; G.sel = 2; go('trials'); return; }
+  if (name === 'loading') { G.P = null; go('loading'); return; }
+  if (name === 'offline') { G.P = null; go('offline'); return; }
+  if (name === 'challenge') { G.CH = { id: 1, name: 'Гоша', left0: 30000, at: performance.now() }; go('challenge'); const e = $('#chSec'); if (e) e.textContent = '24 с'; return; }
+  if (name === 'pre' || name === 'prebot') {
+    const I = name === 'pre' ? { kind: 'shadow', shadow: true, bot: false, owner_code: 'ABCD2345', owner_name: 'Гоша', online: false, name: 'Гоша', level: 3, style: 'axe', look: 2 }
+      : { kind: 'bot', shadow: false, bot: true, name: 'Гвоздь', level: 1, style: 'daggers', look: CONFIG.ladder[0].look };
+    G.pre = { status: 'ok', foe: I, kind: I.kind }; go('pre'); return;
   }
+  if (name === 'invm') {
+    go('camp'); showInvites([{ id: 1, from: { name: 'Гоша-Громобой', code: 'ABCD2345', level: 3, style: 'axe', look: 2 }, left_ms: 22000 }]); return;
+  }
+  if (name === 'alloc') { G.P.free = 3; G.alloc = { str: 1, agi: 1 }; go('camp'); return; }
   if (name === 'friends') {
     const fighter = (nm, st, lv) => ({ name: nm, look: 2, style: st, level: lv, base: { str: 4, agi: 4, luck: 3, sta: 4 }, items: [] });
-    G.friends = [{ code: 'ABCD2345', name: 'Гоша', level: 3, style: 'axe', wins: 3, losses: 2, draws: 0, source: 'duel', fighter: fighter('Гоша', 'axe', 3) },
-                 { code: 'EFGH6789', name: 'Маша-Гроза', level: 2, style: 'daggers', wins: 0, losses: 1, draws: 0, source: 'link', fighter: fighter('Маша-Гроза', 'daggers', 2) },
+    G.friends = [{ code: 'ABCD2345', name: 'Гоша', level: 3, style: 'axe', wins: 3, losses: 2, draws: 0, source: 'duel', online: true, fighter: fighter('Гоша', 'axe', 3) },
+                 { code: 'EFGH6789', name: 'Маша-Гроза', level: 2, style: 'daggers', wins: 0, losses: 1, draws: 0, source: 'link', online: false, fighter: fighter('Маша-Гроза', 'daggers', 2) },
                  { code: 'JKLM2345', name: 'Тимофей', level: 1, style: 'shield', wins: 0, losses: 0, draws: 0, source: 'chat', fighter: fighter('Тимофей', 'shield', 1) }];
     go('friends'); return;
   }
@@ -1880,8 +2412,8 @@ function worstRes(hitP, blkP) { // для проверок раскладки: �
 function demoDuel(waiting, result, worst) { // настоящий бой на поддельном сервере: два игрока, два раскрытых хода
   MOCK.reset(); G.P.free = 0; G.P.owned = []; G.P.equip = { helm: null, armor: null, amulet: null };
   const opp = { id: toUuid(seededHex('idDemoFoe', 32)), secret: seededHex('secDemoFoe', 32) };
-  MOCK.direct('arena_save', { p_id: ME.id, p_secret: ME.secret, p_fighter: fighterSpec(G.P) });
-  MOCK.direct('arena_save', { p_id: opp.id, p_secret: opp.secret, p_fighter: { name: 'Гоша', look: 2, style: 'axe', level: 2, base: { str: 6, agi: 4, luck: 4, sta: 4 }, items: [] } });
+  MOCK.direct('arena_import_local', { p_id: ME.id, p_secret: ME.secret, p_save: saveForImport(G.P) });
+  MOCK.direct('arena_import_local', { p_id: opp.id, p_secret: opp.secret, p_save: { name: 'Гоша', look: 2, style: 'axe', base: { str: 6, agi: 4, luck: 4, sta: 4 }, free: 0, xp: 130 } });
   const code = MOCK.direct('arena_duel_create', { p_id: ME.id, p_secret: ME.secret }).code;
   MOCK.direct('arena_duel_join', { p_id: opp.id, p_secret: opp.secret, p_code: code });
   const mv = (id, sec, r, h, b) => MOCK.direct('arena_duel_move', { p_id: id, p_secret: sec, p_code: code, p_round: r, p_move: { hit: h, block: b, crown: false } });
@@ -1911,8 +2443,10 @@ window.arena = {
   setPlayer: (P) => { G.P = P; }, newPlayer, playerFighter, startFight, playRound, togglePick, pickState: () => G.F && G.F.pick,
   enableSave: (store) => { storageImpl = store || null; saveEnabled = true; }, disableSave: () => { saveEnabled = false; storageImpl = null; },
   persist, loadSave, sanitizeSave, tgNameOf, G,
-  // бои с друзьями
-  NET, MOCK, ME, netSave, netStart, fetchInbox, resumeDuel, fighterSpec, specToFighter, hashSeed, linkFor, parseLink, tgSyncIdentity, TGref: TG, toast,
+  // бои с людьми (0.3)
+  NET, MOCK, ME, netStart, fetchInbox, resumeDuel, fighterSpec, specToFighter, linkFor, parseLink, tgSyncIdentity, TGref: TG, toast, callMe, applyMe, loadProfile, createFighter, saveForImport,
+  startServerFight, actFight, searchStop, SEARCH, pingNow, netTick, showInvites, actInvite, answerInvite, chPoll, loadFriends, fightExit, fightSurrender, actAllocConfirm, allocOf, allocSum, handleLink, afterProfile, stateFighter,
+  setTicks: b => { G.ticks = !!b; },
   advance: ms => MOCK.advance(ms), setOffline: b => { MOCK.offline = !!b; },
   duel: () => { const D = G.D; return D && { code: D.code, role: D.role, st: D.st, applied: D.applied, rounds: D.rounds, over: D.over, submitted: isSubmitted(D) }; }
 };
@@ -1922,11 +2456,18 @@ G.draft = defaultDraft();
 (function boot() {
   meInit();
   if (TEST) G.sound = false;
+  if (TEST && PARAM('offline') === '1') MOCK.offline = true; // проверка «Нет связи» при запуске
   const sc = TEST ? PARAM('screen') : '';
   if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1', tip: PARAM('tip') === '1', dag: PARAM('dag') === '1', worst: PARAM('worst') === '1', fx: PARAM('fx') === '1', step: +PARAM('step') || 1, outcome: PARAM('outcome') || 'win' }); return; }
   const P = !TEST || PARAM('keep') === '1' ? loadSave() : null;
-  if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('create');
-  if (TEST) { if (NET.on()) netStart(); return; }
+  if (!NET.on()) { // без сервера (только проверки): всё на месте, как в версии 0.1
+    if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('create');
+    return;
+  }
+  netTimers();
+  // с сервером: боец берётся с сервера; кеш в браузере (он же старое сохранение) только для быстрого показа и для единственного переноса
+  if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('loading');
+  if (TEST) { netStart(); return; }
   if (IN_TG) setTimeout(netStart, 4000); else netStart();
 })();
 </script>
