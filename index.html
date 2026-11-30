@@ -61,10 +61,19 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .look i{position:absolute;left:0;right:0;bottom:0;height:55%}
 .look b{position:absolute;left:50%;top:18%;width:42%;height:42%;margin-left:-21%;border-radius:50%}
 .styles{display:grid;gap:8px}
-.style{text-align:left;display:block;width:100%;padding:10px 12px}
+.style{text-align:left;display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px}
 .style[aria-pressed=true]{border-color:var(--bronze);background:#43331f}
+.style .ico{width:58px;flex:none}
+.style .txt{flex:1;min-width:0}
 .style strong{display:block;font-size:17px}
-.style span{color:var(--muted);font-weight:500}
+.style .txt span,.style .txt em{display:block;color:var(--muted);font-weight:500;font-style:normal;line-height:1.3}
+.ico svg{display:block;width:100%;height:auto}
+.bigbeast{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.bigbeast .fig{width:128px;flex:none}
+.bigbeast .grow h2{margin:0 0 4px}
+.beastbg{background:radial-gradient(70% 60% at 50% 70%,#6b5636,#2c2119);border-radius:12px;padding:4px}
+.friend .row .ico{width:48px;flex:none}
+.modal .ico{width:52px;flex:none}
 .stat{display:flex;align-items:center;gap:8px;min-height:52px;border-top:1px solid #3c2f24}
 .stat:first-child{border-top:0}
 .stat .nm{flex:1}
@@ -83,44 +92,119 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .hero{display:flex;gap:10px;align-items:center}
 .hero .fig{width:104px;flex:none}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
+.sheet .srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:6px}.sheet .sc{text-align:center;background:#8c7452;border-radius:10px;padding:4px}.sheet .sc .fig{width:100px;margin:0 auto}.sheet small{display:block;color:#1a110a;font-weight:700}
 .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .pill{background:#120d0a;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600}
 .pill.gold{color:#ffd98a}
 .opp{display:flex;align-items:center;gap:8px}
-.opp .fig{width:64px;flex:none;transform:scaleX(-1)}
+.opp .fig{width:84px;flex:none;transform:scaleX(-1)}
 .opp .mid{flex:1;min-width:0}
 .opp .mid b{display:block;font-size:18px}
 .banner{background:#4a3414;border:1px solid #d39a4a;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:48px;padding:8px 12px;cursor:pointer;font-size:16px}
-/* бой */
-:root{--fw:116px}
-@media (min-height:760px){:root{--fw:124px}}
+/* бой: одна общая арена (версия 0.4) */
+:root{--fw:118px;--fb:2px;--hud:104px;--band:54px}
+@media (max-height:660px){:root{--fw:110px}}
+@media (min-height:760px){:root{--fw:128px}}
 @media (min-height:760px) and (min-width:480px){:root{--fw:150px}}
-.arena{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px;min-width:0;position:relative}
+.arena{--fh:calc(var(--fw) * 1.25);position:relative;height:calc(var(--hud) + var(--band) + var(--fh) + var(--fb));margin-bottom:6px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#241a14}
+.arena .bg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.fcard{position:absolute;top:0;bottom:0;width:50%;min-width:0}
+.fcard.me{left:0}.fcard.foe{right:0}
+.hud{position:absolute;left:4px;right:4px;top:4px;z-index:5;background:rgba(18,13,10,.9);border:1px solid var(--line);border-radius:10px;padding:3px 6px 4px;min-width:0}
 .fname{font:700 17px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fsub{color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
-.fcard .bar{height:22px;margin-bottom:3px}
-.fcard .bar b{line-height:20px}
-.figwrap{position:relative;height:calc(var(--fw) * 1.4);display:flex;justify-content:center;align-items:flex-end}
-.figwrap .fig{--dx:0px;--sx:1;width:var(--fw);transform:translateX(var(--dx)) scaleX(var(--sx));transition:transform .2s ease-out}
-.foe .figwrap .fig{--sx:-1}
-.me .fig.lunge{--dx:30px}
-.foe .fig.lunge{--dx:-30px}
-.me .fig.dodged{--dx:-22px}
-.foe .fig.dodged{--dx:22px}
-.fig.hurt svg{animation:shake .38s}
-@keyframes shake{0%{transform:translateX(0);filter:brightness(2.2) saturate(.4)}25%{transform:translateX(-5px)}50%{transform:translateX(5px);filter:brightness(1.4)}100%{transform:translateX(0);filter:none}}
-/* Надписи хода — над головой бойца, в одну строку: имя, уровень и полоски остаются видны */
-.pops{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:3px;pointer-events:none;z-index:3}
+.hud .bar{height:22px;margin-bottom:3px}.hud .bar:last-child{margin-bottom:0}
+.hud .bar b{line-height:20px}
+.figwrap{position:absolute;left:50%;bottom:var(--fb);width:var(--fw);height:var(--fh);margin-left:calc(var(--fw) / -2)}
+.figwrap .fig{--dir:1;--sx:1;position:absolute;inset:0;transform:scaleX(var(--sx))}
+.foe .figwrap .fig{--dir:-1;--sx:-1}
+.fig .rc{width:100%;height:100%;transform-origin:50% 96%}
+.fig.wc-boar{--wc:#e8eef2}.fig.wc-bear{--wc:#ffd9a0}.fig.wc-fox{--wc:#bfe3ff}.fig.wc-crown{--wc:#ffcf7a}
+/* лица: показывается один вариант из пяти */
+.beast .v{display:none}
+.beast.fc-calm .v-calm,.beast.fc-angry .v-angry,.beast.fc-hurt .v-hurt,.beast.fc-joy .v-joy,.beast.fc-ko .v-ko{display:inline}
+/* покой: дыхание, моргание, хвост */
+.beast .f-all{transform-box:view-box;transform-origin:60px 142px;animation:breathe 3.2s ease-in-out infinite}
+.foe .beast .f-all{animation-delay:-1.4s}
+@keyframes breathe{50%{transform:scale(1.012,1.022)}}
+.beast .f-eyes .v-calm{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.beast .f-tail{transform-box:view-box;transform-origin:80px 112px;animation:tail 2.6s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+/* удар: у каждого зверя свой. Росчерк по цели — на зонах. Задержка --ad выравнивает моменты попадания */
+.fig.lunge.k-boar{animation:atkBoar .76s ease-out var(--ad,0ms) both}
+.fig.lunge.k-bear{animation:atkBear 1s ease-out var(--ad,0ms) both}
+.fig.lunge.k-fox{animation:atkFox .78s ease-out var(--ad,0ms) both}
+.beast .f-arm-w,.beast .f-arm-o{transform-box:view-box}
+.beast .f-arm-w{transform-origin:34px 90px}.b-bear .f-arm-w{transform-origin:86px 86px}.b-fox .f-arm-w{transform-origin:78px 84px}
+.beast .f-arm-o{transform-origin:86px 90px}.b-fox .f-arm-o{transform-origin:42px 84px}
+.fig.lunge.k-boar .f-arm-w{animation:boarSword .76s ease-out var(--ad,0ms) both}
+.fig.lunge.k-boar .f-arm-o{animation:boarShield .76s ease-out var(--ad,0ms) both}
+.fig.lunge.k-bear .f-arm-w{animation:bearAxe 1s ease-out var(--ad,0ms) both}
+.fig.lunge.k-fox .f-arm-w{animation:foxR .78s ease-out var(--ad,0ms) both}
+.fig.lunge.k-fox .f-arm-o{animation:foxL .78s ease-out var(--ad,0ms) both}
+@keyframes atkBoar{0%{transform:scaleX(var(--sx))}12%{transform:translateX(calc(var(--dir) * -5px)) scaleX(var(--sx))}30%,48%{transform:translateX(calc(var(--dir) * 24px)) scaleX(var(--sx))}100%{transform:scaleX(var(--sx))}}
+@keyframes atkBear{0%{transform:scaleX(var(--sx))}28%{transform:translateX(calc(var(--dir) * -9px)) scaleX(var(--sx))}42%,62%{transform:translateX(calc(var(--dir) * 30px)) scaleX(var(--sx))}100%{transform:scaleX(var(--sx))}}
+@keyframes atkFox{0%{transform:scaleX(var(--sx))}24%{transform:translateX(calc(var(--dir) * 20px)) scaleX(var(--sx))}34%{transform:translateX(calc(var(--dir) * 4px)) scaleX(var(--sx))}46%,68%{transform:translateX(calc(var(--dir) * 24px)) scaleX(var(--sx))}100%{transform:scaleX(var(--sx))}}
+@keyframes boarSword{0%{transform:none}18%{transform:rotate(-16deg)}30%,55%{transform:rotate(58deg)}100%{transform:none}}
+@keyframes boarShield{0%{transform:none}30%,55%{transform:translateX(9px)}100%{transform:none}}
+@keyframes bearAxe{0%{transform:none}28%{transform:rotate(-58deg)}42%,62%{transform:rotate(72deg)}100%{transform:none}}
+@keyframes foxR{0%{transform:none}14%{transform:rotate(-20deg)}24%{transform:rotate(40deg)}34%{transform:rotate(4deg)}100%{transform:none}}
+@keyframes foxL{0%,30%{transform:none}38%{transform:rotate(-20deg)}46%,62%{transform:rotate(40deg)}100%{transform:none}}
+/* реакции цели: попал, блок (атакующего отбрасывает), уворот, нокаут, победа */
+.fig.hurt .rc{animation:recoil .52s ease-out}
+.fig.bounce .rc{animation:recoil2 .45s ease-out}
+.fig.dodged .rc{animation:dodgeStep .6s ease-in-out}
+.fig.ko .rc{animation:koFall .8s ease-in forwards}
+.fig.win .rc{animation:jump .55s ease-out 3}
+.fig.hurt .f-head{transform-box:view-box;transform-origin:60px 76px;animation:headHit .5s ease-out}
+@keyframes recoil{0%{transform:none}22%{transform:translateX(-15px) rotate(-5deg)}100%{transform:none}}
+@keyframes recoil2{0%{transform:none}25%{transform:translateX(-9px) rotate(-2deg)}100%{transform:none}}
+@keyframes dodgeStep{0%{transform:none;opacity:1}28%,70%{transform:translateX(-26px);opacity:.5}100%{transform:none;opacity:1}}
+@keyframes koFall{0%{transform:none}40%{transform:translateX(-8px) rotate(-30deg)}100%{transform:translate(-22px,10px) rotate(-82deg)}}
+@keyframes jump{0%,100%{transform:none}45%{transform:translateY(-24px)}}
+@keyframes headHit{0%{transform:none}25%{transform:rotate(-9deg)}100%{transform:none}}
+/* кольцо коронного удара, встряска сцены на крите, зрители */
+.ring{position:absolute;left:50%;top:48%;width:150%;aspect-ratio:1;border-radius:50%;border:4px solid #ffcf7a;opacity:0;transform:translate(-50%,-50%) scale(.4);pointer-events:none;z-index:2}
+.ring.on{animation:ringOn .6s ease-out both}
+@keyframes ringOn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.arena.shake{animation:sshake .38s linear}
+@keyframes sshake{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
+.bg .crowd{transform-box:view-box}
+.arena.cheer .crowd{animation:cheer .45s ease-out 2}
+@keyframes cheer{0%,100%{transform:none}45%{transform:translateY(-7px)}}
+.bg .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .42s ease-in-out infinite alternate}
+.bg .flame.f2{animation-duration:.55s;animation-delay:-.2s}
+@keyframes flick{from{transform:scale(1,.9) rotate(-3deg);opacity:.92}to{transform:scale(.92,1.08) rotate(3deg);opacity:1}}
+/* надписи хода: цифры урона над телом бойца */
+.pops{position:absolute;left:50%;top:54%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:3}
 .pop{background:#120d0af2;border:2px solid var(--line);border-radius:10px;padding:0 6px;font:800 16px/1.15 var(--font);white-space:nowrap;animation:popin .28s ease-out}
 .pop.k-block{color:var(--steel);border-color:var(--steel)}
 .pop.k-dodge{color:#e9eef0;border-color:#e9eef0}
-.pop.k-crit{color:#ffd0c4;border-color:#ff7a5c;background:#5a1b10}
-.pop.k-pierce{color:#ffd9a0;border-color:#ffb35c}
-.pop.k-crown{color:#2a1a00;background:#ffcf7a;border-color:#fff0c4}
+.pop.k-crit{color:#ffd0c4;border-color:#ff7a5c;background:#5a1b10;font-size:20px}
+.pop.k-pierce{color:#ffd9a0;border-color:#ffb35c;font-size:18px}
+.pop.k-crown{color:#2a1a00;background:#ffcf7a;border-color:#fff0c4;font-size:20px}
 .pop.k-hit{color:#ffb4a6;border-color:#c0584a}
 @keyframes popin{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+/* облачко реплики: над головой говорящего, с хвостиком */
+.say{position:absolute;z-index:6;bottom:calc(var(--fb) + var(--fh) + 7px);width:max-content;max-width:124%;background:#fff3dc;color:#2a1a10;border:2px solid #2a1a10;border-radius:12px;padding:2px 8px;font:700 16px/1.2 var(--font);animation:sayin .22s ease-out}
+.say[hidden]{display:none}
+.say.st{position:relative;bottom:auto;left:auto;right:auto;width:auto;max-width:none;margin:12px 0 4px;animation:none;text-align:left}
+.say.st::before{bottom:auto;top:-10px;left:44px;border:8px solid transparent;border-bottom-color:#2a1a10;border-top:0}
+.say.st::after{bottom:auto;top:-6px;left:46px;border:6px solid transparent;border-bottom-color:#fff3dc;border-top:0}
+.fcard.me .say{left:2px}.fcard.foe .say{right:2px}
+.say::before{content:"";position:absolute;bottom:-10px;left:var(--tx,24px);border:8px solid transparent;border-top-color:#2a1a10;border-bottom:0}
+.say::after{content:"";position:absolute;bottom:-6px;left:calc(var(--tx,24px) + 2px);border:6px solid transparent;border-top-color:#fff3dc;border-bottom:0}
+@keyframes sayin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* кадр удара для снимков (?test=1&hl=hold): удар, отдача, облачко и цифры замирают */
+body.hold .fig.lunge.k-boar,body.hold .fig.lunge.k-boar .f-arm-w,body.hold .fig.lunge.k-boar .f-arm-o{animation-delay:-230ms!important;animation-play-state:paused!important}
+body.hold .fig.lunge.k-bear,body.hold .fig.lunge.k-bear .f-arm-w{animation-delay:-420ms!important;animation-play-state:paused!important}
+body.hold .fig.lunge.k-fox,body.hold .fig.lunge.k-fox .f-arm-w,body.hold .fig.lunge.k-fox .f-arm-o{animation-delay:-360ms!important;animation-play-state:paused!important}
+body.hold .fig.hurt .rc,body.hold .fig.bounce .rc,body.hold .fig.dodged .rc,body.hold .fig.hurt .f-head{animation-delay:-150ms!important;animation-play-state:paused!important}
+body.hold .fig.ko .rc,body.hold .fig.win .rc{animation-delay:-700ms!important;animation-play-state:paused!important}
+body.hold .ring.on{animation-delay:-200ms!important;animation-play-state:paused!important}
+body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .col{border-radius:12px}
 .col h3{margin:0 0 3px;line-height:1.25;white-space:nowrap}.col h3 span{font-weight:500;margin-left:4px}
@@ -136,14 +220,14 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .crown[aria-pressed=true]{background:#ffcf7a;color:#2a1a00}
 .crown[hidden]{display:none}
 .logwrap{position:relative;min-height:62px}
-.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-height:62px;line-height:1.3}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px;min-height:62px;line-height:1.25}
 .log div{margin:0 0 1px}
 .sr{position:absolute;left:0;top:0;width:100%;clip-path:inset(50%);pointer-events:none}
 .log .dim{color:var(--muted)}
 .result{text-align:center}
-.result .big{font:700 34px/1.1 var(--serif);margin:4px 0 6px}
+.result .big{font:700 30px/1.1 var(--serif);margin:4px 0 6px}
 .rhead{display:flex;align-items:center;gap:10px;text-align:left}
-.rhead .fig{width:84px;flex:none}.rhead .grow .big{text-align:left}
+.rhead .fig{width:92px;flex:none}.rhead .grow .big{text-align:left}
 .rstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
 .rstat{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:left}
 .rstat b{display:block;font:700 20px/1.2 var(--serif)}.rstat span{color:var(--muted);line-height:1.2;display:block}
@@ -158,7 +242,7 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal .card{max-width:340px;width:100%;margin:0}
 .sndbtn{min-height:44px;min-width:44px}
-.turn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px 8px;margin-bottom:8px}
+.turn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px 6px;margin-bottom:6px}
 .turn .row{gap:8px}.turn b{font-size:17px}
 .turn #turnNote{flex:1;min-width:0;text-align:center;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbar{height:10px;border-radius:6px;background:#0f0b09;border:1px solid var(--line);overflow:hidden;margin-top:4px}
@@ -166,7 +250,7 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .tbar.low i{background:#e0553f}
 .netnote{background:#4a1f14;border:1px solid #ff8a6e;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-weight:600}
 .linkbox{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:10px;font:600 16px/1.3 var(--font);word-break:break-all;user-select:all}
-.friend .fname{font-size:18px}.scorebox{text-align:center;min-width:72px}.score{font:700 24px/1.1 var(--serif);color:#ffd98a}
+.friend .fname{font-size:18px}.friend .fsub{white-space:normal;text-overflow:clip}.scorebox{text-align:center;min-width:72px}.score{font:700 24px/1.1 var(--serif);color:#ffd98a}
 .soon{display:block;font-size:16px;font-weight:500;color:var(--muted)}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:516px;margin:0 auto;background:#4a3414;border:1px solid var(--bronze);border-radius:12px;padding:10px 12px;font-weight:700;z-index:20}
 .toast[hidden]{display:none}
@@ -181,6 +265,11 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .zv.hit.kron .zshape{stroke:#ffcf7a;stroke-width:3.2}
 .zv.hit.crit .zshape{stroke:#ffd98a;stroke-width:3.2}
 .zv.pierce .fx-shield{opacity:.9}
+.zv .fx-slash{stroke:var(--wc,#e8eef2)}
+.zv.hit .fx-slash{opacity:1;animation:slashA .42s ease-out}
+.zv.hit.crit .fx-slash{stroke-width:6.4}
+.zv.hit.kron .fx-slash2{opacity:1;animation:slashA .42s ease-out .08s both}
+@keyframes slashA{from{opacity:0;transform:scale(.4) rotate(-25deg)}35%{opacity:1;transform:scale(1.05)}to{opacity:.0;transform:scale(1)}}
 .zv.block .zshape{fill:rgba(180,240,232,.45);stroke:#e9fffb}
 .zv.dodge .zshape{fill:rgba(255,255,255,.14);stroke:#fff;stroke-dasharray:4 3}
 .zv.block .fx-spark{opacity:1;animation:burst .5s ease-out}
@@ -207,7 +296,7 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 body.infight #wrap{padding-top:6px}
 @media (max-height:760px){body.infight .top{display:none}body.infight #wrap{padding-bottom:6px}}
 @media (min-width:700px){body{font-size:17px}}
-body.still .pop{animation:none}body.still .fig.hurt svg{animation:none}body.still .zv .fx{animation:none}
+body.still .pop,body.still .say{animation:none}body.still .fig .rc,body.still .fig .f-head,body.still .fig.lunge,body.still .fig.lunge .f-arm-w,body.still .fig.lunge .f-arm-o{animation:none!important}body.still .zv .fx{animation:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -560,69 +649,331 @@ function itemDesc(it) {
   return parts.join(', ');
 }
 
-/* ======================== ВИД БОЙЦОВ (SVG) ======================== */
+/* ======================== ВИД БОЙЦОВ: ЗВЕРИ (SVG, версия 0.4) ======================== */
 function shade(hex, f) { // затемнить (f<1) или осветлить (f>1) цвет вида #rrggbb
   const n = parseInt(hex.slice(1), 16), c = i => clamp(Math.round(((n >> i) & 255) * f), 0, 255);
   return '#' + [16, 8, 0].map(i => c(i).toString(16).padStart(2, '0')).join('');
 }
-function weaponSVG(style) {
-  const steel = '#cfd6da', wood = '#6b4423', bronze = '#d39a4a';
-  if (style === 'shield') {
-    return `<path d="M8 60 L30 60 L30 84 Q19 100 8 84 Z" fill="#7a4b25" stroke="${bronze}" stroke-width="2.5"/><circle cx="19" cy="74" r="4.5" fill="#e0553f" stroke="${bronze}"/>
-      <g transform="translate(79 75) rotate(24)"><rect x="-2.2" y="-42" width="4.4" height="42" rx="1" fill="${steel}"/><path d="M-2.2 -42 L0 -48 L2.2 -42Z" fill="${steel}"/><rect x="-8" y="-4" width="16" height="4.5" rx="2" fill="${bronze}"/><rect x="-1.8" y="0" width="3.6" height="8" fill="${wood}"/></g>`;
-  }
-  if (style === 'axe') {
-    return `<g transform="translate(79 77) rotate(16)"><rect x="-2.4" y="-56" width="4.8" height="78" rx="2" fill="${wood}"/>
-      <path d="M2 -54 Q26 -58 26 -36 Q26 -18 2 -22 Z" fill="${steel}" stroke="#8f989d" stroke-width="1.5"/><path d="M-2 -52 Q-12 -48 -12 -40 Q-12 -32 -2 -28 Z" fill="#9aa4a9"/></g>`;
-  }
-  return `<g transform="translate(80 76) rotate(32)"><rect x="-2" y="-28" width="4" height="28" rx="1" fill="${steel}"/><path d="M-2 -28 L0 -34 L2 -28Z" fill="${steel}"/><rect x="-6" y="-3" width="12" height="4" rx="2" fill="${bronze}"/><rect x="-1.6" y="1" width="3.2" height="7" fill="${wood}"/></g>
-    <g transform="translate(22 76) rotate(-32)"><rect x="-2" y="-28" width="4" height="28" rx="1" fill="${steel}"/><path d="M-2 -28 L0 -34 L2 -28Z" fill="${steel}"/><rect x="-6" y="-3" width="12" height="4" rx="2" fill="${bronze}"/><rect x="-1.6" y="1" width="3.2" height="7" fill="${wood}"/></g>`;
+/* Зверь зависит от стиля боя: меч и щит — кабан, секира — медведь, два кинжала — лис. Сервер про зверей ничего не знает. */
+const BEAST = { shield: 'boar', axe: 'bear', daggers: 'fox' };
+const BEAST_INFO = {
+  boar: { name: 'Кабан', title: 'Кабан — меч и щит', trait: 'Ворчливый служака: порядок, устав, обед по расписанию.' },
+  bear: { name: 'Медведь', title: 'Медведь — секира', trait: 'Добряк, которому неловко, что он так больно бьёт.' },
+  fox: { name: 'Лис', title: 'Лис — два кинжала', trait: 'Язва и пижон: бережёт мех и плащ.' }
+};
+const beastOf = style => BEAST[style] || 'boar';
+const FACES = ['calm', 'angry', 'hurt', 'joy', 'ko'];
+/* Масть меха по зверю и облику (look 0–3): f — мех, m — морда или щёки, b — брюхо (медведь) */
+const FUR = {
+  boar: [{ f: '#7a5f4a', m: '#c9a58a' }, { f: '#666a72', m: '#c9b4aa' }, { f: '#a2704a', m: '#e2bb98' }, { f: '#403a37', m: '#b08a7c' }],
+  bear: [{ f: '#8a5a34', m: '#e3c39a', b: '#c79a6a' }, { f: '#433e3e', m: '#a39084', b: '#6b605c' }, { f: '#c4923f', m: '#f1dcab', b: '#e2ba75' }, { f: '#a9a7a2', m: '#e8e4dc', b: '#d2cec6' }],
+  fox: [{ f: '#d9772e', m: '#fff3e0' }, { f: '#5b5460', m: '#d4cdd6' }, { f: '#d8b078', m: '#fff1da' }, { f: '#ece6da', m: '#ffffff' }]
+};
+const LOOK_MARKS = ['band', 'scar', 'ring', 'pauldron']; // у облика своя мелочь: повязка, шрам, серьга, наплечник
+const BOT_LOOK = { // соперники «Испытаний»: масть, размер и снаряжение
+  gvozd: { fur: { f: '#a09488', m: '#e9dfd2' }, sx: .82, sy: .9, mark: 'scarf' },
+  olha: { fur: { f: '#b85a2c', m: '#e8b890' }, sx: 1, sy: 1, mark: 'braid', crest: '#c24a1e' },
+  pepel: { fur: { f: '#b3b0aa', m: '#ebe7df', b: '#d6d2ca' }, sx: 1.04, sy: 1.02, mark: 'hood' },
+  hort: { fur: { f: '#4a3f38', m: '#b38d7d' }, sx: 1.16, sy: 1.04, mark: 'heavy' },
+  vran: { fur: { f: '#2f2b36', m: '#6b6470' }, sx: 1, sy: 1.03, mark: 'crown' }
+};
+function botIdOf(look, style) { const d = look && CONFIG.ladder.find(x => x.style === style && x.look.cloak === look.cloak && x.look.acc === look.acc); return d ? d.id : null; }
+function beastSpec(look, style) {
+  const b = beastOf(style), L = look || CONFIG.looks[0], bot = botIdOf(L, style);
+  const idx = CONFIG.looks.findIndex(l => l.cloak === L.cloak && l.trim === L.trim && l.skin === L.skin);
+  const o = { b, cloak: L.cloak, trim: L.trim, sx: 1, sy: 1, crest: null, idx, bot };
+  if (bot) { const p = BOT_LOOK[bot]; o.fur = p.fur; o.mark = p.mark; o.sx = p.sx; o.sy = p.sy; o.crest = p.crest || null; }
+  else if (idx >= 0) { o.fur = FUR[b][idx]; o.mark = LOOK_MARKS[idx]; }
+  else { const h = cyrb53(String(L.skin) + String(L.cloak)); o.fur = FUR[b][h % 4]; o.mark = ({ hood: 'hood', helm: 'helm', horns: 'horns' })[L.acc] || LOOK_MARKS[Math.floor(h / 4) % 4]; }
+  return o;
 }
-function accessorySVG(L) {
-  switch (L.acc) {
-    case 'hood': return `<path d="M34 40 Q32 15 50 15 Q68 15 66 40 Q60 26 50 26 Q40 26 34 40Z" fill="${L.cloak}" stroke="${shade(L.cloak, .6)}" stroke-width="1.5"/><path d="M36 54 Q50 62 64 54 L60 48 Q50 54 40 48Z" fill="${L.cloak}"/>`;
-    case 'helm': return `<path d="M36 33 Q36 17 50 17 Q64 17 64 33 L60 33 Q60 24 50 24 Q40 24 40 33Z" fill="#aab3b8" stroke="#6c757a" stroke-width="1.5"/><rect x="48" y="24" width="4" height="12" fill="#aab3b8"/><path d="M50 15 L50 9" stroke="#e0553f" stroke-width="3" stroke-linecap="round"/>`;
-    case 'crown': return `<path d="M38 22 L40 10 L45 18 L50 8 L55 18 L60 10 L62 22Z" fill="#e8b84a" stroke="#a97a1c" stroke-width="1.5"/>`;
-    case 'braid': return `<path d="M62 32 Q70 44 64 60" stroke="${L.hair}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="64" cy="61" r="2.6" fill="${L.trim}"/>`;
-    case 'horns': return `<path d="M38 24 Q30 18 32 8 Q40 14 42 22Z M62 24 Q70 18 68 8 Q60 14 58 22Z" fill="#e8e0d0"/>`;
+/* Лицо: три группы (брови, глаза, рот), в каждой — пять вариантов; нужный показывает класс fc-<лицо> на svg */
+const FACE_GEO = { // глаза (x1, x2, y), брови: наружу/внутрь (dx, dy), толщина; рот: центр
+  boar: { ex: [48, 72], ey: 46, bo: [7, -7], bi: [5, -3], bw: 3.5, r: 3, mx: 60, my: 71, mw: 8 },
+  bear: { ex: [49, 71], ey: 48, bo: [6, -6], bi: [5, -3], bw: 3, r: 3, mx: 60, my: 66, mw: 7 },
+  fox: { ex: [50, 70], ey: 44, bo: [8, -6], bi: [4, -4], bw: 2.5, r: 2.1, mx: 60, my: 65, mw: 8, white: true }
+};
+function faceSVG(b, tone) {
+  const g = FACE_GEO[b], ink = '#1a1410', br = tone || '#2a1a12', n = v => +v.toFixed(1);
+  const V = (name, body) => `<g class="v v-${name}">${body}</g>`;
+  const eyes = FACES.map(fc => V(fc, g.ex.map((x, i) => {
+    const s = i ? 1 : -1, y = g.ey, k = -s;
+    const white = g.white && (fc === 'calm' || fc === 'angry') ? `<path d="M${x - 5} ${y} Q${x} ${y - 4.5} ${x + 5} ${y + 1} Q${x} ${y + 3} ${x - 5} ${y}Z" fill="#fff" transform="${i ? `translate(${2 * x} 0) scale(-1 1)` : ''}"/>` : '';
+    if (fc === 'calm') return white + `<circle cx="${x}" cy="${y}" r="${g.r}" fill="${ink}"/>`;
+    if (fc === 'angry') return white + `<ellipse cx="${x}" cy="${y + .4}" rx="${g.r}" ry="${g.r * .78}" fill="${ink}"/>`;
+    if (fc === 'hurt') return `<path d="M${x - k * 3} ${y - 3.5} L${x + k * 2.5} ${y} L${x - k * 3} ${y + 3.5}" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (fc === 'joy') return `<path d="M${x - 4} ${y + 1.5} Q${x} ${y - 5} ${x + 4} ${y + 1.5}" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    return `<path d="M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x + 3} ${y - 3} L${x - 3} ${y + 3}" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+  }).join(''))).join('');
+  const brows = FACES.map(fc => V(fc, g.ex.map((x, i) => {
+    const s = i ? 1 : -1, y = g.ey; let oy = g.bo[1], iy = g.bi[1], w = g.bw, curve = false;
+    if (fc === 'angry') { oy -= 3; iy += 3.5; w += .8; } else if (fc === 'hurt') { oy += 3; iy -= 5; w = Math.max(2.2, w - .6); }
+    else if (fc === 'joy') { oy = -5.5; iy = -5.5; w = Math.max(2.2, w - .8); curve = true; } else if (fc === 'ko') { oy = -3; iy = -5; w = Math.max(2.2, w - .6); }
+    const ox = n(x + s * g.bo[0]), ix = n(x - s * g.bi[0]);
+    return curve ? `<path d="M${ox} ${y + oy} Q${x} ${y - 12} ${ix} ${y + iy}" stroke="${br}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${ox} ${y + oy} L${ix} ${y + iy}" stroke="${br}" stroke-width="${w}" stroke-linecap="round"/>`;
+  }).join(''))).join('');
+  const { mx, my, mw } = g, dk = '#2a1a10';
+  const calm = b === 'boar' ? `<path d="M${mx - 5} ${my + .5} Q${mx} ${my + 2} ${mx + 5} ${my + .5}" stroke="${dk}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : b === 'bear' ? `<path d="M60 58 L60 63 M54 65 Q60 69 66 65" stroke="${dk}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M52 63 Q57 67 60 65 Q64 67 70 61" stroke="${dk}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const mouth = [V('calm', calm),
+    V('angry', `<path d="M${mx - mw} ${my - 1} Q${mx} ${my + 7} ${mx + mw} ${my - 1}Z" fill="${dk}"/><path d="M${mx - 6} ${my - .5} L${mx + 6} ${my - .5} L${mx + 4} ${my + 2.8} L${mx + 2} ${my + .6} L${mx} ${my + 3} L${mx - 2} ${my + .6} L${mx - 4} ${my + 2.8}Z" fill="#fff6e0"/>`),
+    V('hurt', `<ellipse cx="${mx}" cy="${my + 1.5}" rx="3.3" ry="4.4" fill="${dk}"/>`),
+    V('joy', `<path d="M${mx - mw - 1} ${my - 1} Q${mx} ${my + 10} ${mx + mw + 1} ${my - 1}Z" fill="${dk}"/><ellipse cx="${mx}" cy="${my + 5.6}" rx="3.6" ry="2" fill="#e0707a"/>`),
+    V('ko', `<path d="M${mx - 7} ${my} Q${mx - 3.5} ${my - 3} ${mx} ${my} T${mx + 7} ${my}" stroke="${dk}" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M${mx + 1} ${my + 1} L${mx + 1} ${my + 5} Q${mx + 3} ${my + 8} ${mx + 5} ${my + 5} L${mx + 5} ${my + 1}Z" fill="#e0707a"/>`)].join('');
+  return `<g class="f-face"><g class="f-brows">${brows}</g><g class="f-eyes">${eyes}</g><g class="f-mouth">${mouth}</g></g>`;
+}
+function dagger(x, y, rot, trim) {
+  return `<g class="f-dagger" transform="translate(${x} ${y}) rotate(${rot})"><path d="M-3.2 0 L0 -30 L3.2 0Z" fill="#dfe5ea" stroke="#6b7780" stroke-width="1"/><path d="M0 -26 L0 -2" stroke="#9aa6ae" stroke-width="1"/><rect x="-6.5" y="-1" width="13" height="3.6" rx="1.6" fill="${trim}"/><rect x="-1.7" y="2" width="3.4" height="5" fill="#5b3a1e"/></g>`;
+}
+/* мелочь облика: повязка, шрам, серьга, наплечник; снаряжение соперников: коса, шарф, капюшон, шлем, корона */
+const MARK_GEO = { // по зверю: лоб (дуга), шрам (x,y), ухо (x,y), плечо оружия (x,y), капюшон/шлем/корона
+  boar: { band: 'M34 41 Q60 31 86 41', scar: [72, 36], ear: [32, 31], sh: [33, 88], hood: 'M29 56 Q26 14 60 12 Q94 14 91 56 Q78 33 60 33 Q42 33 29 56Z', helm: 'M33 40 Q34 12 60 11 Q86 12 87 40 L80 41 Q60 26 40 41Z', crown: 'M44 24 L46 10 L53 18 L60 6 L67 18 L74 10 L76 24Z' },
+  bear: { band: 'M35 40 Q60 29 85 40', scar: [71, 40], ear: [30, 35], sh: [86, 86], hood: 'M30 58 Q26 12 60 10 Q94 12 90 58 Q78 32 60 32 Q42 32 30 58Z', helm: 'M34 38 Q34 12 60 11 Q86 12 86 38 L80 40 Q60 26 40 40Z', crown: 'M44 22 L46 8 L53 16 L60 4 L67 16 L74 8 L76 22Z' },
+  fox: { band: 'M37 37 Q60 27 83 37', scar: [70, 38], ear: [38, 33], sh: [80, 82], hood: 'M30 58 Q24 6 60 6 Q96 6 90 58 Q78 34 60 34 Q42 34 30 58Z', helm: 'M35 34 Q36 6 60 5 Q84 6 85 34 L79 36 Q60 20 41 36Z', crown: 'M46 22 L47 8 L54 16 L60 4 L66 16 L73 8 L74 22Z' }
+};
+function markHead(S) { // что рисуется поверх головы
+  const G = MARK_GEO[S.b], t = S.trim, cl = S.cloak, dcl = shade(cl, .6);
+  switch (S.mark) {
+    case 'band': return `<path d="${G.band}" stroke="${S.b === 'bear' ? cl : t}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    case 'scar': return `<path d="M${G.scar[0] - 3} ${G.scar[1] - 4} L${G.scar[0] + 4} ${G.scar[1] + 16}" stroke="#f6e3cf" stroke-width="2.4" stroke-linecap="round"/><path d="M${G.scar[0] - 1} ${G.scar[1] + 2} l5 -2 M${G.scar[0] + 1} ${G.scar[1] + 7} l5 -2 M${G.scar[0] + 2} ${G.scar[1] + 12} l5 -2" stroke="#f6e3cf" stroke-width="1.6" stroke-linecap="round"/>`;
+    case 'ring': return `<circle cx="${G.ear[0]}" cy="${G.ear[1]}" r="3.6" fill="none" stroke="${t}" stroke-width="2.4"/>`;
+    case 'hood': return `<path d="${G.hood}" fill="${cl}" stroke="${dcl}" stroke-width="2"/>`;
+    case 'helm': return `<path d="${G.helm}" fill="#aab3b8" stroke="#6c757a" stroke-width="2"/><path d="M60 11 L60 2" stroke="#e0553f" stroke-width="3.4" stroke-linecap="round"/>`;
+    case 'horns': return `<path d="M36 30 Q24 24 28 8 Q38 16 44 28Z M84 30 Q96 24 92 8 Q82 16 76 28Z" fill="#e8e0d0" stroke="#9a9080" stroke-width="1.4"/>`;
+    case 'crown': return `<path d="${G.crown}" fill="#e8b84a" stroke="#a97a1c" stroke-width="1.8"/>`;
+    case 'heavy': return `<path d="${G.helm}" fill="#aab3b8" stroke="#6c757a" stroke-width="2"/><rect x="56" y="12" width="8" height="26" rx="2" fill="#aab3b8" stroke="#6c757a" stroke-width="1.2"/>`;
     default: return '';
   }
 }
-const ZONE_GEO = { // зоны на рисунке бойца (viewBox 100×140): центр и контур
-  head:  { c: [50, 31],  shape: '<ellipse cx="50" cy="31" rx="19" ry="22"/>' },
-  chest: { c: [50, 63],  shape: '<rect x="32" y="52" width="36" height="23" rx="6"/>' },
-  belly: { c: [50, 86],  shape: '<rect x="33" y="76" width="34" height="20" rx="6"/>' },
-  legs:  { c: [50, 112], shape: '<rect x="34" y="98" width="32" height="29" rx="6"/>' }
-};
-function starPts(n, r1, r2) { const o = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 : r1; o.push((Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1)); } return o.join(' '); }
-function zonesSVG() { // прозрачный слой над бойцом: закрыто (щит), попал (вспышка), блок (искра), уворот (мимо)
+function markBody(S) { // на плече и на теле
+  const G = MARK_GEO[S.b], t = S.trim;
+  if (S.mark === 'pauldron' || S.mark === 'heavy') {
+    const big = S.mark === 'heavy', r = big ? 15 : 10;
+    return `<ellipse cx="${G.sh[0]}" cy="${G.sh[1]}" rx="${r}" ry="${r * .72}" fill="#b4bcc1" stroke="#6c757a" stroke-width="2"/><path d="M${G.sh[0] - r + 2} ${G.sh[1]} Q${G.sh[0]} ${G.sh[1] - r * .5} ${G.sh[0] + r - 2} ${G.sh[1]}" stroke="${t}" stroke-width="2.4" fill="none"/>`;
+  }
+  return '';
+}
+function zonesSVG() { // прозрачный слой над бойцом: закрыто (щит), попал (вспышка), блок (искра), уворот (мимо), росчерк оружия
   return '<g class="zlay" pointer-events="none">' + CONFIG.zones.map(z => {
     const g = ZONE_GEO[z];
     return `<g class="zv zv-${z}" data-z="${z}"><g class="zshape">${g.shape}</g><g transform="translate(${g.c[0]} ${g.c[1]})">
       <path class="fx fx-shield" d="M-6 -7H6V1Q6 7 0 10Q-6 7 -6 1Z" fill="#6cc0b8" stroke="#0e1d1c" stroke-width="1.2"/>
+      <path class="fx fx-slash" d="M-17 -15 Q4 -9 17 15" stroke="#e8eef2" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+      <path class="fx fx-slash2" d="M-17 12 Q3 6 17 -16" stroke="#ffe9a8" stroke-width="3.6" stroke-linecap="round" fill="none"/>
       <polygon class="fx fx-hit" points="${starPts(8, 13, 6)}" fill="#fff0b0" stroke="#d6281a" stroke-width="2"/>
       <path class="fx fx-spark" d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14M-10 -10L-5 -5M10 -10L5 -5M-10 10L-5 5M10 10L5 5" stroke="#fffbd0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
       <path class="fx fx-dodge" d="M-16 6Q0 -12 16 -2M-12 12Q2 -2 16 6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 4" fill="none"/></g></g>`;
   }).join('') + '</g>';
 }
-function figureSVG(look, style, zones) {
-  const L = look, dark = shade(L.cloak, .62), pants = shade(L.cloak, .45);
-  const hair = L.hair ? `<path d="M36.5 35 Q36 19 50 19 Q64 19 63.5 35 Q58 27 50 28 Q42 27 36.5 35Z" fill="${L.hair}"/>` : '';
-  return `<svg viewBox="0 0 100 140" aria-hidden="true" focusable="false">
-    <ellipse cx="50" cy="130" rx="30" ry="5" fill="#000" opacity=".35"/>
-    <path d="M35 52 Q50 46 65 52 L76 120 Q50 132 24 120 Z" fill="${dark}" stroke="${L.trim}" stroke-width="1.6"/>
-    <rect x="39" y="94" width="9" height="28" rx="3" fill="${pants}"/><rect x="52" y="94" width="9" height="28" rx="3" fill="${pants}"/>
-    <rect x="36" y="118" width="13" height="8" rx="3" fill="#2b1d14"/><rect x="51" y="118" width="13" height="8" rx="3" fill="#2b1d14"/>
-    <path d="M36 56 L24 74" stroke="${L.cloak}" stroke-width="8" stroke-linecap="round"/><circle cx="23" cy="75" r="4.6" fill="${L.skin}"/>
-    <path d="M34 54 Q50 47 66 54 L64 96 Q50 100 36 96 Z" fill="${L.cloak}" stroke="${shade(L.cloak, .6)}" stroke-width="1.5"/>
-    <rect x="35" y="85" width="30" height="6" rx="2" fill="${L.trim}"/><rect x="47" y="84" width="6" height="8" rx="1.5" fill="#f1d28a"/>
-    <path d="M64 56 L78 74" stroke="${L.cloak}" stroke-width="8" stroke-linecap="round"/><circle cx="79" cy="75" r="4.6" fill="${L.skin}"/>
-    ${weaponSVG(style)}
-    <rect x="45" y="44" width="10" height="9" fill="${L.skin}"/>
-    <circle cx="50" cy="35" r="14" fill="${L.skin}"/>${hair}
-    <circle cx="45" cy="36" r="1.9" fill="#1a1410"/><circle cx="55" cy="36" r="1.9" fill="#1a1410"/><path d="M46 43 Q50 45.5 54 43" stroke="#3a2418" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    ${accessorySVG(L)}${zones ? zonesSVG() : ''}
-  </svg>`;
+const ZONE_GEO = { // зоны на фигуре зверя (viewBox 120×150): центр и контур; сверху вниз — голова, грудь, живот, ноги
+  head:  { c: [60, 50],   shape: '<ellipse cx="60" cy="50" rx="29" ry="29"/>' },
+  chest: { c: [60, 89.5], shape: '<rect x="34" y="80" width="52" height="19" rx="6"/>' },
+  belly: { c: [60, 108.5], shape: '<rect x="35" y="100" width="50" height="17" rx="6"/>' },
+  legs:  { c: [60, 129.5], shape: '<rect x="38" y="118" width="44" height="23" rx="6"/>' }
+};
+function starPts(n, r1, r2) { const o = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 : r1; o.push((Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1)); } return o.join(' '); }
+
+function boarParts(S) {
+  const f = S.fur.f, m = S.fur.m, ol = shade(f, .55), cl = S.cloak, t = S.trim, leg = shade(f, .72), crest = S.crest || shade(f, .5);
+  const ear = (d) => `<path d="${d}" fill="${f}" stroke="${ol}" stroke-width="2"/>`;
+  return {
+    legs: `<rect x="41" y="114" width="15" height="25" rx="6" fill="${leg}"/><rect x="64" y="114" width="15" height="25" rx="6" fill="${leg}"/><rect x="39" y="133" width="19" height="7" rx="3" fill="#2b1d14"/><rect x="62" y="133" width="19" height="7" rx="3" fill="#2b1d14"/>`,
+    body: `<ellipse cx="60" cy="98" rx="31" ry="27" fill="${f}" stroke="${ol}" stroke-width="2"/><path d="M34 92 Q60 82 86 92 L84 112 Q60 120 36 112Z" fill="${cl}" stroke="${shade(cl, .55)}" stroke-width="2"/><rect x="33" y="108" width="54" height="7" rx="3" fill="${t}"/><rect x="55" y="107" width="10" height="9" rx="2" fill="${shade(t, .75)}"/>`,
+    armO: `<path d="M86 88 L96 104" stroke="${f}" stroke-width="13" stroke-linecap="round"/><g class="f-shield"><circle cx="96" cy="102" r="19" fill="#8a5a2c" stroke="${t}" stroke-width="3"/><circle cx="96" cy="102" r="12" fill="none" stroke="${shade('#8a5a2c', .7)}" stroke-width="1.5"/><circle cx="96" cy="102" r="6" fill="${t}"/></g>`,
+    armW: `<g class="f-sword" transform="rotate(-14 25 100)"><rect x="22" y="50" width="5" height="50" rx="1.5" fill="#cfd6dc" stroke="#6b7780" stroke-width="1.2"/><path d="M22 50 L24.5 44 L27 50Z" fill="#cfd6dc" stroke="#6b7780" stroke-width="1"/><rect x="16" y="98" width="17" height="4" rx="2" fill="${t}"/></g><path d="M34 90 L25 102" stroke="${f}" stroke-width="13" stroke-linecap="round"/>` + markBody(S),
+    head: `${ear('M36 34 L30 16 L48 28Z')}${ear('M84 34 L90 16 L72 28Z')}<path d="M52 28 L56 14 L60 26 L64 12 L68 28Z" fill="${crest}"/>
+      <ellipse cx="60" cy="52" rx="28" ry="26" fill="${f}" stroke="${ol}" stroke-width="2"/><ellipse cx="60" cy="64" rx="15" ry="11" fill="${m}" stroke="${ol}" stroke-width="1.5"/>
+      <ellipse cx="54" cy="64" rx="2.6" ry="3.6" fill="#4a2a20"/><ellipse cx="66" cy="64" rx="2.6" ry="3.6" fill="#4a2a20"/>
+      <g class="f-tusks"><path d="M44 70 Q40 62 44 56" stroke="#fff6e0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M76 70 Q80 62 76 56" stroke="#fff6e0" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      ${faceSVG('boar')}${markHead(S)}${S.mark === 'braid' ? `<path d="M80 40 Q96 52 90 82" stroke="${S.crest}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M82 48 l8 -2 M86 60 l8 -2 M88 72 l7 -2" stroke="${shade(S.crest, .6)}" stroke-width="1.4"/><circle cx="90" cy="83" r="3" fill="${t}"/>` : ''}`
+  };
+}
+function bearParts(S) {
+  const f = S.fur.f, m = S.fur.m, b = S.fur.b || m, ol = shade(f, .55), cl = S.cloak, t = S.trim, leg = shade(f, .8);
+  return {
+    legs: `<rect x="40" y="112" width="16" height="27" rx="7" fill="${leg}"/><rect x="64" y="112" width="16" height="27" rx="7" fill="${leg}"/>`,
+    body: `<ellipse cx="60" cy="96" rx="30" ry="28" fill="${f}" stroke="${ol}" stroke-width="2"/><ellipse cx="60" cy="98" rx="17" ry="15" fill="${b}"/><path d="M40 74 L52 74 L80 112 L68 112Z" fill="${cl}" stroke="${shade(cl, .55)}" stroke-width="1.5" opacity=".95"/><rect x="31" y="108" width="58" height="7" rx="3" fill="${cl}"/><rect x="55" y="106" width="10" height="11" rx="2" fill="${t}"/>`,
+    armO: `<path d="M34 86 L22 106" stroke="${f}" stroke-width="13" stroke-linecap="round"/><circle cx="21" cy="108" r="6.5" fill="${shade(f, .9)}"/>`,
+    armW: `<g class="f-axe"><rect x="90" y="24" width="5" height="108" rx="2" fill="#6b4423" transform="rotate(8 92 78)"/><path d="M97 21 Q119 28 113 55 Q103 48 94 51Z" fill="#cfd6dc" stroke="#6b7780" stroke-width="1.5"/><path d="M99 27 Q111 31 109 45" stroke="#f4f7f8" stroke-width="1.6" fill="none" stroke-linecap="round"/></g><path d="M86 86 L95 102" stroke="${f}" stroke-width="13" stroke-linecap="round"/><circle cx="96" cy="104" r="6.5" fill="${shade(f, .9)}"/>` + markBody(S),
+    head: `<circle cx="38" cy="29" r="10" fill="${f}" stroke="${ol}" stroke-width="2"/><circle cx="38" cy="29" r="5" fill="${b}"/><circle cx="82" cy="29" r="10" fill="${f}" stroke="${ol}" stroke-width="2"/><circle cx="82" cy="29" r="5" fill="${b}"/>
+      <circle cx="60" cy="50" r="27" fill="${f}" stroke="${ol}" stroke-width="2"/><ellipse cx="60" cy="61" rx="13" ry="10" fill="${m}"/><ellipse cx="60" cy="55" rx="5" ry="3.5" fill="#2a1a10"/>
+      ${faceSVG('bear')}${markHead(S)}`
+  };
+}
+function foxParts(S) {
+  const f = S.fur.f, m = S.fur.m, ol = shade(f, .55), cl = S.cloak, t = S.trim, ink = '#3a2418';
+  const inner = shade(f, .35);
+  return {
+    tail: `<path d="M76 114 Q110 112 106 76 Q100 94 84 98Z" fill="${f}" stroke="${ol}" stroke-width="2"/><path d="M106 76 Q109 88 99 93 Q104 86 106 76Z" fill="${m}"/>`,
+    cape: `<path d="M42 80 Q24 108 32 128 L88 128 Q96 108 78 80Z" fill="${shade(cl, .62)}" stroke="${shade(cl, .4)}" stroke-width="1.5"/>`,
+    legs: `<rect x="45" y="112" width="11" height="26" rx="5" fill="#3a3340"/><rect x="64" y="112" width="11" height="26" rx="5" fill="#3a3340"/><rect x="42" y="132" width="16" height="8" rx="3" fill="#2b1d14"/><rect x="62" y="132" width="16" height="8" rx="3" fill="#2b1d14"/>`,
+    body: `<path d="M40 80 Q60 72 80 80 L76 116 Q60 122 44 116Z" fill="${cl}" stroke="${shade(cl, .55)}" stroke-width="2"/><rect x="43" y="104" width="34" height="6" rx="3" fill="${t}"/><path d="M40 78 Q60 88 80 78 L78 87 Q60 97 42 87Z" fill="${t}" stroke="${shade(t, .6)}" stroke-width="1"/>`,
+    armO: `<path d="M42 84 L28 98" stroke="${cl}" stroke-width="9" stroke-linecap="round"/><circle cx="27" cy="99" r="5" fill="${f}"/>${dagger(27, 97, -28, t)}`,
+    armW: `<path d="M78 84 L92 98" stroke="${cl}" stroke-width="9" stroke-linecap="round"/><circle cx="93" cy="99" r="5" fill="${f}"/>${dagger(93, 97, 28, t)}` + markBody(S),
+    head: `<path d="M38 36 L34 8 L54 26Z" fill="${f}" stroke="${ol}" stroke-width="2"/><path d="M40 30 L38 16 L48 26Z" fill="${inner}"/><path d="M82 36 L86 8 L66 26Z" fill="${f}" stroke="${ol}" stroke-width="2"/><path d="M80 30 L82 16 L72 26Z" fill="${inner}"/>
+      <path d="M34 44 Q36 24 60 24 Q84 24 86 44 Q84 62 60 76 Q36 62 34 44Z" fill="${f}" stroke="${ol}" stroke-width="2"/><path d="M38 52 Q48 50 60 60 Q72 50 82 52 Q78 64 60 76 Q42 64 38 52Z" fill="${m}"/><ellipse cx="60" cy="71" rx="4" ry="3" fill="#2a1a10"/>
+      ${faceSVG('fox', '#3a1a0c')}${markHead(S)}`
+  };
+}
+function figureSVG(look, style, zones, opt) {
+  const S = beastSpec(look, style), P = (S.b === 'boar' ? boarParts : S.b === 'bear' ? bearParts : foxParts)(S);
+  const sh = S.b === 'fox' ? 28 : 32;
+  if (opt && opt.head) return `<svg viewBox="22 2 76 78" class="beast b-${S.b} fc-${(opt && opt.face) || 'calm'}" aria-hidden="true" focusable="false"><g class="f-head">${P.head}</g></svg>`;
+  const fc = (opt && opt.face) || 'calm', sc = (S.sx !== 1 || S.sy !== 1) ? ` transform="translate(60 142) scale(${S.sx} ${S.sy}) translate(-60 -142)"` : '';
+  return `<svg viewBox="0 0 120 150" class="beast b-${S.b} fc-${fc}" aria-hidden="true" focusable="false"><g${sc}>
+    <ellipse class="f-shadow" cx="60" cy="142" rx="${sh}" ry="5" fill="#000" opacity=".28"/>
+    <g class="f-all">${P.tail ? `<g class="f-tail">${P.tail}</g>` : ''}${P.cape || ''}<g class="f-legs">${P.legs}</g><g class="f-body">${P.body}</g>
+      <g class="f-arm-o">${P.armO}</g><g class="f-head">${P.head}</g><g class="f-arm-w">${P.armW}</g></g>
+    ${zones ? zonesSVG() : ''}</g></svg>`;
+}
+/* Значок: голова зверя (друзья, окно вызова) */
+const iconSVG = (look, style) => figureSVG(look, style, false, { head: true });
+
+/* ======================== РЕПЛИКИ БОЙЦОВ (дословно из заметки «Реплики бойцов») ======================== */
+const REPLICAS = {
+  boar: {
+    start: ["Копыта вытер? Заходи.", "Щит мыл. Не пачкай.", "Быстро закончим: у меня обед.", "Опять молодёжь…", "Построились. Начали."],
+    hit: ["Распишись в получении.", "Это тебе за дисциплину.", "Вот так у нас в роте.", "Не благодари.", "Выдано под роспись.", "По уставу."],
+    crit: ["А это с довеском!", "Накладную оформлять?", "Хрю. В хорошем смысле.", "Учись, пока я жив."],
+    pierce: ["Щит? Какой щит?", "Дверью ошибся. Зашёл так.", "Закрыто было неплотно."],
+    crown: ["Коронный! Всем стоять!", "Сейчас будет по уставу!", "Вне очереди!"],
+    blocked: ["Ишь, закрылся.", "Откройся, я же вежливо.", "Упёртый. Уважаю. Нет.", "Ладно. Зайду позже."],
+    block: ["Щит не дремлет.", "Стучите. Закрыто.", "Не положено.", "По щиту не топтаться!", "Приём по четвергам.", "Щит казённый. Аккуратней."],
+    dodge: ["Я грузный, но гордый.", "Мимо кассы.", "Сам от себя не ожидал."],
+    hurt: ["Эй! Я на учёте!", "Так. Запомнил. Записал.", "По пятаку не бить!", "Больно. И обидно. Оба."],
+    low: ["Я и не так лежал.", "Обед, похоже, отменяется…"],
+    win: ["Свободен. Щит протри.", "Победа. А теперь обед.", "Говорил же: дисциплина."],
+    lose: ["Это щит виноват.", "Пойду полежу в луже.", "Реванш после обеда."]
+  },
+  bear: {
+    start: ["Привет! Я тихонько.", "Давай без обид?", "Я вообще-то спал.", "Ты мёд не приносил?", "Только не щекочись."],
+    hit: ["Ой. Сильно?", "Прости, лапа соскользнула.", "Я аккуратно. Почти.", "Это любя.", "Тук-тук.", "Я не хотел. Хотел, но не так."],
+    crit: ["Ой-ой. Перестарался.", "Прости, не рассчитал!", "Ты как? Живой?", "Вот это я дал…"],
+    pierce: ["Ой, сломал. Я починю!", "Щит был красивый. Был.", "Он сам открылся!"],
+    crown: ["Всё. Я обиделся!", "Коронный! Прости заранее!", "Сейчас будет неловко."],
+    blocked: ["Пусти, я же мягкий.", "Закрылся. Умно. Грустно.", "Ладно, постучу ещё.", "А если по-хорошему?"],
+    block: ["Щекотно.", "Я закрылся. Сам в шоке.", "Не-не-не.", "Лапой отмахнулся.", "Это была моя лапа. Спасибо."],
+    dodge: ["Я быстрый. Раз в год.", "Ух ты, я увернулся!", "Мимо мишки."],
+    hurt: ["Ай. За что?", "Я же к тебе по-доброму…", "Сейчас как обижусь.", "Больно. Запиши: больно."],
+    low: ["Мне бы поспать…", "Что-то я устал. Сильно."],
+    win: ["Победил! Обнимемся?", "Ты хороший. Просто лёгкий.", "Теперь можно спать."],
+    lose: ["Лягу. До весны.", "Я не проиграл. Я прилёг.", "Ты сильный. Дай мёду."]
+  },
+  fox: {
+    start: ["Постарайся не моргать.", "Я ненадолго, у меня дела.", "О, клиент.", "Плащ не помни.", "Сразу сдашься или с чеком?"],
+    hit: ["Сдачи не надо.", "Раз.", "Ты заметил? Нет? Жаль.", "Это был левый.", "Записал на твой счёт.", "Первый удар бесплатно."],
+    crit: ["И вот так. Красиво.", "За это обычно доплачивают.", "Больно? Это стиль.", "Автограф. На память."],
+    pierce: ["Щиты переоценены.", "Нашёл щёлку.", "Замок был для вида."],
+    crown: ["Смотри внимательно: коронный.", "А теперь фокус.", "Это платный приём."],
+    blocked: ["Ладно, один раз угадал.", "Везение. Не привыкай.", "Вижу, куда ты смотришь.", "Скучно, но крепко."],
+    block: ["Предсказуемо, дорогой.", "Я это уже читал.", "Закрыто на учёт.", "Плащ не трогать.", "Попробуй с выдумкой."],
+    dodge: ["Ты целился? Мило.", "Я уже тут.", "Воздух не виноват.", "Медленно. Очень."],
+    hurt: ["Эй! Мех дорогой!", "Это… было в плане.", "Только не по хвосту!", "Грубо. Без изящества."],
+    low: ["Так. Пора торговаться.", "Обсудим ничью?"],
+    win: ["Спасибо, было недолго.", "Чек прислать?", "Привет лекарю."],
+    lose: ["Я поддался. Из вежливости.", "Хвост цел, и ладно.", "Это всё плащ. Сковывает."]
+  },
+  addr: { bear: ["Получай, косолапый!", "Мёд не поможет.", "Берлога в другой стороне.", "Не засыпай, я ещё бью."], fox: ["Не юли, рыжий.", "Хвост подбери.", "Хитрость не щит.", "Плащ помялся, кстати."], boar: ["Пятак береги.", "Хрюкни, если больно.", "Жёлуди не спасут.", "Щит не спрячет пузо."] },
+  bots: {
+    gvozd: { start: ["Я Гвоздь. Острый, но мелкий."], win: ["Гвоздь программы!"], lose: ["Ладно. Я был пробный."] },
+    olha: { start: ["Рыжая — это не цвет. Это характер."], win: ["Косу поправь и приходи."], lose: ["Щит погнул. Будешь должен."] },
+    pepel: { start: ["Мир тебе. Ненадолго."], win: ["Иди с миром. Ползком."], lose: ["Смирение… Учусь."] },
+    hort: { start: ["Я не толстый. Я тяжёлый."], win: ["Тяжело? Мне нет."], lose: ["Упал. Поднимать втроём."] },
+    vran: { start: ["Автографы после боя."], win: ["Корона не жмёт."], lose: ["Корону не трогай. Пока."] }
+  }
+};
+
+/* ---------- выбор реплик (версия 0.4) ----------
+   Правила из заметки «Реплики бойцов»: одна реплика на бойца за ход, по старшинству событий, примерно в 2 ходах из 3,
+   без повтора, пока набор не исчерпан; «обращения к сопернику» — примерно в 1 случае из 4 вместо hit/block.
+   Всё считается по каноническим сторонам боя (a и b) и по данным хода, без Math.random: в живом бою оба окна
+   получают одни и те же реплики. */
+const SAY_PRIO = ['crown', 'pierce', 'crit', 'dodge', 'block', 'low', 'hurt', 'hit', 'blocked'];
+const sayNew = key => ({ key: String(key), used: {}, low: { a: false, b: false }, end: null, start: null });
+function sayPick(S, poolKey, pool, h) { // реплика из набора без повтора, пока набор не исчерпан
+  const u = S.used[poolKey] || (S.used[poolKey] = []);
+  let av = pool.map((_, i) => i).filter(i => !u.includes(i));
+  if (!av.length) { const last = u[u.length - 1]; u.length = 0; av = pool.map((_, i) => i).filter(i => i !== last || pool.length === 1); }
+  const i = av[h % av.length]; u.push(i); return pool[i];
+}
+function sayLine(S, k, fi, ev, h) { // start / win / lose: у соперников из «Испытаний» есть свои реплики
+  const beast = beastOf(fi[k].style), bot = fi[k].bot && REPLICAS.bots[fi[k].bot];
+  if (bot && bot[ev] && (ev === 'start' || h % 2 === 0)) return { ev, text: sayPick(S, k + ':bot:' + ev, bot[ev], h) };
+  return { ev, text: sayPick(S, k + ':' + beast + ':' + ev, REPLICAS[beast][ev], h) };
+}
+function planStart(S, fi) {
+  if (S.start) return S.start;
+  const sd = cyrb53(S.key + '|start') >>> 0, out = {};
+  ['a', 'b'].forEach(k => { out[k] = sayLine(S, k, fi, 'start', cyrb53('s' + k, sd)); });
+  return (S.start = out);
+}
+function planEnd(S, fi, winner) { // конец боя: у победителя win, у проигравшего lose (при ничьей реплик нет)
+  if (S.end) return S.end;
+  const out = { a: null, b: null };
+  if (winner === 'a' || winner === 'b') { const sd = cyrb53(S.key + '|end|' + winner) >>> 0; ['a', 'b'].forEach(k => { out[k] = sayLine(S, k, fi, winner === k ? 'win' : 'lose', cyrb53('e' + k, sd)); }); }
+  return (S.end = out);
+}
+function planSay(S, round, res, fi) { // res — ход в сторонах a/b; fi = { a: {style, hp, maxHp, bot}, b: {...} } — после хода
+  const sd = cyrb53(S.key + '|' + round + '|' + res.events.map(e => [e.by, e.zone, e.kind, e.dmg | 0, e.crit ? 1 : 0, e.crown ? 1 : 0].join('.')).join(',') + '|' + fi.a.hp + '/' + fi.b.hp) >>> 0;
+  const h = tag => cyrb53(tag, sd), out = { a: null, b: null };
+  if (res.over && (res.winner === 'a' || res.winner === 'b')) return planEnd(S, fi, res.winner);
+  ['a', 'b'].forEach(k => {
+    const o = k === 'a' ? 'b' : 'a', me = fi[k], mine = res.events.filter(e => e.by === k), took = res.events.filter(e => e.by === o);
+    const lowNow = !S.low[k] && me.hp > 0 && me.hp < me.maxHp / 4; if (lowNow) S.low[k] = true;
+    const has = {
+      crown: mine.some(e => e.crown), pierce: mine.some(e => e.kind === 'pierce'), crit: mine.some(e => e.kind === 'hit' && e.crit && !e.crown),
+      dodge: took.some(e => e.kind === 'dodge'), block: took.some(e => e.kind === 'block'), low: lowNow,
+      hurt: took.some(e => e.dmg > 0 && (e.crit || e.kind === 'pierce' || e.crown || e.dmg >= me.maxHp * 0.15)),
+      hit: mine.some(e => e.kind === 'hit' && !e.crit && !e.crown), blocked: mine.some(e => e.kind === 'block' || e.kind === 'dodge')
+    };
+    const ev = SAY_PRIO.find(x => has[x]);
+    if (!ev || h('gate' + k) % 3 === 0) return; // в двух ходах из трёх
+    const beast = beastOf(me.style), foeBeast = beastOf(fi[o].style);
+    if ((ev === 'hit' || ev === 'block') && h('addr' + k) % 4 === 0) out[k] = { ev: 'addr', text: sayPick(S, k + ':addr:' + foeBeast, REPLICAS.addr[foeBeast], h('pa' + k)) };
+    else out[k] = { ev, text: sayPick(S, k + ':' + beast + ':' + ev, REPLICAS[beast][ev], h('p' + k + ev)) };
+  });
+  return out;
+}
+function sayState(F) { return F.say || (F.say = sayNew(F.duel ? F.duel.code : F.srv ? F.srv.id : F.me.name + '|' + F.foe.name + '|' + F.foe.level)); }
+function sayFi(F) { // бойцы в сторонах a/b (в живом бою — так, как их видит сервер)
+  const D = F.duel, a = D ? D.fa : F.me, b = D ? D.fb : F.foe, bot = !D && !F.shadow && !(F.srv && F.srv.kind === 'shadow');
+  return { a: { style: a.style, hp: a.hp, maxHp: a.maxHp, bot: null }, b: { style: b.style, hp: b.hp, maxHp: b.maxHp, bot: bot ? botIdOf(b.look, b.style) : null } };
+}
+const sayView = (F, out) => (F.duel && F.duel.role === 'b' ? { me: out.b, foe: out.a } : { me: out.a, foe: out.b });
+function sayForRound(F, res) { // res — в сторонах a/b; результат — для сторон экрана me/foe
+  return sayView(F, planSay(sayState(F), F.round || 1, res, sayFi(F)));
+}
+function endSayFor(F, outcome) { // последняя реплика win/lose бойца игрока — для экрана итога
+  if (!F || outcome === 'draw') return '';
+  const S = sayState(F), D = F.duel, my = D ? D.role : 'a', winner = outcome === 'win' ? my : my === 'a' ? 'b' : 'a';
+  const e = planEnd(S, sayFi(F), winner)[my]; return e ? e.text : '';
+}
+function setFace(side, face) {
+  const s = document.querySelector(`#fc-${side} .fig svg`); if (!s) return;
+  s.setAttribute('class', (s.getAttribute('class') || '').replace(/\bfc-\w+/, 'fc-' + face));
+}
+function showSay(side, text, keep, ms) { // облачко над бойцом; если оно легло бы на облачко второго, ждёт, пока то погаснет
+  const el = $(`#fc-${side} .say`), card = $(`#fc-${side}`), F = G.F, other = side === 'me' ? 'foe' : 'me'; if (!el || !card) return;
+  if (F) (F.sayLog || (F.sayLog = [])).push({ round: F.round, side, text });
+  el.textContent = text; el.hidden = false;
+  el.style.setProperty('--tx', clamp(card.clientWidth / 2 - el.offsetLeft - 6, 10, Math.max(10, el.offsetWidth - 22)) + 'px');
+  const oth = $(`#fc-${other} .say`);
+  if (oth && !oth.hidden) {
+    const a = el.getBoundingClientRect(), b = oth.getBoundingClientRect();
+    if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) { el.hidden = true; if (F) (F.sayQ || (F.sayQ = {}))[side] = { text, keep, ms }; return; }
+  }
+  if (F) {
+    F.sayT = F.sayT || {}; clearTimeout(F.sayT[side]);
+    if (!HOLD && !keep) F.sayT[side] = setTimeout(() => { el.hidden = true; const q = F.sayQ && F.sayQ[other]; if (q && G.F === F) { delete F.sayQ[other]; showSay(other, q.text, q.keep, q.ms); } }, ms || (G.fast ? 700 : 2000));
+  }
+}
+function startSay(F) { // в начале боя реплики start: сначала твой боец, потом соперник
+  const D = F.duel; if (D && D.st && (D.st.rounds || []).length) return;
+  const v = sayView(F, planStart(sayState(F), sayFi(F))), T = G.fast ? 0.02 : 1;
+  F.tmr.push(setTimeout(() => { if (G.F === F && F.round === 0) showSay('me', v.me.text); }, 200 * T));
+  F.tmr.push(setTimeout(() => { if (G.F === F && F.round === 0) showSay('foe', v.foe.text); }, 1300 * T));
 }
 
 /* ======================== ЗВУК И ВИБРАЦИЯ ======================== */
@@ -689,14 +1040,15 @@ function statRows(P, mode) { // mode: 'create' (+ и −), 'camp' (+ и − то
   }).join('');
 }
 const topbar = (act, label) => `<div class="topbar"><button class="btn back" data-act="${act}" aria-label="${label}">‹ ${label}</button></div>`;
+const lookBtns = d => CONFIG.looks.map((l, i) => `<button class="btn look" data-act="look" data-i="${i}" aria-pressed="${d.look === i}" aria-label="Облик: ${l.name}"><i style="background:${l.cloak}"></i><b style="background:${FUR[beastOf(d.style)][i].f}"></b></button>`).join('');
+const styleBtns = d => Object.keys(CONFIG.styles).map(k => { const s = CONFIG.styles[k], bi = BEAST_INFO[beastOf(k)]; return `<button class="btn style" data-act="style" data-k="${k}" aria-pressed="${d.style === k}"><span class="ico">${iconSVG(CONFIG.looks[d.look], k)}</span><span class="txt"><strong>${bi.title}</strong><span>${s.info}</span><em>${bi.trait}</em></span></button>`; }).join('');
+const bigBeast = (d, w) => { const bi = BEAST_INFO[beastOf(d.style)]; return `<div class="bigbeast"><div class="fig beastbg" style="width:${w}px">${figureSVG(CONFIG.looks[d.look], d.style)}</div><div class="grow"><h2>${bi.title}</h2><p class="muted" style="margin:0">${bi.trait}</p></div></div>`; };
 function view_create() {
   const d = G.draft;
-  const looks = CONFIG.looks.map((l, i) => `<button class="btn look" data-act="look" data-i="${i}" aria-pressed="${d.look === i}" aria-label="Облик: ${l.name}"><i style="background:${l.cloak}"></i><b style="background:${l.skin}"></b></button>`).join('');
-  const styles = Object.keys(CONFIG.styles).map(k => { const s = CONFIG.styles[k]; return `<button class="btn style" data-act="style" data-k="${k}" aria-pressed="${d.style === k}"><strong>${s.name}</strong><span>${s.info}</span></button>`; }).join('');
   return `<div class="screen" id="s-create"><h1>Создай бойца</h1>
     <div class="card"><label for="nm">Имя (2–16 символов)</label><input type="text" id="nm" maxlength="16" autocomplete="off" value="${esc(d.name)}"><p class="err" id="nmerr" role="alert"></p></div>
-    <div class="card"><div class="row"><div class="fig" style="width:96px;flex:none">${figureSVG(CONFIG.looks[d.look], d.style)}</div><div class="grow"><h3>Облик</h3><div class="looks">${looks}</div></div></div></div>
-    <div class="card"><h3>Стиль боя</h3><div class="styles">${styles}</div></div>
+    <div class="card">${bigBeast(d, 128)}<h3>Облик</h3><div class="looks">${lookBtns(d)}</div></div>
+    <div class="card"><h3>Зверь и стиль боя</h3><div class="styles">${styleBtns(d)}</div></div>
     <div class="card"><div class="row sp"><h3 style="margin:0">Характеристики</h3><span class="pill">Свободных очков: ${d.free}</span></div>${statRows(d, 'create')}</div>
     <button class="btn primary block" data-act="start">На Ристалище</button></div>`;
 }
@@ -713,7 +1065,7 @@ function maxSel(P) { return Math.min(P.ladder, CONFIG.ladder.length); } // по�
 function oppCard(def, endless) {
   return `<div class="opp"><button class="btn sq" data-act="prev" aria-label="Прошлый соперник" ${G.sel <= 0 ? 'disabled' : ''}>‹</button>
       <div class="fig">${figureSVG(def.look, def.style)}</div>
-      <div class="mid"><b>${endless ? esc(def.name) + ' (бесконечный режим)' : esc(def.name)}</b><span class="muted">Уровень ${def.level} · ${CONFIG.styles[def.style].name}</span></div>
+      <div class="mid"><b>${endless ? esc(def.name) + ' (бесконечный режим)' : esc(def.name)}</b><span class="muted">Уровень ${def.level} · ${BEAST_INFO[beastOf(def.style)].name}</span></div>
       <button class="btn sq" data-act="next" aria-label="Следующий соперник" ${G.sel >= maxSel(G.P) ? 'disabled' : ''}>›</button></div>`;
 }
 function view_camp() {
@@ -724,7 +1076,7 @@ function view_camp() {
   return `<div class="screen" id="s-camp">${inbox}
     ${P.free > 0 ? `<div class="banner">Свободных очков: ${left}. Нажми «+» у нужной характеристики, потом «Подтвердить».</div>` : ''}
     <div class="card"><div class="hero"><div class="fig">${figureSVG(CONFIG.looks[P.look], P.style)}</div><div class="grow">
-      <h2>${esc(P.name)}</h2><div class="muted">Уровень ${P.level} · ${CONFIG.styles[P.style].name}</div>
+      <h2>${esc(P.name)}</h2><div class="muted">Уровень ${P.level} · ${BEAST_INFO[beastOf(P.style)].title}</div>
       <div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div></div></div>
       <div class="bar xp" role="img" aria-label="Опыт ${P.xp} из ${need}"><i style="width:${pct}%"></i><b>Опыт ${P.xp} / ${need}</b></div></div>
     <div class="card">${statRows(P, 'camp')}
@@ -741,6 +1093,13 @@ function view_trials() {
     <div class="card"><p>Лестница ботов — тренировка. Победил — открылся следующий соперник. Живых людей тут нет.</p>${oppCard(def, endless)}</div>
     <button class="btn primary block" data-act="trialgo">Начать испытание</button></div>`;
 }
+function view_sheet() { // лист для снимков и проверок (только ?test=1): все звери × 4 облика, 5 соперников, 5 лиц
+  const cell = (look, style, cap, face) => `<div class="sc"><div class="fig">${figureSVG(look, style, false, { face })}</div><small>${cap}</small></div>`;
+  const styles = Object.keys(BEAST);
+  return `<div class="screen sheet" id="s-sheet"><h2>Облики: звери × 4</h2>${styles.map(st => `<div class="srow">${CONFIG.looks.map((l, i) => cell(l, st, BEAST_INFO[beastOf(st)].name + ' · ' + l.name)).join('')}</div>`).join('')}
+    <h2>Соперники из «Испытаний»</h2><div class="srow">${CONFIG.ladder.map(d => cell(d.look, d.style, d.name)).join('')}</div>
+    <h2>Лица</h2>${styles.map(st => `<div class="srow">${FACES.map(fc => cell(CONFIG.looks[1], st, fc, fc)).join('')}</div>`).join('')}</div>`;
+}
 function view_loading() { return `<div class="screen" id="s-loading"><h1>Загружаю бойца…</h1><div class="card"><p class="muted">Боец хранится на сервере: так он один и тот же на всех устройствах.</p></div></div>`; }
 function view_offline() { return `<div class="screen" id="s-offline"><h1>Нет связи</h1><div class="card"><p>${NO_NET}</p></div><button class="btn primary block" data-act="retryload">Повторить</button></div>`; }
 function view_search() {
@@ -753,7 +1112,7 @@ function view_pre() {
   const head = I.shadow ? `<p class="bigtext" id="preText">${esc(I.owner_name)} сейчас ${I.online ? 'занят' : 'не в сети'}. Дерёшься с его тенью — за него играет компьютер.</p>`
     : I.kind === 'bot' ? `<p class="bigtext" id="preText">Живых соперников твоего уровня сейчас нет. Дерёшься с ботом: ${esc(I.name)}.</p>` : `<p class="bigtext" id="preText">Соперник: ${esc(I.name)}.</p>`;
   return `<div class="screen" id="s-pre">${topbar('precancel', 'Отмена')}<h1>${I.shadow ? 'Бой с тенью' : 'Бой'}</h1>
-    <div class="card">${head}<div class="opp"><div class="fig" style="transform:none;margin-right:14px">${figureSVG(look, I.style)}</div><div class="mid"><b>${I.shadow ? 'Тень · ' : ''}${esc(I.name)}</b><span class="muted">Уровень ${I.level} · ${CONFIG.styles[I.style].name}</span></div></div>
+    <div class="card">${head}<div class="opp"><div class="fig" style="transform:none;margin-right:14px;width:104px">${figureSVG(look, I.style)}</div><div class="mid"><b>${I.shadow ? 'Тень · ' : ''}${esc(I.name)}</b><span class="muted">Уровень ${I.level} · ${BEAST_INFO[beastOf(I.style)].name}</span></div></div>
       <p class="muted" style="margin:8px 0 0">Выбирать ничего не надо: ты бьёшься как обычно. Награда — как за обычный бой.</p></div>
     <button class="btn primary block" data-act="prego">Начать бой</button></div>`;
 }
@@ -781,17 +1140,39 @@ function view_shop() {
     <div class="pillrow"><span class="pill">Сила ${pf.stats.str}</span><span class="pill">Ловкость ${pf.stats.agi}</span><span class="pill">Удача ${pf.stats.luck}</span><span class="pill">Стойкость ${pf.stats.sta}</span></div></div>
     ${rows}</div>`;
 }
+/* Фон арены: каменная стена, зрители, факелы, песок. Плоские заливки, только transform и opacity в движении. */
+let BG_CACHE = '';
+function arenaBG() {
+  if (BG_CACHE) return BG_CACHE;
+  const cols = ['#43352b', '#4f3e32', '#34414a', '#4d3434', '#3d4834', '#5a4630'], skin = ['#80624a', '#9a7656', '#b08862', '#6a4e38'];
+  let crowd = '';
+  for (let row = 0; row < 2; row++) {
+    const y = row ? 172 : 147, r = row ? 9 : 7.5, step = row ? 26 : 23, off = row ? 10 : 20;
+    for (let x = off, i = 0; x < 366; x += step, i++) {
+      const c = cols[(i * 5 + row * 2) % 6], sk = skin[(i + row) % 4], up = (i + row) % 4 === 0;
+      crowd += `<rect x="${(x - r * 1.25).toFixed(1)}" y="${(y + r * .7).toFixed(1)}" width="${(r * 2.5).toFixed(1)}" height="44" rx="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${sk}"/>`
+        + (up ? `<path d="M${(x - r * 1.1).toFixed(1)} ${y + r + 2} l-3 -${(r * 1.7).toFixed(1)} M${(x + r * 1.1).toFixed(1)} ${y + r + 2} l3 -${(r * 1.7).toFixed(1)}" stroke="${sk}" stroke-width="3" stroke-linecap="round"/>` : '');
+    }
+  }
+  const torch = x => `<circle cx="${x}" cy="118" r="34" fill="#ff9a3c" opacity=".13"/><rect x="${x - 4}" y="124" width="8" height="46" rx="2" fill="#5a4030"/><path class="flame" d="M${x} 100 Q${x - 9} 112 ${x} 126 Q${x + 9} 112 ${x} 100Z" fill="#ff8a2c"/><path class="flame f2" d="M${x} 110 Q${x - 5} 118 ${x} 126 Q${x + 5} 118 ${x} 110Z" fill="#ffe08a"/>`;
+  return (BG_CACHE = `<svg class="bg" viewBox="0 0 360 310" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs><pattern id="brk" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#2a2019"/><path d="M0 .5H40M0 10.5H40M20 .5V10.5M0 10.5V20M40 10.5V20" stroke="#392c22" stroke-width="1" fill="none"/></pattern></defs>
+    <rect width="360" height="214" fill="url(#brk)"/><g class="crowd">${crowd}</g>
+    <rect x="0" y="198" width="360" height="16" fill="#4a382a"/><rect x="0" y="212" width="360" height="3" fill="#2a1d14"/>
+    <rect x="0" y="214" width="360" height="96" fill="#8d7550"/><ellipse cx="180" cy="272" rx="165" ry="34" fill="#a38a62"/><path d="M20 240h30M300 252h40M90 296h36M240 288h30" stroke="#7a6444" stroke-width="2" stroke-linecap="round"/>
+    ${torch(20)}${torch(340)}</svg>`);
+}
 function fcard(side) {
-  const f = G.F[side];
-  return `<div class="fcard ${side}" id="fc-${side}"><div class="fname">${esc(f.name)}</div><div class="fsub">${side === 'foe' && G.F.shadow ? 'Тень · ' : ''}Ур. ${f.level} · ${CONFIG.styles[f.style].short}</div>
-    <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div>
-    <div class="figwrap"><div class="fig">${figureSVG(f.look, f.style, true)}</div><div class="pops"></div></div></div>`;
+  const f = G.F[side], b = beastOf(f.style), sh = side === 'foe' && G.F.shadow;
+  return `<div class="fcard ${side}" id="fc-${side}"><div class="hud"><div class="fname">${esc(f.name)}</div><div class="fsub">${sh ? 'Тень · Ур. ' + f.level : 'Ур. ' + f.level + ' · ' + BEAST_INFO[b].name}</div>
+    <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div></div>
+    <div class="figwrap"><div class="fig k-${b}"><div class="rc">${figureSVG(f.look, f.style, true)}</div></div><div class="ring"></div><div class="pops"></div></div><div class="say" hidden></div></div>`;
 }
 function view_fight() {
   const zb = kind => '<div class="zgrid">' + CONFIG.zones.map(z => `<button class="btn zone" data-act="${kind}" data-z="${z}" aria-pressed="false">${CONFIG.zoneTitle[z]}</button>`).join('') + '</div>';
   const D = G.F && G.F.duel;
   const turn = D ? `<div class="turn" id="turn"><div class="row"><b id="turnHead">Ход 1</b><span id="turnNote"></span><b id="turnLeft">30 с</b></div><div class="tbar" id="turnBar"><i></i></div></div><p class="netnote" id="netNote" hidden>Нет связи. Бой ждёт, пропуски считает сервер.</p>` : '';
-  return `<div class="screen" id="s-fight"><div class="arena">${fcard('me')}${fcard('foe')}</div>${turn}
+  return `<div class="screen" id="s-fight"><div class="arena" id="arena">${arenaBG()}${fcard('me')}${fcard('foe')}</div>${turn}
     <div class="choose"><div class="col hit"><h3 id="hh"></h3>${zb('hit')}</div><div class="col blk"><h3 id="bh"></h3>${zb('block')}</div></div>
     <div class="goRow"><button class="btn crown" data-act="crown" aria-pressed="false" hidden>Коронный удар</button><button class="btn primary go" data-act="go" disabled>Ход!</button>${D ? '<button class="btn ghost surr" data-act="surrender">Сдаться</button>' : '<button class="btn ghost surr" data-act="fightexit" id="exitBtn">Отменить бой</button>'}</div>
     <div class="logwrap"><div class="log" id="log" aria-live="polite"></div><div class="tip" id="tip" hidden></div></div></div>`;
@@ -817,7 +1198,8 @@ function view_result() {
   if (sh && sh.owner) notes.push('Хозяин тени увидит твой результат, когда откроет игру.');
   const buttons = du ? `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="friends">Друзья</button>`
     : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">Ещё бой</button>`;
-  return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig">${figureSVG(fg.look, fg.style)}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
+  return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig beastbg">${figureSVG(fg.look, fg.style, false, { face: r.outcome === 'win' ? 'joy' : r.outcome === 'lose' ? 'ko' : 'calm' })}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
+    ${r.say ? `<div class="say st" id="rsay">${esc(r.say)}</div>` : ''}
     <div class="rstats" id="rstats"><div class="rstat"><b id="rs-rounds">${S.rounds}</b><span>${ruPlural(S.rounds, 'ход', 'хода', 'ходов')}</span></div><div class="rstat"><b id="rs-blocks">${S.blocks}</b><span>${ruPlural(S.blocks, 'блок', 'блока', 'блоков')}</span></div><div class="rstat"><b id="rs-crits">${S.crits}</b><span>${ruPlural(S.crits, 'крит', 'крита', 'критов')}</span></div>
       <div class="rstat wide"><b><span id="rs-dealt" style="display:inline;color:var(--good)">${S.dealt}</span> / <span id="rs-taken" style="display:inline;color:#ffb4a6">${S.taken}</span></b><span>урон: нанесён / получен</span></div></div>
     <div class="bar xp rxp" role="img" aria-label="Опыт ${P.xp} из ${xNeed}"><i style="width:${xPct}%"></i><b>Уровень ${P.level} · опыт ${P.xp} / ${xNeed}</b></div>
@@ -831,11 +1213,9 @@ function view_result() {
 /* ======================== ЭКРАНЫ БОЁВ С ДРУЗЬЯМИ ======================== */
 function quickForm() {
   const d = G.draft;
-  const looks = CONFIG.looks.map((l, i) => `<button class="btn look" data-act="look" data-i="${i}" aria-pressed="${d.look === i}" aria-label="Облик: ${l.name}"><i style="background:${l.cloak}"></i><b style="background:${l.skin}"></b></button>`).join('');
-  const styles = Object.keys(CONFIG.styles).map(k => { const s = CONFIG.styles[k]; return `<button class="btn style" data-act="style" data-k="${k}" aria-pressed="${d.style === k}"><strong>${s.name}</strong><span>${s.info}</span></button>`; }).join('');
   return `<div class="card"><h3>Твой боец (очки раздадутся сами)</h3><label for="nm">Имя (2–16 символов)</label><input type="text" id="nm" maxlength="16" autocomplete="off" value="${esc(d.name)}"><p class="err" id="nmerr" role="alert"></p>
-    <div class="row" style="flex-wrap:wrap"><div class="fig" style="width:80px;flex:none">${figureSVG(CONFIG.looks[d.look], d.style)}</div><div class="looks" style="flex-wrap:wrap">${looks}</div></div></div>
-    <div class="card"><h3>Стиль боя</h3><div class="styles">${styles}</div></div>`;
+    ${bigBeast(d, 104)}<div class="looks">${lookBtns(d)}</div></div>
+    <div class="card"><h3>Зверь и стиль боя</h3><div class="styles">${styleBtns(d)}</div></div>`;
 }
 function view_join() {
   const L = G.link || {}, I = G.linkInfo || {}, shadow = L.kind === 's';
@@ -843,8 +1223,8 @@ function view_join() {
   if (shadow) { body = `<div class="card"><p>Друг зовёт сразиться с его тенью — копией бойца, за которую играет компьютер. Победишь — получишь награду, а друг попадёт в твой список «Друзья».</p></div>`; canGo = true; }
   else if (I.loading) body = `<div class="card"><p class="muted">Смотрю, кто вызывает…</p></div>`;
   else if (I.status === 'waiting') {
-    body = `<div class="card"><div class="opp"><div class="fig" style="transform:none">${figureSVG(CONFIG.looks[clamp(I.look | 0, 0, CONFIG.looks.length - 1)], CONFIG.styles[I.style] ? I.style : 'shield')}</div>
-      <div class="mid"><b>${esc(I.name)}</b><span class="muted">Уровень ${esc(I.level)} · ${CONFIG.styles[I.style] ? CONFIG.styles[I.style].name : ''}</span></div></div><p style="margin:8px 0 0">зовёт тебя на бой. Ход — 30 секунд.</p></div>`;
+    body = `<div class="card"><div class="opp"><div class="fig" style="transform:none;width:96px">${figureSVG(CONFIG.looks[clamp(I.look | 0, 0, CONFIG.looks.length - 1)], CONFIG.styles[I.style] ? I.style : 'shield')}</div>
+      <div class="mid"><b>${esc(I.name)}</b><span class="muted">Уровень ${esc(I.level)} · ${CONFIG.styles[I.style] ? BEAST_INFO[beastOf(I.style)].name : ''}</span></div></div><p style="margin:8px 0 0">зовёт тебя на бой. Ход — 30 секунд.</p></div>`;
     canGo = true;
   } else if (I.status === 'offline') body = `<div class="card"><p>${NO_NET}</p><button class="btn block" data-act="retryjoin">Повторить</button></div>`;
   else body = `<div class="card"><p>${esc(statusText(I.status))}</p></div>`;
@@ -859,7 +1239,7 @@ function view_friends() {
   if (list === undefined) body = `<div class="card"><p class="muted">Загружаю список…</p></div>`;
   else if (list === null) body = `<div class="card"><p>${esc(G.friendsErr || NO_NET)}</p><button class="btn block" data-act="friendsretry">Повторить</button></div>`;
   else if (!list.length) body = `<div class="card"><p>Пока никого. Нажми «В бой» — так знакомятся — или позови друга в игру.</p></div>`;
-  else body = list.map(f => `<div class="card friend"><div class="row sp"><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? CONFIG.styles[f.style].short : ''}${f.online ? ' · <span class="online"><span class="dot" aria-hidden="true"></span>в сети</span>' : ''}</div></div>
+  else body = list.map(f => `<div class="card friend"><div class="row sp"><span class="ico" aria-hidden="true">${iconSVG(CONFIG.looks[clamp((f.fighter && f.fighter.look) | 0, 0, CONFIG.looks.length - 1)], CONFIG.styles[f.style] ? f.style : 'shield')}</span><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? BEAST_INFO[beastOf(f.style)].name : ''}${f.online ? ' · <span class="online"><span class="dot" aria-hidden="true"></span>в сети</span>' : ''}</div></div>
       <div class="scorebox" aria-label="Счёт боёв ${f.wins} : ${f.losses}"><div class="score">${f.wins} : ${f.losses}</div><div class="muted">счёт</div></div></div>
       <div class="btns">${f.online ? `<button class="btn primary block grow" data-act="invite" data-c="${esc(f.code)}">Вызвать</button>` : `<button class="btn block grow" data-act="shadowfriend" data-c="${esc(f.code)}">Бой с тенью</button>`}</div></div>`).join('');
   return `<div class="screen" id="s-friends">${topbar('camp', 'В лагерь')}<h1>Друзья</h1>
@@ -872,9 +1252,9 @@ function view_friends() {
 function render() {
   const app = $('#app'), s = G.screen;
   app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'join' ? view_join() : s === 'friends' ? view_friends()
-    : s === 'trials' ? view_trials() : s === 'search' ? view_search() : s === 'pre' ? view_pre() : s === 'challenge' ? view_challenge() : s === 'loading' ? view_loading() : s === 'offline' ? view_offline() : '';
+    : s === 'sheet' ? view_sheet() : s === 'trials' ? view_trials() : s === 'search' ? view_search() : s === 'pre' ? view_pre() : s === 'challenge' ? view_challenge() : s === 'loading' ? view_loading() : s === 'offline' ? view_offline() : '';
   document.body.classList.toggle('infight', s === 'fight');
-  if (s === 'fight') { refreshFight(); }
+  if (s === 'fight') { refreshFight(); if (G.F && !G.F.said) { G.F.said = true; startSay(G.F); } }
   renderSound();
 }
 function go(s) { G.screen = s; render(); try { window.scrollTo(0, 0); } catch (_) {} }
@@ -891,6 +1271,7 @@ function refreshFight(opts) {
   const F = G.F; if (!F) return;
   const st = CONFIG.styles[F.me.style];
   barUpdate('me', F.me); barUpdate('foe', F.foe);
+  ['me', 'foe'].forEach(sd => setFace(sd, (F.face && F.face[sd]) || (F[sd].rage >= 60 ? 'angry' : 'calm')));
   $('#hh').innerHTML = 'Бью<span>' + F.pick.hit.length + '/' + st.hits + '</span>'; $('#bh').innerHTML = 'Закрываю<span>' + F.pick.block.length + '/' + st.blocks + '</span>';
   document.querySelectorAll('#s-fight .zone').forEach(b => { const k = b.dataset.act; b.setAttribute('aria-pressed', F.pick[k].includes(b.dataset.z) ? 'true' : 'false'); });
   const cr = $('#s-fight .crown'), can = F.me.rage >= CONFIG.rage.max;
@@ -964,6 +1345,7 @@ function roundLog(F, res) {
 }
 /* ---------- подсветка зон на фигурах ---------- */
 const HL_MS = 1500, HOLD = TEST && PARAM('hl') === 'hold';
+if (HOLD) document.body.classList.add('hold');
 function clearLight() { document.querySelectorAll('#s-fight .zv').forEach(g => g.setAttribute('class', 'zv zv-' + g.dataset.z)); }
 function lightZones(res) {
   const F = G.F; clearLight(); if (F) { clearTimeout(F.hlT); clearTimeout(F.popT); }
@@ -982,35 +1364,54 @@ function tally(F, res) { // цифры для итога боя: ходы, ур�
   S.rounds++; S.dealt += S.hpFoe - F.foe.hp; S.taken += S.hpMe - F.me.hp; S.hpMe = F.me.hp; S.hpFoe = F.foe.hp;
   res.events.forEach(e => { if (e.by === 'b' && e.kind === 'block') S.blocks++; if (e.by === 'a' && e.crit) S.crits++; });
 }
-function resultExtras(F) {
+function resultExtras(F, outcome) {
   const S = F.stats || { rounds: 0, dealt: 0, taken: 0, blocks: 0, crits: 0 };
-  return { stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style } };
+  return { say: endSayFor(F, outcome), stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style } };
 }
-function showRoundView(res, instant) {
-  const F = G.F, T = G.fast ? 0.02 : 1, U = CONFIG.ui;
-  tally(F, res);
+const ANIM = { settle: 1150, imp: { boar: 230, bear: 420, fox: 360 }, faceMs: 650 }; // ход целиком: удар (до 420 мс) + 1100 мс ≈ 1,5 с
+function refreshFaces() { const F = G.F; if (!F) return; ['me', 'foe'].forEach(sd => setFace(sd, (F.face && F.face[sd]) || (F[sd].rage >= 60 ? 'angry' : 'calm'))); }
+function showRoundView(res, instant, say) {
+  const F = G.F, T = G.fast ? 0.02 : 1, U = CONFIG.ui, arena = $('#arena');
+  tally(F, res); F.face = F.face || {};
+  const figOf = s => $(`#fc-${s} .fig`), other = s => (s === 'me' ? 'foe' : 'me');
+  const bk = s => beastOf(F[s].style), impact = Math.max(ANIM.imp[bk('me')], ANIM.imp[bk('foe')]);
   const apply = () => {
-    ['me', 'foe'].forEach(s => { const p = $(`#fc-${s} .pops`); p.innerHTML = ''; });
-    res.events.forEach(e => { const tgt = e.by === 'a' ? 'foe' : 'me', p = $(`#fc-${tgt} .pops`); p.insertAdjacentHTML('beforeend', `<span class="pop ${evClass(e)}">${evText(e)}</span>`); });
-    res.events.forEach(e => { const tgt = e.by === 'a' ? 'foe' : 'me', fig = $(`#fc-${tgt} .fig`); if (e.kind === 'dodge') fig.classList.add('dodged'); else { fig.classList.add('hurt'); } });
+    ['me', 'foe'].forEach(s => { $(`#fc-${s} .pops`).innerHTML = ''; });
+    const hurtSide = {};
+    res.events.forEach(e => {
+      const tgt = e.by === 'a' ? 'foe' : 'me', att = other(tgt), fig = figOf(tgt);
+      $(`#fc-${tgt} .pops`).insertAdjacentHTML('beforeend', `<span class="pop ${evClass(e)}">${evText(e)}</span>`);
+      if (e.kind === 'dodge') fig.classList.add('dodged'); else if (e.kind === 'block') figOf(att).classList.add('bounce'); else { fig.classList.add('hurt'); hurtSide[tgt] = true; }
+      ['wc-boar', 'wc-bear', 'wc-fox', 'wc-crown'].forEach(c => fig.classList.remove(c)); fig.classList.add(e.crown ? 'wc-crown' : 'wc-' + bk(att));
+      if (e.crown) { const rg = $(`#fc-${att} .ring`); if (rg) { rg.classList.remove('on'); void rg.offsetWidth; rg.classList.add('on'); } }
+    });
     const kinds = res.events.map(e => e.crown ? 'crit' : e.kind === 'dodge' ? 'dodge' : e.kind === 'block' ? 'block' : (e.crit || e.kind === 'pierce') ? 'crit' : 'hit');
     sfx(kinds.includes('crit') ? 'crit' : kinds.includes('hit') ? 'hit' : kinds.includes('block') ? 'block' : 'dodge');
     buzz(kinds.includes('crit') ? 'heavy' : kinds.includes('hit') ? 'medium' : 'light');
+    if (kinds.includes('crit') && arena) { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake', 'cheer'); }
+    ['me', 'foe'].forEach(s => { F.face[s] = hurtSide[s] ? 'hurt' : 'angry'; });
+    if (res.over && res.winner !== 'draw') { const w = res.winner === 'a' ? 'me' : 'foe'; F.face[w] = 'joy'; F.face[other(w)] = 'ko'; figOf(w).classList.add('win'); figOf(other(w)).classList.add('ko'); if (arena) arena.classList.add('cheer'); }
+    else if (!HOLD) F.tmr.push(setTimeout(() => { F.face.me = F.face.foe = null; refreshFaces(); }, ANIM.faceMs * T));
     F.logHtml = roundLog(F, res); $('#log').innerHTML = F.logHtml;
+    F.sayQ = {}; ['me', 'foe'].forEach(s => { if (F.sayT) clearTimeout(F.sayT[s]); const el = $(`#fc-${s} .say`); if (el) el.hidden = true; });
+    if (say && (!instant || HOLD)) ['me', 'foe'].forEach(s => { if (say[s]) showSay(s, say[s].text); });
     lightZones(res);
     refreshFight({ keepLog: true });
   };
   const settle = () => {
-    document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('lunge', 'dodged'));
-    document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('hurt'));
+    if (!HOLD) { document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('lunge', 'dodged', 'hurt', 'bounce')); document.querySelectorAll('#s-fight .ring').forEach(r => r.classList.remove('on')); if (arena) arena.classList.remove('shake'); if (arena && !res.over) arena.classList.remove('cheer'); }
     F.busy = false;
-    if (res.over) { F.over = true; F.tmr.push(setTimeout(finishFight, U.endDelay * T)); }
+    if (res.over) { F.over = true; if (!HOLD) F.tmr.push(setTimeout(finishFight, U.endDelay * T)); }
     else if (F.duel) { duelPump(); duelEndCheck(); }
     refreshFight({ keepLog: true }); if (F.duel) tickUI();
   };
-  if (instant) { document.body.classList.add('still'); apply(); settle(); document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.remove('hurt')); return; }
-  document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.add('lunge'));
-  F.tmr.push(setTimeout(() => { apply(); F.tmr.push(setTimeout(settle, U.settle * T)); }, U.lunge * T));
+  if (instant) {
+    if (!HOLD) document.body.classList.add('still'); else document.querySelectorAll('#s-fight .fig').forEach(f => f.classList.add('lunge'));
+    apply(); settle(); return;
+  }
+  F.face.me = F.face.foe = 'angry'; refreshFaces();
+  ['me', 'foe'].forEach(s => { const fg = figOf(s); fg.style.setProperty('--ad', (impact - ANIM.imp[bk(s)]) + 'ms'); fg.classList.add('lunge'); });
+  F.tmr.push(setTimeout(() => { apply(); F.tmr.push(setTimeout(settle, ANIM.settle * T)); }, impact * T));
 }
 function playRound() {
   const F = G.F; if (!F || F.busy || F.over) return null;
@@ -1028,7 +1429,7 @@ function playRound() {
     const pa = F.me.hp / F.me.maxHp, pb = F.foe.hp / F.foe.maxHp; res.over = true; res.winner = pa === pb ? 'draw' : pa > pb ? 'a' : 'b';
   }
   refreshFight({ keepLog: true });
-  showRoundView(res, false);
+  showRoundView(res, false, sayForRound(F, res));
   return res;
 }
 function finishFight() {
@@ -1037,11 +1438,11 @@ function finishFight() {
   const F = G.F, w = F.last.winner, outcome = w === 'a' ? 'win' : w === 'b' ? 'lose' : 'draw';
   G.P.tips = true;
   const r = applyResult(G.P, outcome, F.def.level, F.idx);
-  G.res = Object.assign({ outcome }, r, resultExtras(F));
+  G.res = Object.assign({ outcome }, r, resultExtras(F, outcome));
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   go('result');
 }
-function clearTimers() { if (G.F) { if (G.F.tmr) G.F.tmr.forEach(clearTimeout); clearTimeout(G.F.hlT); clearTimeout(G.F.popT); } }
+function clearTimers() { if (G.F) { if (G.F.tmr) G.F.tmr.forEach(clearTimeout); clearTimeout(G.F.hlT); clearTimeout(G.F.popT); if (G.F.sayT) Object.keys(G.F.sayT).forEach(k => clearTimeout(G.F.sayT[k])); } }
 
 /* ======================== ДЕЙСТВИЯ ======================== */
 function validName(s) { const n = cleanName(s); return n.length >= 2 && n.length <= 16 ? n : ''; }
@@ -1890,8 +2291,8 @@ function showInvites(list) {
   if (SERVER_SCREENS.includes(G.screen) || G.screen === 'create' || G.screen === 'loading' || G.D || ($('#modal') && $('#modal').innerHTML)) return;
   const inv = list[0]; G.invM = { id: inv.id, from: inv.from, left0: inv.left_ms, at: performance.now() };
   const f = inv.from, st = CONFIG.styles[f.style];
-  $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true" id="invm"><div class="card"><h2>${esc(f.name)} вызывает тебя на бой</h2>
-    <p>Уровень ${esc(f.level)}${st ? ' · ' + st.name : ''}. Ответь за <b id="invLeft">${Math.ceil(inv.left_ms / 1000)}</b> с.</p>
+  $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true" id="invm"><div class="card"><div class="row"><span class="ico" aria-hidden="true">${iconSVG(CONFIG.looks[clamp(f.look | 0, 0, CONFIG.looks.length - 1)], st ? f.style : 'shield')}</span><h2>${esc(f.name)} вызывает тебя на бой</h2></div>
+    <p>Уровень ${esc(f.level)}${st ? ' · ' + BEAST_INFO[beastOf(f.style)].name : ''}. Ответь за <b id="invLeft">${Math.ceil(inv.left_ms / 1000)}</b> с.</p>
     <div class="row"><button class="btn block grow" data-act="invno">Отказаться</button><button class="btn primary block grow" data-act="invyes">Принять</button></div></div></div>`;
   G.invT = setInterval(() => {
     const M = G.invM; if (!M) return; const left = M.left0 - (performance.now() - M.at), e = $('#invLeft');
@@ -2015,14 +2416,14 @@ function playRoundSrv() {
     F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit);
     F.pick = { hit: [], block: [], crown: false }; F.last = res; F.srvResult = r.result;
     refreshFight({ keepLog: true });
-    showRoundView(res, false);
+    showRoundView(res, false, sayForRound(F, res));
   }, () => { if (G.F !== F) return; F.busy = false; toast(NO_NET); refreshFight({ keepLog: true }); });
   return true;
 }
 function finishSrv() {
   const F = G.F, R = F.srvResult; if (!R) { go('camp'); return; }
   applyMe(R.me); G.P.tips = true; callMe('arena_tips_done').catch(() => {});
-  G.res = Object.assign({ outcome: R.outcome, xp: R.xp, gold: R.gold, gained: R.gained, level: R.level, points: R.points, unlocked: R.unlocked }, resultExtras(F));
+  G.res = Object.assign({ outcome: R.outcome, xp: R.xp, gold: R.gold, gained: R.gained, level: R.level, points: R.points, unlocked: R.unlocked }, resultExtras(F, R.outcome));
   if (F.shadow) G.res.shadow = { name: F.shadow.name, owner: F.shadow.code, limited: !!R.limited, noNet: false };
   else if (R.limited) G.res.limited = true;
   G.res.again = F.srv.kind === 'ladder' ? { kind: 'ladder', ref: F.srv.info.idx } : null;
@@ -2046,7 +2447,7 @@ function fightSurrender() {
       if (r.status !== 'ok') { toast(statusText(r.status)); return; }
       clearTimers(); F.over = true; F.srvResult = r.result; finishSrv();
     });
-  } else { clearTimers(); F.over = true; G.P.tips = true; const r = applyResult(G.P, 'lose', F.def.level, F.idx); G.res = Object.assign({ outcome: 'lose' }, r, resultExtras(F)); go('result'); }
+  } else { clearTimers(); F.over = true; G.P.tips = true; const r = applyResult(G.P, 'lose', F.def.level, F.idx); G.res = Object.assign({ outcome: 'lose' }, r, resultExtras(F, 'lose')); go('result'); }
 }
 
 /* ---------- ссылки ---------- */
@@ -2140,8 +2541,8 @@ function duelPump() { // показываем ходы, которые уже п
   F.hist.me.push(view.moves.a.hit); F.hist.foe.push(view.moves.b.hit);
   F.pick = { hit: [], block: [], crown: false }; // после хода выбор сбрасывается (решение Глеба 29.11.2026)
   if (canon.over) D.over = { round: e.round, winner: canon.winner };
-  const instant = pend.length > 1 || D.restoring;
-  showRoundView(view, instant);
+  const instant = pend.length > 1 || D.restoring, sy = sayView(F, planSay(sayState(F), F.round, canon, sayFi(F)));
+  showRoundView(view, instant, sy);
   if (instant) document.body.classList.remove('still');
 }
 function duelEndCheck() {
@@ -2202,7 +2603,7 @@ async function finishDuel() {
   G.P.tips = true;
   let score = '';
   try { const fr = await callMe('arena_friends'); const me = fr && fr.friends && fr.friends.find(x => x.code === F.foeCode); if (me) score = me.wins + ' : ' + me.losses; } catch (_) {}
-  G.res = Object.assign({ outcome }, R ? { xp: R.xp, gold: R.gold, gained: R.gained, level: R.level, points: R.points, unlocked: null } : { xp: 0, gold: 0, gained: 0, level: G.P.level, points: 0, unlocked: null }, resultExtras(F),
+  G.res = Object.assign({ outcome }, R ? { xp: R.xp, gold: R.gold, gained: R.gained, level: R.level, points: R.points, unlocked: null } : { xp: 0, gold: 0, gained: 0, level: G.P.level, points: 0, unlocked: null }, resultExtras(F, outcome),
     { duel: { foe: F.foe.name, reason: st.reason, role: D.role, winner: canon, score, limited: !!(R && R.limited), noNet, disputed: false, already: false } });
   if (outcome === 'win') { sfx('win'); buzz('ok'); } else if (outcome === 'lose') { sfx('lose'); buzz('err'); }
   duelStore(null); G.D = null; go('result');
@@ -2334,13 +2735,17 @@ function demo(name, o) {
   o = o || {};
   clearTimers(); $('#modal').innerHTML = '';
   G.fast = true; G.draft = defaultDraft();
-  if (name === 'create') { G.P = null; go('create'); return; }
+  if (name === 'create') { G.P = null; if (o.me && CONFIG.styles[o.me]) G.draft.style = o.me; if (o.look != null) G.draft.look = clamp(+o.look | 0, 0, 3); go('create'); return; }
+  if (name === 'sheet') { G.P = null; go('sheet'); return; }
   if (name === 'join') { G.P = null; G.link = { kind: 'd', code: 'K7M2QX' }; G.linkInfo = { status: 'waiting', name: 'Гоша-Громобой', level: 3, style: 'axe', look: 2, left_ms: 500000 }; go('join'); return; }
   G.P = demoPlayer(); G.P.tips = !o.tip; G.sel = 0;
   if (name === 'camp') { go('camp'); return; }
   if (name === 'shop') { G.P.gold = 120; go('shop'); return; }
   if (name === 'fight' || name === 'fightpre') {
     if (o.dag) { G.P.style = 'daggers'; G.P.name = 'Громобой-Ратибор'; G.P.ladder = 4; G.sel = 4; }
+    if (o.me && CONFIG.styles[o.me]) G.P.style = o.me;
+    if (o.look != null) G.P.look = clamp(+o.look | 0, 0, 3);
+    if (o.foe != null && o.foe !== '') { G.P.ladder = 5; G.sel = clamp(+o.foe | 0, 0, CONFIG.ladder.length - 1); }
     startFight();
     const F = G.F, st = CONFIG.styles[F.me.style], hitP = ['head', 'legs'].slice(0, st.hits), blkP = ['chest', 'belly'].slice(0, st.blocks);
     if (name === 'fightpre') { // до хода: o.step 1 — ничего не выбрано, 2 — выбран удар, 3 — выбрано всё
@@ -2350,7 +2755,8 @@ function demo(name, o) {
     }
     F.pick.hit = hitP.slice(); F.pick.block = blkP.slice();
     let res;
-    if (o.fx) { // все виды подсветки сразу: уворот, блок, попадание, коронный нет, крит
+    if (o.kind) { res = scriptedRes(o.kind, hitP, blkP, F); }
+    else if (o.fx) { // все виды подсветки сразу: уворот, блок, попадание, коронный нет, крит
       const ev = (by, zone, kind, dmg, crit) => ({ by, zone, kind, dmg, crit, crown: false });
       res = { events: [ev('a', 'head', 'dodge', 0, false), ev('a', 'legs', 'block', 0, false), ev('b', 'chest', 'block', 0, false), ev('b', 'belly', 'hit', 9, false)],
         moves: { a: { hit: ['head', 'legs'], block: ['chest'], crown: false }, b: { hit: ['chest', 'belly'], block: ['legs', 'head'], crown: false } }, took: { a: 9, b: 0 }, blocks: { a: 1, b: 1 }, over: false, winner: null, saved: false, auto: { a: false, b: false } };
@@ -2371,7 +2777,12 @@ function demo(name, o) {
       if (o.rage) F.me.rage = 100;
     }
     F.hist.me.push(res.moves.a.hit); F.hist.foe.push(res.moves.b.hit); F.round = 1; F.last = res;
-    F.logHtml = roundLog(F, res); showRoundView(res, true);
+    F.logHtml = roundLog(F, res);
+    clearTimers(); // начальные реплики не мешают кадру хода
+    let say = null;
+    if (o.say !== 0) for (let k = 0; k < 80; k++) { F.say = sayNew('demo' + k + (o.kind || '')); say = sayForRound(F, res); if (say.me && say.foe && say.me.text.length + say.foe.text.length <= 40) break; }
+    showRoundView(res, true, say);
+    if (o.kind) clearTimers(); // кадр ко/поражения не уходит на экран итога сам
     return;
   }
   if (name === 'search') { G.S = null; go('search'); const e = $('#searchSec'); if (e) e.textContent = '7 с'; return; }
@@ -2400,10 +2811,28 @@ function demo(name, o) {
   if (name === 'duel' || name === 'duelwait' || name === 'duelresult') { demoDuel(name === 'duelwait', name === 'duelresult', o.worst); return; }
   if (name === 'result') {
     G.P.xp = 70; G.P.level = 1; G.P.free = 0; startFight(); const F = G.F; F.foe.hp = 0; F.last = { winner: 'a' };
-    clearTimers(); G.res = Object.assign({ outcome: o.outcome || 'win' }, applyResult(G.P, o.outcome || 'win', F.def.level, 0), { stats: { rounds: 9, dealt: 76, taken: 58, blocks: 4, crits: 2 }, fighter: { name: G.P.name, look: CONFIG.looks[G.P.look], style: G.P.style } }); go('result'); return;
+    clearTimers(); G.res = Object.assign({ outcome: o.outcome || 'win' }, applyResult(G.P, o.outcome || 'win', F.def.level, 0), { stats: { rounds: 9, dealt: 76, taken: 58, blocks: 4, crits: 2 }, fighter: { name: G.P.name, look: CONFIG.looks[G.P.look], style: G.P.style }, say: endSayFor(F, o.outcome || 'win') }); go('result'); return;
   }
 }
 
+function scriptedRes(kind, hitP, blkP, F) { // заранее заданные ходы для снимков: hit, block, crit, dodge, crown, ko, kolose
+  const ev = (by, zone, k, dmg, crit, crown) => ({ by, zone, kind: k, dmg, crit: !!crit, crown: !!crown });
+  const dg = CONFIG.styles[F.me.style].hits === 2, dgFoe = CONFIG.styles[F.foe.style].hits === 2;
+  const mine = (k, dmg, crit, crown) => (dg ? [ev('a', 'head', k, dmg, crit, crown), ev('a', 'legs', 'hit', 7)] : [ev('a', 'head', k, dmg, crit, crown)]);
+  const theirs = (k, dmg, zone) => (dgFoe ? [ev('b', zone || 'belly', k, dmg), ev('b', 'legs', 'hit', 5)] : [ev('b', zone || 'belly', k, dmg)]);
+  let events, over = false, winner = null;
+  if (kind === 'hit') events = [...mine('hit', 14), ...theirs('hit', 9)];
+  else if (kind === 'block') events = [...mine('block', 0), ...theirs('block', 0, 'chest')];
+  else if (kind === 'crit') events = [...mine('hit', 31, true), ...theirs('dodge', 0)];
+  else if (kind === 'dodge') events = [...mine('dodge', 0), ...theirs('hit', 8)];
+  else if (kind === 'crown') { events = [...mine('hit', 28, false, true), ...theirs('block', 0, 'chest')]; F.me.rage = 0; }
+  else if (kind === 'ko') { events = [...mine('hit', 22, true), ...theirs('dodge', 0)]; over = true; winner = 'a'; F.foe.hp = 0; }
+  else { events = [...mine('block', 0), ...theirs('hit', 20, 'head')]; over = true; winner = 'b'; F.me.hp = 0; }
+  events.forEach(e => { if (e.by === 'a' && e.kind === 'hit') F.foe.hp = Math.max(over ? 0 : 1, F.foe.hp - e.dmg); if (e.by === 'b' && e.kind === 'hit') F.me.hp = Math.max(over ? 0 : 1, F.me.hp - e.dmg); });
+  if (kind === 'kolose') F.me.hp = 0;
+  return { events, moves: { a: { hit: hitP, block: blkP, crown: kind === 'crown' }, b: { hit: ['belly', 'legs'].slice(0, CONFIG.styles[F.foe.style].hits), block: ['chest', 'head'].slice(0, CONFIG.styles[F.foe.style].blocks), crown: false } },
+    took: { a: 0, b: 0 }, blocks: { a: 0, b: 0 }, over, winner, saved: false, auto: { a: false, b: false } };
+}
 function worstRes(hitP, blkP) { // для проверок раскладки: самая длинная летопись
   const ev = (by, zone, kind, dmg, crit) => ({ by, zone, kind, dmg, crit, crown: false });
   return { events: [ev('a', 'head', 'pierce', 12, true), ev('a', 'legs', 'hit', 18, true), ev('b', 'head', 'pierce', 12, true), ev('b', 'legs', 'hit', 18, true)],
@@ -2428,7 +2857,7 @@ function demoDuel(waiting, result, worst) { // настоящий бой на п
   refreshFight({ keepLog: true }); tickUI();
   if (result) {
     clearTimers(); G.D = null;
-    G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', 2, null), resultExtras(G.F), { duel: { foe: 'Гоша', reason: 'ko', role: 'a', winner: 'a', score: '3 : 2', limited: false, noNet: false } });
+    G.res = Object.assign({ outcome: 'win' }, applyResult(G.P, 'win', 2, null), resultExtras(G.F, 'win'), { duel: { foe: 'Гоша', reason: 'ko', role: 'a', winner: 'a', score: '3 : 2', limited: false, noNet: false } });
     go('result');
   }
 }
@@ -2436,6 +2865,7 @@ function demoDuel(waiting, result, worst) { // настоящий бой на п
 /* ======================== ДОСТУП ДЛЯ ПРОВЕРОК ======================== */
 window.arena = {
   CONFIG, resolveRound, resolveStrike, newFighter, botFighter, botMove, simulate, seed, rng: rnd,
+  REPLICAS, BEAST, BEAST_INFO, FACES, FUR, beastOf, beastSpec, botIdOf, iconSVG, planSay, planStart, planEnd, sayPick, sayNew, sayForRound, sayFi, sayState, endSayFor, showSay, setFace, ANIM, ZONE_GEO,
   baseStatsFor, rewardFor, xpForLevel, levelForXp, applyResult, buyItem, addPoint, itemTotals, dodgeChance, critChance, figureSVG, playBotFight, roundLog, lightZones, clearLight, strikeWord, showRoundView, tipStepOf,
   state: () => JSON.parse(JSON.stringify({ screen: G.screen, P: G.P, sel: G.sel, draft: G.draft, sound: G.sound, fight: G.F && { me: G.F.me, foe: G.F.foe, round: G.F.round, pick: G.F.pick, over: G.F.over }, res: G.res })),
   reset: () => { seed(1); resetAll(); G.sound = true; },
@@ -2458,7 +2888,8 @@ G.draft = defaultDraft();
   if (TEST) G.sound = false;
   if (TEST && PARAM('offline') === '1') MOCK.offline = true; // проверка «Нет связи» при запуске
   const sc = TEST ? PARAM('screen') : '';
-  if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1', tip: PARAM('tip') === '1', dag: PARAM('dag') === '1', worst: PARAM('worst') === '1', fx: PARAM('fx') === '1', step: +PARAM('step') || 1, outcome: PARAM('outcome') || 'win' }); return; }
+  if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1', tip: PARAM('tip') === '1', dag: PARAM('dag') === '1', worst: PARAM('worst') === '1', fx: PARAM('fx') === '1', step: +PARAM('step') || 1, outcome: PARAM('outcome') || 'win',
+    me: PARAM('style'), foe: PARAM('foe'), look: PARAM('look') === '' ? null : PARAM('look'), kind: PARAM('kind'), say: PARAM('say') === '0' ? 0 : 1 }); return; }
   const P = !TEST || PARAM('keep') === '1' ? loadSave() : null;
   if (!NET.on()) { // без сервера (только проверки): всё на месте, как в версии 0.1
     if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('create');
