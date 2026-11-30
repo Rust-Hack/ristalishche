@@ -99,7 +99,7 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .hero{display:flex;gap:10px;align-items:center}
 .hero .fig{width:104px;flex:none}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
-.sheet .srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:6px}.sheet .sc{text-align:center;background:#8c7452;border-radius:10px;padding:4px}.sheet .sc .fig{width:100px;margin:0 auto}.sheet small{display:block;color:#1a110a;font-weight:700}
+.sheet .srow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:6px}.sheet .srow.big{grid-template-columns:repeat(3,1fr)}.sheet .srow.big .sc .fig{width:100%;max-width:300px}.sheet8 .srow{grid-template-columns:repeat(8,1fr)}.sheet8 .sc .fig{width:100%}.sheet .sc{text-align:center;background:#8c7452;border-radius:10px;padding:4px}.sheet .sc .fig{width:100px;margin:0 auto}.sheet small{display:block;color:#1a110a;font-weight:700}
 .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .pill{background:#120d0a;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600}
 .pill.gold{color:#ffd98a}
@@ -268,6 +268,45 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .soon{display:block;font-size:16px;font-weight:500;color:var(--muted)}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:516px;margin:0 auto;background:#4a3414;border:1px solid var(--bronze);border-radius:12px;padding:10px 12px;font-weight:700;z-index:20}
 .toast[hidden]{display:none}
+/* лагерь и лавка (версия 0.4.3) */
+.ib{display:inline-flex;align-items:center;gap:2px;color:#b9a98f;font:600 16px/1 var(--font);margin-left:4px;white-space:nowrap}
+.ib svg{width:15px;height:15px;flex:none;display:block}
+.stat .val .stg{margin-left:4px}
+.camp-hero{padding:10px 12px 8px;margin-bottom:8px}
+.camp-hero .hero .fig{width:120px}
+.camp-hero .hero h2{margin:0 0 2px}
+.camp-hero .pillrow{margin:4px 0 0}
+.camp-hero .bar{margin-top:6px}
+.statstrip{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:100%;margin:0 0 8px;padding:6px 4px 8px;min-height:52px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--text);cursor:pointer;touch-action:manipulation}
+.statstrip .sc4{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;line-height:1.15}
+.statstrip .sc4 b{font:700 20px/1.1 var(--serif);display:inline-flex;align-items:center;white-space:nowrap}
+.statstrip .sc4 span.nm{font:500 16px/1.2 var(--font);color:var(--muted);white-space:nowrap}
+.statstrip::after{content:"";position:absolute;right:7px;top:8px;border:5px solid transparent;border-top-color:var(--muted);border-bottom:0}
+.statstrip[aria-expanded=true]::after{border-top-color:transparent;border-bottom:5px solid var(--muted);border-top:0}
+.pend{margin:6px 0 0;color:#ffd98a;font-weight:700}
+.btn.go2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:64px;padding:6px 10px}
+.btn.go2 b{font:700 20px/1.15 var(--font)}
+.btn.go2 span{font:500 16px/1.2 var(--font)}
+.btn.go2.primary span{color:#1a110a}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.row3 .btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-height:72px;padding:8px 4px 8px;text-align:center;line-height:1.15}
+.row3 .btn b{font:700 16px/1.2 var(--font)}
+.row3 .btn span{font:500 16px/1.2 var(--font);color:var(--muted)}
+.row3 .btn .soon{display:block}
+.canbuy{position:absolute;top:-13px;right:-3px;background:#ffcf7a;color:#2a1a00!important;border:1px solid #fff0c4;border-radius:999px;padding:0 8px;font:800 16px/1.3 var(--font)!important;white-space:nowrap;pointer-events:none}
+.restart{text-align:center;margin-top:2px}
+.restart .linkbtn{font-size:16px;min-height:44px;padding:6px 12px;color:#b9a98f}
+#s-camp.has-buy .row3{margin-top:20px}
+/* лавка */
+.shophero{display:flex;gap:12px;align-items:center}
+.shophero .fig{width:100px;flex:none}
+.shophero .grow .pillrow{margin:0 0 4px}
+.item .cmp{display:block;color:#ffd98a;font-weight:600;line-height:1.25}
+.item{position:relative}
+.item.flash::before{content:"";position:absolute;inset:2px -4px;border:3px solid #ffcf7a;border-radius:10px;background:#ffcf7a33;pointer-events:none;animation:flashrow 1s ease-out forwards}
+@keyframes flashrow{from{opacity:1}to{opacity:0}}
+.bought{position:fixed;left:12px;right:12px;top:10px;max-width:516px;margin:0 auto;background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:10px 12px;font:700 18px/1.3 var(--font);z-index:30;text-align:center;pointer-events:none;box-shadow:0 6px 18px #000a}
+.bought[hidden]{display:none}
 .zv .zshape{fill:none;stroke:none;stroke-width:2.2}
 .zv .fx{opacity:0;transform-box:fill-box;transform-origin:center}
 .zv.closed .zshape{stroke:var(--steel);fill:rgba(108,192,184,.2)}
@@ -314,6 +353,7 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .stat .val em.stg{color:#ffd98a}
 .friend .btns{display:flex;gap:8px;margin-top:6px}
 body.infight #wrap{padding-top:3px;padding-bottom:2px}
+body.widewrap #wrap{max-width:1240px}
 @media (max-height:760px){body.infight .top{display:none}}
 @media (min-width:700px){body{font-size:17px}}
 body.still .pop,body.still .say{animation:none}body.still .fig .rc,body.still .fig .f-head,body.still .fig.lunge,body.still .fig.lunge .f-arm-w,body.still .fig.lunge .f-arm-o{animation:none!important}body.still .zv .fx{animation:none}
@@ -326,6 +366,7 @@ body.still .pop,body.still .say{animation:none}body.still .fig .rc,body.still .f
   <main id="app"></main>
 </div>
 <div id="modal"></div>
+<div id="bought" class="bought" role="status" aria-live="polite" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
 'use strict';
@@ -837,19 +878,118 @@ function foxParts(S) {
       ${faceSVG('fox', '#3a1a0c')}${markHead(S)}`
   };
 }
+/* ---------- вещи на звере (версия 0.4.3) ----------
+   Шесть вещей рисуются поверх фигуры: шлем — в группе головы (двигается с ней), доспех и амулет — в группе тела.
+   У каждой вещи свой класс it-<id> и атрибут data-item. Шлем сидит выше глаз (низ шлема не ниже линии бровей), лицо открыто. */
+const HELM_GEO = { // купол шлема: x0..x1 по низу, макушка, линия низа; ремешок (левый, правый зеркально); подвес на плече
+  boar: { x0: 40, x1: 80, top: 11, base: 33, strap: 'M38 31 Q33 45 37 59' },
+  bear: { x0: 41, x1: 79, top: 12, base: 34, strap: 'M40 33 Q34 46 38 60' },
+  fox:  { x0: 40, x1: 80, top: 11, base: 31, strap: 'M40 29 Q36 40 39 52' }
+};
+const TORSO = { // контур доспеха на теле: многоугольник (по нему же раскладываются ромбы и чешуя)
+  boar: [[35, 92], [44, 89], [60, 87], [76, 89], [85, 92], [85, 106], [82, 112], [60, 116], [38, 112], [35, 106]],
+  bear: [[36, 84], [44, 80], [60, 78.5], [76, 80], [84, 84], [88, 98], [86, 109], [80, 114], [60, 117], [40, 114], [34, 109], [32, 98]],
+  fox:  [[42, 87], [51, 91], [60, 93], [69, 91], [78, 87], [77, 100], [76, 114], [60, 119], [44, 114], [43, 100]]
+};
+const AMU_Y = { boar: 98, bear: 96, fox: 101 }; // где висит амулет
+function spanAt(poly, y) { // по горизонтали внутри многоугольника на высоте y
+  const xs = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+  }
+  return xs.length > 1 ? [Math.min(...xs), Math.max(...xs)] : null;
+}
+const polyPath = poly => 'M' + poly.map(q => q[0] + ' ' + q[1]).join(' L') + 'Z';
+const mirrorX = d => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => (120 - x) + ' ' + y);
+function helmSVG(id, S) {
+  const g = HELM_GEO[S.b], { x0, x1, top, base } = g, br = id === 'helm2', f = S.fur.f;
+  const dome = `M${x0} ${base} Q${x0 - 4} ${top + 3} 60 ${top} Q${x1 + 4} ${top + 3} ${x1} ${base} Q60 ${base - 6} ${x0} ${base}Z`;
+  const rim = `M${x0} ${base} Q60 ${base - 6} ${x1} ${base}`;
+  let out = '';
+  if (S.b === 'boar') out += `<path class="hm" d="M42 32 L35 34 M41 28 L34 27 M43 36 L37 39 M78 32 L85 34 M79 28 L86 27 M77 36 L83 39" stroke="${S.crest || shade(f, .5)}" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (!br) { // кожаный: коричневая шапка с ремешком под подбородок и стёжкой
+    out += `<path class="hm hm-strap" d="${g.strap}" stroke="#5a3416" stroke-width="3.4" fill="none" stroke-linecap="round"/><path class="hm hm-strap" d="${mirrorX(g.strap)}" stroke="#5a3416" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
+      + `<rect class="hm hm-strap" x="${g.strap.match(/(\d+) (\d+)$/)[1] - 3}" y="${+g.strap.match(/(\d+)$/)[1] - 2}" width="6" height="5" rx="1.2" fill="#e0b85a" stroke="#6b4a14" stroke-width="1"/><rect class="hm hm-strap" x="${117 - g.strap.match(/(\d+) (\d+)$/)[1]}" y="${+g.strap.match(/(\d+)$/)[1] - 2}" width="6" height="5" rx="1.2" fill="#e0b85a" stroke="#6b4a14" stroke-width="1"/>`
+      + `<path class="hm hm-cap" d="${dome}" fill="#a9743a" stroke="#3f2610" stroke-width="2.2" stroke-linejoin="round"/>`
+      + `<path class="hm" d="${rim}" stroke="#6b4220" stroke-width="3.8" fill="none" stroke-linecap="round"/><path class="hm" d="${rim}" stroke="#e8c98f" stroke-width="1" stroke-dasharray="2 2.4" fill="none"/>`
+      + `<path class="hm" d="M60 ${top + 2} L60 ${base - 5}" stroke="#6b4220" stroke-width="1.8"/><path class="hm" d="M54 ${top + 3} Q50 ${top + 8} 49 ${top + 14} M66 ${top + 3} Q70 ${top + 8} 71 ${top + 14}" stroke="#6b4220" stroke-width="1.2" fill="none"/>`
+      + `<path class="hm" d="M47 ${top + 11} Q50 ${top + 5} 57 ${top + 3}" stroke="#d9a566" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  } else { // бронзовый: блестящий, с невысоким гребнем, ободом и заклёпками
+    out += `<path class="hm hm-cap" d="${dome}" fill="#c98b2f" stroke="#6b3f0e" stroke-width="2.2" stroke-linejoin="round"/>`
+      + `<path class="hm hm-crest" d="M54 ${top + 3} Q54 ${top - 5} 60 ${top - 5} Q66 ${top - 5} 66 ${top + 3} L63.5 ${base - 8} L56.5 ${base - 8}Z" fill="#a8681c" stroke="#6b3f0e" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<path class="hm" d="M58 ${top - 2} L58 ${base - 10}" stroke="#f6d67e" stroke-width="1.6" stroke-linecap="round"/>`
+      + `<path class="hm" d="${rim}" stroke="#7a4a12" stroke-width="5" fill="none" stroke-linecap="round"/><path class="hm" d="${rim}" stroke="#f0c25a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+      + `<circle class="hm" cx="47" cy="${base - 1.4}" r="1.5" fill="#fff0b8" stroke="#7a4a12" stroke-width=".6"/><circle class="hm" cx="60" cy="${base - 3.4}" r="1.5" fill="#fff0b8" stroke="#7a4a12" stroke-width=".6"/><circle class="hm" cx="73" cy="${base - 1.4}" r="1.5" fill="#fff0b8" stroke="#7a4a12" stroke-width=".6"/>`
+      + `<path class="hm" d="M${x0 + 3} ${base - 8} Q${x0 + 5} ${top + 8} ${x0 + 12} ${top + 4}" stroke="#ffe9a0" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  }
+  if (S.b === 'fox') { const inner = shade(f, .35), ol = shade(f, .55); // уши наружу: поверх шлема
+    out += `<path class="hm hm-ear" d="M39 32 L34 8 L53 25Z" fill="${f}" stroke="${ol}" stroke-width="2" stroke-linejoin="round"/><path class="hm hm-ear" d="M40 27 L38 16 L47 24Z" fill="${inner}"/><path class="hm hm-ear" d="M81 32 L86 8 L67 25Z" fill="${f}" stroke="${ol}" stroke-width="2" stroke-linejoin="round"/><path class="hm hm-ear" d="M80 27 L82 16 L73 24Z" fill="${inner}"/>`;
+  }
+  return `<g class="f-item it-${id}" data-item="${id}">${out}</g>`;
+}
+function armorSVG(id, S) {
+  const poly = TORSO[S.b], ys = poly.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  let out = '';
+  if (id === 'armor1') { // стёганый кафтан: ромбовая стёжка, пуговицы по центру
+    out += `<path class="ar" d="${polyPath(poly)}" fill="#c4a066" stroke="#5e4020" stroke-width="2.2" stroke-linejoin="round"/>`;
+    for (let j = 0, cy = y0 + 6; cy < y1 - 3; j++, cy += 7) {
+      for (let cx = 36 + (j % 2 ? 4 : 0); cx < 90; cx += 8) {
+        const sp = spanAt(poly, cy), su = spanAt(poly, cy - 3.5), sd = spanAt(poly, cy + 3.5);
+        if (!sp || !su || !sd || cx - 4 < sp[0] + 1.5 || cx + 4 > sp[1] - 1.5 || cx < su[0] + 1.5 || cx > su[1] - 1.5 || cx < sd[0] + 1.5 || cx > sd[1] - 1.5) continue;
+        out += `<path class="ar" d="M${cx - 4} ${cy} L${cx} ${cy - 3.5} L${cx + 4} ${cy} L${cx} ${cy + 3.5}Z" fill="#d9b97e" stroke="#7b5a2c" stroke-width="1.1" stroke-linejoin="round"/>`;
+      }
+    }
+    out += `<path class="ar" d="M60 ${y0 + 1} L60 ${y1 - 2}" stroke="#4a3016" stroke-width="1.6"/>` + [0.3, 0.55, 0.8].map(t => `<circle class="ar" cx="60" cy="${(y0 + (y1 - y0) * t).toFixed(1)}" r="2" fill="#3b2410" stroke="#e0c48a" stroke-width=".8"/>`).join('');
+  } else { // чешуйчатый доспех: ряды стальных чешуек, холодный серо-стальной цвет
+    out += `<path class="ar" d="${polyPath(poly)}" fill="#59666f" stroke="#2c373e" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const rows = []; for (let cy = y1 - 5, j = 0; cy > y0 + 1; cy -= 5.2, j++) rows.push([cy, j]);
+    rows.forEach(([cy, j]) => {
+      const sp = spanAt(poly, cy + 2); if (!sp) return;
+      for (let cx = 34 + (j % 2 ? 4.5 : 0); cx < 90; cx += 9) {
+        if (cx - 4.5 < sp[0] + 1 || cx + 4.5 > sp[1] - 1) continue;
+        out += `<path class="ar" d="M${cx - 4.5} ${cy - 5} V${cy} Q${cx - 4.5} ${cy + 4.6} ${cx} ${cy + 4.6} Q${cx + 4.5} ${cy + 4.6} ${cx + 4.5} ${cy} V${cy - 5}Z" fill="${j % 2 ? '#a3b0ba' : '#8d9aa5'}" stroke="#2f3b43" stroke-width="1"/><path class="ar" d="M${cx - 2.4} ${cy + 1} Q${cx} ${cy + 3.2} ${cx + 2.4} ${cy + 1}" stroke="#e6eef3" stroke-width=".9" fill="none" stroke-linecap="round"/>`;
+      }
+    });
+    out += `<path class="ar" d="${polyPath(poly)}" fill="none" stroke="#2c373e" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  return `<g class="f-item it-${id}" data-item="${id}">${out}</g>`;
+}
+function amuSVG(id, S) {
+  const py = AMU_Y[S.b], top = py - 8;
+  const cord = `<path class="am" d="M44 ${py - 27} L${60 - 2} ${top}M76 ${py - 27} L${60 + 2} ${top}" stroke="#2c1d10" stroke-width="3.4" stroke-linecap="round" fill="none"/><path class="am" d="M44 ${py - 27} L${60 - 2} ${top}M76 ${py - 27} L${60 + 2} ${top}" stroke="#c9a064" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
+  let body;
+  if (id === 'amu1') { // заячья лапка: светлый мех, золотой колпачок, пальцы
+    body = `<path class="am" d="M56 ${py - 5} Q52.5 ${py + 4} 54.5 ${py + 10} Q57 ${py + 13.5} 60 ${py + 10.5} Q63 ${py + 13.5} 65.5 ${py + 10} Q67.5 ${py + 4} 64 ${py - 5}Z" fill="#f7f0e2" stroke="#6f5f46" stroke-width="1.5" stroke-linejoin="round"/>`
+      + `<path class="am" d="M57.6 ${py + 6} L57.2 ${py + 10.5} M62.4 ${py + 6} L62.8 ${py + 10.5}" stroke="#8a7a60" stroke-width="1.2" stroke-linecap="round"/><path class="am" d="M56.5 ${py - 2} Q54.5 ${py + 4} 56 ${py + 8}" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      + `<rect class="am" x="55.5" y="${py - 10}" width="9" height="5.6" rx="1.8" fill="#e0b24a" stroke="#6b4a14" stroke-width="1.3"/>`;
+  } else { // жук-бронзовка: зелёно-бронзовый блестящий жук
+    const cy = py + 3;
+    body = `<path class="am" d="M52 ${cy - 4} l-6 -3 M52 ${cy + 1} l-7 1 M53 ${cy + 6} l-6 5 M68 ${cy - 4} l6 -3 M68 ${cy + 1} l7 1 M67 ${cy + 6} l6 5" stroke="#0f3a26" stroke-width="1.8" stroke-linecap="round"/>`
+      + `<ellipse class="am" cx="60" cy="${cy}" rx="8" ry="10" fill="#22a36a" stroke="#0b3a25" stroke-width="1.7"/>`
+      + `<path class="am" d="M60 ${cy - 7} L60 ${cy + 10}" stroke="#0b3a25" stroke-width="1.4"/><path class="am" d="M52.4 ${cy + 2} Q52.4 ${cy + 9} 60 ${cy + 10} Q67.6 ${cy + 9} 67.6 ${cy + 2} Q60 ${cy + 5} 52.4 ${cy + 2}Z" fill="#d0952f" opacity=".92"/>`
+      + `<ellipse class="am" cx="56" cy="${cy - 2}" rx="2.4" ry="4.6" fill="#b9f0cf" opacity=".85"/>`
+      + `<circle class="am" cx="60" cy="${cy - 11}" r="3.8" fill="#12402b" stroke="#0b3a25" stroke-width="1"/><path class="am" d="M58.5 ${cy - 14} l-2 -3 M61.5 ${cy - 14} l2 -3" stroke="#0b3a25" stroke-width="1.3" stroke-linecap="round"/>`;
+  }
+  return `<g class="f-item it-${id}" data-item="${id}">${cord}${body}</g>`;
+}
+function itemLayers(S, ids) { // { head, body }: что дорисовать на голову и на тело; в каждом месте — одна вещь (последняя из списка)
+  const sl = {}; (ids || []).forEach(id => { const it = itemById(id); if (it) sl[it.slot] = id; });
+  return { head: sl.helm ? helmSVG(sl.helm, S) : '', body: (sl.armor ? armorSVG(sl.armor, S) : '') + (sl.amulet ? amuSVG(sl.amulet, S) : '') };
+}
 function figureSVG(look, style, zones, opt) {
   const S = beastSpec(look, style), P = (S.b === 'boar' ? boarParts : S.b === 'bear' ? bearParts : foxParts)(S);
-  const sh = S.b === 'fox' ? 28 : 32;
-  if (opt && opt.head) return `<svg viewBox="22 2 76 78" class="beast b-${S.b} fc-${(opt && opt.face) || 'calm'}" aria-hidden="true" focusable="false"><g class="f-head">${P.head}</g></svg>`;
+  const sh = S.b === 'fox' ? 28 : 32, IT = itemLayers(S, opt && opt.items);
+  if (opt && opt.head) return `<svg viewBox="22 2 76 78" class="beast b-${S.b} fc-${(opt && opt.face) || 'calm'}" aria-hidden="true" focusable="false"><g class="f-head">${P.head}${IT.head}</g></svg>`;
   const fc = (opt && opt.face) || 'calm', sc = (S.sx !== 1 || S.sy !== 1) ? ` transform="translate(60 142) scale(${S.sx} ${S.sy}) translate(-60 -142)"` : '';
   return `<svg viewBox="0 0 120 150" class="beast b-${S.b} fc-${fc}" aria-hidden="true" focusable="false"><g${sc}>
     <ellipse class="f-shadow" cx="60" cy="142" rx="${sh}" ry="5" fill="#000" opacity=".28"/>
-    <g class="f-all">${P.tail ? `<g class="f-tail">${P.tail}</g>` : ''}${P.cape || ''}<g class="f-legs">${P.legs}</g><g class="f-body">${P.body}</g>
-      <g class="f-arm-o">${P.armO}</g><g class="f-head">${P.head}</g><g class="f-arm-w">${P.armW}</g></g>
+    <g class="f-all">${P.tail ? `<g class="f-tail">${P.tail}</g>` : ''}${P.cape || ''}<g class="f-legs">${P.legs}</g><g class="f-body">${P.body}${IT.body}</g>
+      <g class="f-arm-o">${P.armO}</g><g class="f-head">${P.head}${IT.head}</g><g class="f-arm-w">${P.armW}</g></g>
     ${zones ? zonesSVG() : ''}</g></svg>`;
 }
 /* Значок: голова зверя (друзья, окно вызова) */
-const iconSVG = (look, style) => figureSVG(look, style, false, { head: true });
+const iconSVG = (look, style, items) => figureSVG(look, style, false, { head: true, items });
 
 /* ======================== РЕПЛИКИ БОЙЦОВ (дословно из заметки «Реплики бойцов») ======================== */
 const REPLICAS = {
@@ -864,8 +1004,8 @@ const REPLICAS = {
     dodge: ["Я грузный, но гордый.", "Мимо кассы.", "Сам от себя не ожидал."],
     hurt: ["Эй! Я на учёте!", "Так. Запомнил. Записал.", "По пятаку не бить!", "Больно. И обидно. Оба."],
     low: ["Я и не так лежал.", "Обед, похоже, отменяется…"],
-    win: ["Свободен. Щит протри.", "Победа. А теперь обед.", "Говорил же: дисциплина."],
-    lose: ["Это щит виноват.", "Пойду полежу в луже.", "Реванш после обеда."]
+    win: ["Свободен. Щит протри.", "Победа. А теперь обед.", "Говорил же: дисциплина.", "Вольно. Разойтись.", "Щит цел. День удался.", "Запишу тебя на пересдачу.", "Следующий! И копыта вытри."],
+    lose: ["Это щит виноват.", "Пойду полежу в луже.", "Реванш после обеда.", "Рапорт напишу. Потом.", "Устав этого не предусматривал.", "Щит сдаю на склад.", "Старость. И ты ещё тут."]
   },
   bear: {
     start: ["Привет! Я тихонько.", "Давай без обид?", "Я вообще-то спал.", "Ты мёд не приносил?", "Только не щекочись."],
@@ -878,8 +1018,8 @@ const REPLICAS = {
     dodge: ["Я быстрый. Раз в год.", "Ух ты, я увернулся!", "Мимо мишки."],
     hurt: ["Ай. За что?", "Я же к тебе по-доброму…", "Сейчас как обижусь.", "Больно. Запиши: больно."],
     low: ["Мне бы поспать…", "Что-то я устал. Сильно."],
-    win: ["Победил! Обнимемся?", "Ты хороший. Просто лёгкий.", "Теперь можно спать."],
-    lose: ["Лягу. До весны.", "Я не проиграл. Я прилёг.", "Ты сильный. Дай мёду."]
+    win: ["Победил! Обнимемся?", "Ты хороший. Просто лёгкий.", "Теперь можно спать.", "Прости. Проводить до дома?", "Я старался бить помягче.", "Ты не ушибся? Сильно?", "Ура. А мёд победителю дают?"],
+    lose: ["Лягу. До весны.", "Я не проиграл. Я прилёг.", "Ты сильный. Дай мёду.", "Ничего. Я всё равно добрый.", "Разбудите, когда заживёт.", "Больно. Зато выспался.", "Можно я просто полежу?"]
   },
   fox: {
     start: ["Постарайся не моргать.", "Я ненадолго, у меня дела.", "О, клиент.", "Плащ не помни.", "Сразу сдашься или с чеком?"],
@@ -892,8 +1032,8 @@ const REPLICAS = {
     dodge: ["Ты целился? Мило.", "Я уже тут.", "Воздух не виноват.", "Медленно. Очень."],
     hurt: ["Эй! Мех дорогой!", "Это… было в плане.", "Только не по хвосту!", "Грубо. Без изящества."],
     low: ["Так. Пора торговаться.", "Обсудим ничью?"],
-    win: ["Спасибо, было недолго.", "Чек прислать?", "Привет лекарю."],
-    lose: ["Я поддался. Из вежливости.", "Хвост цел, и ладно.", "Это всё плащ. Сковывает."]
+    win: ["Спасибо, было недолго.", "Чек прислать?", "Привет лекарю.", "С вас за урок. Шучу. Нет.", "Плащ даже не помялся.", "Заходи ещё. Со скидкой.", "Быстро. Как я и люблю."],
+    lose: ["Я поддался. Из вежливости.", "Хвост цел, и ладно.", "Это всё плащ. Сковывает.", "Это была разминка. Платная.", "Запишите на мой счёт.", "Мех помяли. Счёт пришлю.", "Я просто не выспался."]
   },
   addr: { bear: ["Получай, косолапый!", "Мёд не поможет.", "Берлога в другой стороне.", "Не засыпай, я ещё бью."], fox: ["Не юли, рыжий.", "Хвост подбери.", "Хитрость не щит.", "Плащ помялся, кстати."], boar: ["Пятак береги.", "Хрюкни, если больно.", "Жёлуди не спасут.", "Щит не спрячет пузо."] },
   bots: {
@@ -911,7 +1051,7 @@ const REPLICAS = {
    Всё считается по каноническим сторонам боя (a и b) и по данным хода, без Math.random: в живом бою оба окна
    получают одни и те же реплики. */
 const SAY_PRIO = ['crown', 'pierce', 'crit', 'dodge', 'block', 'low', 'hurt', 'hit', 'blocked'];
-const sayNew = key => ({ key: String(key), used: {}, low: { a: false, b: false }, end: null, start: null });
+const sayNew = (key, avoid) => ({ key: String(key), used: {}, low: { a: false, b: false }, end: null, start: null, avoid: avoid || null }); // avoid — реплика итога прошлого боя игрока: в этом бою она не выпадает (только бой с ботом и тенью)
 function sayPick(S, poolKey, pool, h) { // реплика из набора без повтора, пока набор не исчерпан
   const u = S.used[poolKey] || (S.used[poolKey] = []);
   let av = pool.map((_, i) => i).filter(i => !u.includes(i));
@@ -923,7 +1063,9 @@ const sayPool = (f, beast, ev) => (f && f.bot === 'olha' ? REPLICAS[beast][ev].f
 function sayLine(S, k, fi, ev, h) { // start / win / lose: у соперников из «Испытаний» есть свои реплики
   const beast = beastOf(fi[k].style), bot = fi[k].bot && REPLICAS.bots[fi[k].bot];
   if (bot && bot[ev] && (ev === 'start' || h % 2 === 0)) return { ev, text: sayPick(S, k + ':bot:' + ev, bot[ev], h) };
-  return { ev, text: sayPick(S, k + ':' + beast + ':' + ev, sayPool(fi[k], beast, ev), h) };
+  let pool = sayPool(fi[k], beast, ev);
+  if (S.avoid && k === 'a' && (ev === 'win' || ev === 'lose')) { const rest = pool.filter(t => t !== S.avoid); if (rest.length) pool = rest; } // не повторять реплику прошлого боя (боец игрока — всегда сторона a)
+  return { ev, text: sayPick(S, k + ':' + beast + ':' + ev, pool, h) };
 }
 function planStart(S, fi) {
   if (S.start) return S.start;
@@ -958,7 +1100,12 @@ function planSay(S, round, res, fi) { // res — ход в сторонах a/b;
   });
   return out;
 }
-function sayState(F) { return F.say || (F.say = sayNew(F.duel ? F.duel.code : F.srv ? F.srv.id : F.me.name + '|' + F.foe.name + '|' + F.foe.level)); }
+function sayState(F) { return F.say || (F.say = sayNew(F.duel ? F.duel.code : F.srv ? F.srv.id : F.me.name + '|' + F.foe.name + '|' + F.foe.level, F.duel ? null : G.lastSay)); }
+/* Прошлая реплика итога хранится в браузере отдельным ключом. В живом бою с человеком она не исключается: окон два, и у каждого своя «прошлая»,
+   исключение у одного окна и не у другого развело бы тексты облачек. Бой с ботом и тенью идёт в одном окне, там правило работает. */
+const LSKEY = 'ristalishche_lastsay' + SUF;
+function loadLastSay() { try { const st = getStore(), v = st && saveEnabled ? st.getItem(LSKEY) : null; G.lastSay = v ? String(v).slice(0, 80) : ''; } catch (_) { G.lastSay = ''; } }
+function rememberSay(t) { if (!t) return; G.lastSay = t; try { const st = getStore(); if (st && saveEnabled) st.setItem(LSKEY, t); } catch (_) {} }
 function sayFi(F) { // бойцы в сторонах a/b (в живом бою — так, как их видит сервер)
   const D = F.duel, a = D ? D.fa : F.me, b = D ? D.fb : F.foe, bot = !D && !F.shadow && !(F.srv && F.srv.kind === 'shadow');
   return { a: { style: a.style, hp: a.hp, maxHp: a.maxHp, bot: null }, b: { style: b.style, hp: b.hp, maxHp: b.maxHp, bot: bot ? botIdOf(b.look, b.style) : null } };
@@ -1056,7 +1203,10 @@ function noise(d, vol, delay) {
   } catch (_) {}
 }
 function sfx(k) {
+  if (!G.sound) return;
+  (G.sfxLog || (G.sfxLog = [])).push(k); if (G.sfxLog.length > 40) G.sfxLog.shift(); // для проверок: какой звук просили (в режиме проверки звука нет)
   if (TEST || !AC) return;
+  if (k === 'coins') { noise(.04, .12); [1318, 1760, 2349].forEach((f, i) => tone(f, i === 2 ? .3 : .12, 'square', .07, 0, i * .08)); tone(3136, .25, 'triangle', .05, 0, .2); return; }
   if (k === 'hit') { noise(.12, .25); tone(150, .14, 'triangle', .3, 60); }
   else if (k === 'block') { tone(900, .12, 'square', .09, 600); tone(1350, .1, 'square', .06, 900, .02); }
   else if (k === 'crit') { noise(.18, .3); tone(220, .2, 'sawtooth', .22, 70); tone(1100, .2, 'triangle', .12, 1700, .05); }
@@ -1076,6 +1226,14 @@ function renderSound() { const b = $('#snd'); b.textContent = G.sound ? 'Зву�
 /* ======================== ЭКРАНЫ ======================== */
 const allocOf = () => G.alloc || (G.alloc = {});
 const allocSum = () => CONFIG.statOrder.reduce((a, k) => a + (allocOf()[k] || 0), 0);
+const SLOT_ICON = { // значок места вещи: шлем, доспех, амулет (в характеристиках у прибавки от вещи)
+  helm: '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 12V9Q3 3 9 3Q15 3 15 9V12Z" fill="currentColor"/><rect x="2" y="12" width="14" height="2.6" rx="1.2" fill="currentColor"/></svg>',
+  armor: '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M5 2.5L9 4.5L13 2.5L16.5 6L14.5 8V15.5H3.5V8L1.5 6Z" fill="currentColor"/></svg>',
+  amulet: '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4.5 1.5L9 9L13.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="12.5" r="4" fill="currentColor"/></svg>'
+};
+function itemBadges(P, k) { // серая прибавка от надетой вещи: значок вещи и «+N» (не путается с неподтверждённым очком)
+  return equippedIds(P).map(id => { const it = itemById(id), b = it && it.bonus[k]; return b ? `<span class="ib" data-item="${id}" title="${it.name}" aria-label="+${b} от вещи: ${it.name}">${SLOT_ICON[it.slot]}+${b}</span>` : ''; }).join('');
+}
 function statRows(P, mode) { // mode: 'create' (+ и −), 'camp' (+ и − только намечают раздачу, пока не нажато «Подтвердить»)
   const it = itemTotals(equippedIds(P && P.equip ? P : { equip: {} })), left = mode === 'camp' ? P.free - allocSum() : 0;
   return CONFIG.statOrder.map(k => {
@@ -1088,7 +1246,7 @@ function statRows(P, mode) { // mode: 'create' (+ и −), 'camp' (+ и − то
       minus = `<button class="btn sq" data-act="dec" data-s="${k}" aria-label="Меньше: ${CONFIG.statNames[k]}" ${stg <= 0 ? 'disabled' : ''}>−</button>`;
       plus = `<button class="btn sq" data-act="inc" data-s="${k}" aria-label="Больше: ${CONFIG.statNames[k]}" ${left <= 0 ? 'disabled' : ''}>+</button>`;
     }
-    return `<div class="stat"><div class="nm">${CONFIG.statNames[k]}<small>${CONFIG.statHelp[k]}</small></div>${minus}<div class="val">${P.base[k] + bonus + stg}${bonus ? ` <em>+${bonus}</em>` : ''}${stg ? ` <em class="stg">+${stg}</em>` : ''}</div>${plus}</div>`;
+    return `<div class="stat"><div class="nm">${CONFIG.statNames[k]}<small>${CONFIG.statHelp[k]}</small></div>${minus}<div class="val">${P.base[k] + bonus + stg}${mode === 'camp' ? itemBadges(P, k) : ''}${stg ? ` <em class="stg" aria-label="не подтверждено: +${stg}">+${stg}</em>` : ''}</div>${plus}</div>`;
   }).join('');
 }
 const topbar = (act, label) => `<div class="topbar"><button class="btn back" data-act="${act}" aria-label="${label}">‹ ${label}</button></div>`;
@@ -1120,23 +1278,34 @@ function oppCard(def, endless) {
       <div class="mid"><b>${endless ? esc(def.name) + ' (бесконечный режим)' : esc(def.name)}</b><span class="muted">Уровень ${def.level} · ${BEAST_INFO[beastOf(def.style)].name}</span></div>
       <button class="btn sq" data-act="next" aria-label="Следующий соперник" ${G.sel >= maxSel(G.P) ? 'disabled' : ''}>›</button></div>`;
 }
+function canBuyNow(P) { // золота хватает на вещь, которой ещё нет и которая лучше надетой на этом месте (лучше — дороже в том же месте)
+  return CONFIG.items.some(it => {
+    if (P.owned.includes(it.id) || P.gold < it.price) return false;
+    const cur = itemById(P.equip[it.slot]); return !cur || it.price > cur.price;
+  });
+}
+function statStrip(P, open) {
+  const it = itemTotals(equippedIds(P));
+  return `<button class="statstrip" data-act="stats" aria-expanded="${open}" aria-controls="stattable" aria-label="Характеристики: нажми, чтобы раскрыть таблицу">${CONFIG.statOrder.map(k => `<span class="sc4" data-s="${k}"><b>${P.base[k] + it[k]}${itemBadges(P, k)}</b><span class="nm">${CONFIG.statNames[k]}</span></span>`).join('')}</button>`;
+}
 function view_camp() {
   const P = G.P, need = xpForLevel(P.level + 1), from = xpForLevel(P.level), pf = playerFighter(P);
   const pct = clamp((P.xp - from) / (need - from) * 100, 0, 100), sum = allocSum(), left = P.free - sum;
-  const soon = NET.on() ? '' : '<span class="soon">Скоро</span>';
+  const soon = NET.on() ? 'бой с друзьями' : 'Скоро';
+  const buy = canBuyNow(P), open = P.free > 0 || !!G.statsOpen;
   const inbox = G.inbox && G.inbox.length ? `<div class="banner" id="inbox"><div>Пока тебя не было:</div>${G.inbox.map(i => `<div>${inboxLine(i)}</div>`).join('')}<button class="btn" style="margin-top:8px" data-act="inboxok">Понятно</button></div>` : '';
-  return `<div class="screen" id="s-camp">${inbox}
-    ${P.free > 0 ? `<div class="banner">Свободных очков: ${left}. Нажми «+» у нужной характеристики, потом «Подтвердить».</div>` : ''}
-    <div class="card"><div class="hero"><div class="fig">${figureSVG(CONFIG.looks[P.look], P.style)}</div><div class="grow">
+  const table = open ? `<div class="card" id="stattable">${P.free > 0 ? `<div class="banner" style="margin-bottom:6px">Свободных очков: ${left}. Нажми «+» у нужной характеристики, потом «Подтвердить».</div>` : ''}${statRows(P, 'camp')}
+      ${sum ? `<p class="pend" id="pend">Неподтверждённые очки: ${sum}. Нажми «Подтвердить», иначе они не сохранятся.</p>` : ''}
+      ${P.free > 0 ? `<div class="allocrow"><button class="btn" data-act="allocreset" ${sum ? '' : 'disabled'}>Сбросить</button><button class="btn primary" data-act="allocok" ${sum ? '' : 'disabled'}>Подтвердить</button></div>` : ''}</div>` : '';
+  return `<div class="screen${buy ? ' has-buy' : ''}" id="s-camp">${inbox}
+    <div class="card camp-hero"><div class="hero"><div class="fig">${figureSVG(CONFIG.looks[P.look], P.style, false, { items: equippedIds(P) })}</div><div class="grow">
       <h2>${esc(P.name)}</h2><div class="muted">Уровень ${P.level} · ${BEAST_INFO[beastOf(P.style)].title}</div>
       <div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div></div></div>
       <div class="bar xp" role="img" aria-label="Опыт ${P.xp} из ${need}"><i style="width:${pct}%"></i><b>Опыт ${P.xp} / ${need}</b></div></div>
-    <div class="card">${statRows(P, 'camp')}
-      <div class="allocrow"><button class="btn" data-act="allocreset" ${sum ? '' : 'disabled'}>Сбросить</button><button class="btn primary" data-act="allocok" ${sum ? '' : 'disabled'}>Подтвердить</button></div></div>
-    <button class="btn primary block" data-act="fight">В бой</button>
-    <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="trials">Испытания</button><button class="btn block grow" data-act="friends">Друзья${soon}</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn block grow" data-act="shop">Лавка</button></div>
-    <div style="text-align:center;margin-top:8px"><button class="linkbtn" data-act="restart">Начать заново</button></div></div>`;
+    ${P.free > 0 ? '' : statStrip(P, open)}${table}
+    <button class="btn primary go2" data-act="fight"><b>В бой</b><span>соперник твоего уровня</span></button>
+    <div class="row3"><button class="btn" data-act="trials"><b>Испытания</b><span>тренировка с ботами</span></button><button class="btn" data-act="friends"><b>Друзья</b><span class="${NET.on() ? '' : 'soon'}">${soon}</span></button><button class="btn" data-act="shop">${buy ? '<span class="canbuy" id="canbuy">можно купить</span>' : ''}<b>Лавка</b><span>вещи за золото</span></button></div>
+    <div class="restart"><button class="linkbtn" data-act="restart">Начать заново</button></div></div>`;
 }
 function view_trials() {
   const P = G.P; G.sel = clamp(G.sel, 0, maxSel(P));
@@ -1151,6 +1320,16 @@ function view_sheet() { // лист для снимков и проверок (�
   return `<div class="screen sheet" id="s-sheet"><h2>Облики: звери × 4</h2>${styles.map(st => `<div class="srow">${CONFIG.looks.map((l, i) => cell(l, st, BEAST_INFO[beastOf(st)].name + ' · ' + l.name)).join('')}</div>`).join('')}
     <h2>Соперники из «Испытаний»</h2><div class="srow">${CONFIG.ladder.map(d => cell(d.look, d.style, d.name)).join('')}</div>
     <h2>Лица</h2>${styles.map(st => `<div class="srow">${FACES.map(fc => cell(CONFIG.looks[1], st, fc, fc)).join('')}</div>`).join('')}</div>`;
+}
+const ITEM_IDS = () => CONFIG.items.map(i => i.id);
+function view_items() { // лист для снимков и проверок (?test=1&screen=items): три зверя × шесть вещей, и в конце — полный набор
+  const L = CONFIG.looks[1], cell = (st, items, cap) => `<div class="sc"><div class="fig">${figureSVG(L, st, false, { items })}</div><small>${cap}</small></div>`;
+  const rows = Object.keys(BEAST).map(st => `<div class="srow">${[[], ...ITEM_IDS().map(i => [i]), ITEM_IDS()].map(it => cell(st, it, it.length === 0 ? 'без вещей' : it.length > 1 ? 'всё вместе' : itemById(it[0]).name)).join('')}</div>`).join('');
+  return `<div class="screen sheet sheet8" id="s-items"><h2>3 зверя × 6 вещей</h2>${rows}</div>`;
+}
+function view_full() { // зверь в полном наборе крупно: три зверя
+  return `<div class="screen sheet" id="s-full"><div class="srow big">${Object.keys(BEAST).map(st => `<div class="sc"><div class="fig">${figureSVG(CONFIG.looks[0], st, false, { items: ITEM_IDS().filter(i => ['helm2', 'armor2', 'amu2'].includes(i)) })}</div><small>${BEAST_INFO[BEAST[st]].name}: бронзовый шлем, чешуйчатый доспех, жук</small></div>`).join('')}</div>
+    <div class="srow big">${Object.keys(BEAST).map(st => `<div class="sc"><div class="fig">${figureSVG(CONFIG.looks[2], st, false, { items: ['helm1', 'armor1', 'amu1'] })}</div><small>${BEAST_INFO[BEAST[st]].name}: кожаный шлем, кафтан, лапка</small></div>`).join('')}</div></div>`;
 }
 function view_loading() { return `<div class="screen" id="s-loading"><h1>Загружаю бойца…</h1><div class="card"><p class="muted">Боец хранится на сервере: так он один и тот же на всех устройствах.</p></div></div>`; }
 function view_offline() { return `<div class="screen" id="s-offline"><h1>Нет связи</h1><div class="card"><p>${NO_NET}</p></div><button class="btn primary block" data-act="retryload">Повторить</button></div>`; }
@@ -1174,6 +1353,13 @@ function view_challenge() {
   return `<div class="screen" id="s-challenge">${topbar('cancelchallenge', 'Отменить')}<h1>Вызов отправлен</h1>
     <div class="card" style="text-align:center"><p>Ждём ответа: <b>${esc(C.name || '')}</b></p><div class="bigsec" id="chSec">30 с</div><p class="muted">Если друг принимает вызов, бой начнётся сам. Если не отвечает, вызов сгорит.</p></div></div>`;
 }
+function cmpLine(P, it) { // что изменится: «сейчас +1 стойкость → станет +2»; место пустое — «+1 стойкость»
+  const cur = itemById(P.equip[it.slot]);
+  if (!cur) return itemDesc(it);
+  if (cur.id === it.id) return 'Сейчас надето: ' + itemDesc(it);
+  const same = Object.keys(cur.bonus).sort().join() === Object.keys(it.bonus).sort().join();
+  return 'сейчас ' + itemDesc(cur) + ' → станет ' + (same ? Object.keys(it.bonus).map(k => '+' + it.bonus[k]).join(', ') : itemDesc(it));
+}
 function view_shop() {
   const P = G.P, pf = playerFighter(P);
   const rows = Object.keys(CONFIG.slots).map(slot => {
@@ -1184,13 +1370,13 @@ function view_shop() {
       else if (have) btn = `<button class="btn" data-act="buy" data-id="${it.id}">Надеть</button>`;
       else if (P.gold >= it.price) btn = `<button class="btn primary" style="font-size:16px;min-height:48px" data-act="buy" data-id="${it.id}">Купить за ${it.price}</button>`;
       else btn = `<button class="btn" disabled>Не хватает золота</button>`;
-      return `<div class="item"><div class="grow"><b>${it.name}</b><span class="muted">${itemDesc(it)} · ${it.price} зол.</span></div>${btn}</div>`;
+      return `<div class="item${G.flashItem === it.id ? ' flash' : ''}" data-id="${it.id}"><div class="grow"><b>${it.name}</b><span class="muted">${it.price} зол.</span><span class="cmp">${cmpLine(P, it)}</span></div>${btn}</div>`;
     }).join('');
     return `<div class="card"><h3>${CONFIG.slots[slot]}</h3>${list}</div>`;
   }).join('');
   return `<div class="screen" id="s-shop">${topbar('camp', 'В лагерь')}<h1>Лавка</h1>
-    <div class="card"><div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div>
-    <div class="pillrow"><span class="pill">Сила ${pf.stats.str}</span><span class="pill">Ловкость ${pf.stats.agi}</span><span class="pill">Удача ${pf.stats.luck}</span><span class="pill">Стойкость ${pf.stats.sta}</span></div></div>
+    <div class="card"><div class="shophero"><div class="fig beastbg" id="shopfig">${figureSVG(CONFIG.looks[P.look], P.style, false, { items: equippedIds(P) })}</div><div class="grow"><div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div>
+    <div class="pillrow"><span class="pill">Сила ${pf.stats.str}</span><span class="pill">Ловкость ${pf.stats.agi}</span></div><div class="pillrow"><span class="pill">Удача ${pf.stats.luck}</span><span class="pill">Стойкость ${pf.stats.sta}</span></div></div></div></div>
     ${rows}</div>`;
 }
 /* Фон арены: каменная стена, зрители, факелы, песок. Плоские заливки, только transform и opacity в движении. */
@@ -1220,7 +1406,7 @@ function fcard(side) {
   const f = G.F[side], b = beastOf(f.style), sh = side === 'foe' && G.F.shadow, bt = side === 'foe' && !sh && G.F.srv && G.F.srv.kind === 'bot';
   return `<div class="fcard ${side}" id="fc-${side}"><div class="hud"><div class="fname"><span class="nm">${esc(f.name)}</span><span class="lv">${sh ? 'Тень · ' : bt ? 'Бот · ' : ''}Ур. ${f.level}</span></div>
     <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div></div>
-    <div class="figwrap"><div class="fig k-${b}"><div class="rc">${figureSVG(f.look, f.style, true)}</div></div><div class="ring"></div><div class="pops"></div></div><div class="say" hidden></div></div>`;
+    <div class="figwrap"><div class="fig k-${b}"><div class="rc">${figureSVG(f.look, f.style, true, { items: f.items })}</div></div><div class="ring"></div><div class="pops"></div></div><div class="say" hidden></div></div>`;
 }
 function view_fight() {
   const zb = kind => '<div class="zgrid">' + CONFIG.zones.map(z => `<button class="btn zone" data-act="${kind}" data-z="${z}" aria-pressed="false">${CONFIG.zoneTitle[z]}</button>`).join('') + '</div>';
@@ -1261,7 +1447,7 @@ function view_result() {
   if (sh && sh.owner) notes.push('Хозяин тени увидит твой результат, когда откроет игру.');
   const buttons = du ? `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="friends">Друзья</button>`
     : `<button class="btn block grow" data-act="camp">В лагерь</button><button class="btn primary block grow" data-act="again">${againLabel(r)}</button>`;
-  return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig beastbg">${figureSVG(fg.look, fg.style, false, { face: r.outcome === 'win' ? 'joy' : r.outcome === 'lose' ? 'ko' : 'calm' })}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
+  return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig beastbg">${figureSVG(fg.look, fg.style, false, { items: fg.items, face: r.outcome === 'win' ? 'joy' : r.outcome === 'lose' ? 'ko' : 'calm' })}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
     ${r.say ? `<div class="say st" id="rsay">${esc(r.say)}</div>` : ''}
     <div class="rstats" id="rstats"><div class="rstat"><b id="rs-rounds">${S.rounds}</b><span>${ruPlural(S.rounds, 'ход', 'хода', 'ходов')}</span></div><div class="rstat"><b id="rs-blocks">${S.blocks}</b><span>${ruPlural(S.blocks, 'блок', 'блока', 'блоков')}</span></div><div class="rstat"><b id="rs-crits">${S.crits}</b><span>${ruPlural(S.crits, 'крит', 'крита', 'критов')}</span></div>
       <div class="rstat wide"><b><span id="rs-dealt" style="display:inline;color:var(--good)">${S.dealt}</span> / <span id="rs-taken" style="display:inline;color:#ffb4a6">${S.taken}</span></b><span>урон: нанесён / получен</span></div></div>
@@ -1302,7 +1488,7 @@ function view_friends() {
   if (list === undefined) body = `<div class="card"><p class="muted">Загружаю список…</p></div>`;
   else if (list === null) body = `<div class="card"><p>${esc(G.friendsErr || NO_NET)}</p><button class="btn block" data-act="friendsretry">Повторить</button></div>`;
   else if (!list.length) body = `<div class="card"><p>Пока никого. Нажми «В бой» — так знакомятся — или позови друга в игру.</p></div>`;
-  else body = list.map(f => `<div class="card friend"><div class="row sp"><span class="ico" aria-hidden="true">${iconSVG(CONFIG.looks[clamp((f.fighter && f.fighter.look) | 0, 0, CONFIG.looks.length - 1)], CONFIG.styles[f.style] ? f.style : 'shield')}</span><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? BEAST_INFO[beastOf(f.style)].name : ''}${f.online ? ' · <span class="online"><span class="dot" aria-hidden="true"></span>в сети</span>' : ''}</div></div>
+  else body = list.map(f => `<div class="card friend"><div class="row sp"><span class="ico" aria-hidden="true">${iconSVG(CONFIG.looks[clamp((f.fighter && f.fighter.look) | 0, 0, CONFIG.looks.length - 1)], CONFIG.styles[f.style] ? f.style : 'shield', f.fighter && Array.isArray(f.fighter.items) ? f.fighter.items : [])}</span><div class="grow"><div class="fname">${esc(f.name)}</div><div class="fsub">Уровень ${esc(f.level)} · ${CONFIG.styles[f.style] ? BEAST_INFO[beastOf(f.style)].name : ''}${f.online ? ' · <span class="online"><span class="dot" aria-hidden="true"></span>в сети</span>' : ''}</div></div>
       <div class="scorebox" aria-label="Счёт боёв ${f.wins} : ${f.losses}"><div class="score">${f.wins} : ${f.losses}</div><div class="muted">счёт</div></div></div>
       <div class="btns">${f.online ? `<button class="btn primary block grow" data-act="invite" data-c="${esc(f.code)}">Вызвать</button>` : `<button class="btn block grow" data-act="shadowfriend" data-c="${esc(f.code)}">Бой с тенью</button>`}</div></div>`).join('');
   return `<div class="screen" id="s-friends">${topbar('camp', 'В лагерь')}<h1>Друзья</h1>
@@ -1315,8 +1501,8 @@ function view_friends() {
 function render() {
   const app = $('#app'), s = G.screen;
   app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'join' ? view_join() : s === 'friends' ? view_friends()
-    : s === 'sheet' ? view_sheet() : s === 'trials' ? view_trials() : s === 'search' ? view_search() : s === 'pre' ? view_pre() : s === 'challenge' ? view_challenge() : s === 'loading' ? view_loading() : s === 'offline' ? view_offline() : '';
-  document.body.classList.toggle('infight', s === 'fight');
+    : s === 'sheet' ? view_sheet() : s === 'items' ? view_items() : s === 'full' ? view_full() : s === 'trials' ? view_trials() : s === 'search' ? view_search() : s === 'pre' ? view_pre() : s === 'challenge' ? view_challenge() : s === 'loading' ? view_loading() : s === 'offline' ? view_offline() : '';
+  document.body.classList.toggle('infight', s === 'fight'); document.body.classList.toggle('widewrap', s === 'items' || s === 'full');
   if (s === 'fight') { refreshFight(); fitArena(); if (G.F && !G.F.said) { G.F.said = true; startSay(G.F); } }
   renderSound();
 }
@@ -1447,7 +1633,8 @@ function tally(F, res) { // цифры для итога боя: ходы, ур�
 }
 function resultExtras(F, outcome) {
   const S = F.stats || { rounds: 0, dealt: 0, taken: 0, blocks: 0, crits: 0 };
-  return { say: endSayFor(F, outcome), stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style } };
+  const say = endSayFor(F, outcome); rememberSay(say);
+  return { say, stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style, items: (F.me.items || []).slice() } };
 }
 const ANIM = { settle: 1150, imp: { boar: 230, bear: 420, fox: 360 }, faceMs: 650 }; // ход целиком: удар (до 420 мс) + 1100 мс ≈ 1,5 с
 function refreshFaces() { const F = G.F; if (!F) return; ['me', 'foe'].forEach(sd => setFace(sd, (F.face && F.face[sd]) || (F[sd].rage >= 60 ? 'angry' : 'calm'))); }
@@ -1547,6 +1734,7 @@ function onAct(a, el) {
     case 'dec': if (G.screen === 'create') { if (G.draft.base[d.s] > CONFIG.start.stat) { G.draft.base[d.s]--; G.draft.free++; } } else if ((allocOf()[d.s] || 0) > 0) allocOf()[d.s]--; render(); break;
     case 'allocok': actAllocConfirm(); break;
     case 'allocreset': G.alloc = {}; render(); break;
+    case 'stats': G.statsOpen = !G.statsOpen; render(); break;
     case 'start': {
       const nm = validName($('#nm').value);
       if (!nm) { $('#nmerr').textContent = 'Имя: от 2 до 16 символов.'; $('#nm').focus(); return; }
@@ -2809,9 +2997,23 @@ function actAllocConfirm() {
     render();
   });
 }
+let boughtT = 0;
+function showBought(it) { // плашка на 2 секунды: что куплено и что это даёт
+  const el = $('#bought'); if (!el) return;
+  el.textContent = 'Куплено: ' + it.name + '. ' + itemDesc(it); el.hidden = false; G.boughtText = el.textContent;
+  clearTimeout(boughtT); boughtT = setTimeout(() => { el.hidden = true; }, 2000);
+}
+function afterBuy(id, had) { // игрок видит и слышит покупку: звук монет, плашка, подсветка строки, «Надето»
+  const it = itemById(id);
+  if (it && !had && G.P.owned.includes(id)) { sfx('coins'); buzz('ok'); showBought(it); G.flashItem = id; }
+  else sfx('click');
+  render();
+  if (G.flashItem) { const row = $(`#s-shop .item[data-id="${G.flashItem}"]`), fid = G.flashItem; if (row) setTimeout(() => { const r = $(`#s-shop .item[data-id="${fid}"]`); if (r) r.classList.remove('flash'); if (G.flashItem === fid) G.flashItem = null; }, 1000); else G.flashItem = null; }
+}
 function actBuy(id) {
-  if (!NET.on()) { buyItem(G.P, id); sfx('click'); render(); return; }
-  guarded(async () => { const r = await callMe('arena_buy', { p_item: id }); if (r.me) applyMe(r.me); else toast(statusText(r.status)); sfx('click'); render(); });
+  const had = !!(G.P && G.P.owned.includes(id));
+  if (!NET.on()) { buyItem(G.P, id); afterBuy(id, had); return; }
+  guarded(async () => { const r = await callMe('arena_buy', { p_item: id }); if (r.me) applyMe(r.me); else toast(statusText(r.status)); afterBuy(id, had); });
 }
 async function netTipsDone() { if (NET.on()) callMe('arena_tips_done').catch(() => {}); }
 function tgSyncIdentity() {
@@ -2854,19 +3056,23 @@ function demoPlayer() {
 function demo(name, o) {
   o = o || {};
   clearTimers(); $('#modal').innerHTML = '';
-  G.fast = true; G.draft = defaultDraft();
+  G.fast = true; G.draft = defaultDraft(); if (name !== 'alloc') G.alloc = {};
   if (name === 'create') { G.P = null; if (o.me && CONFIG.styles[o.me]) G.draft.style = o.me; if (o.look != null) G.draft.look = clamp(+o.look | 0, 0, 3); go('create'); return; }
-  if (name === 'sheet') { G.P = null; go('sheet'); return; }
+  if (name === 'sheet' || name === 'items' || name === 'full') { G.P = null; go(name); return; }
   if (name === 'join') { G.P = null; G.link = { kind: 'd', code: 'K7M2QX' }; G.linkInfo = { status: 'waiting', name: 'Гоша-Громобой', level: 3, style: 'axe', look: 2, left_ms: 500000 }; go('join'); return; }
   G.P = demoPlayer(); G.P.tips = !o.tip; G.sel = 0;
+  if (o.items) { G.P.owned = String(o.items).split(',').filter(itemById); G.P.equip = { helm: null, armor: null, amulet: null }; G.P.owned.forEach(id => { G.P.equip[itemById(id).slot] = id; }); }
+  if (o.gold != null && o.gold !== '') G.P.gold = +o.gold;
+  if (o.free != null && o.free !== '') G.P.free = +o.free; else if (name === 'camp') G.P.free = 0; // лагерь новичка: очков нет
   if (name === 'camp') { go('camp'); return; }
-  if (name === 'shop') { G.P.gold = 120; go('shop'); return; }
+  if (name === 'shop') { if (o.gold == null || o.gold === '') G.P.gold = 120; go('shop'); return; }
   if (name === 'fight' || name === 'fightpre') {
     if (o.dag) { G.P.style = 'daggers'; G.P.name = 'Громобой-Ратибор'; G.P.ladder = 4; G.sel = 4; }
     if (o.me && CONFIG.styles[o.me]) G.P.style = o.me;
     if (o.look != null) G.P.look = clamp(+o.look | 0, 0, 3);
     if (o.foe != null && o.foe !== '') { G.P.ladder = 5; G.sel = clamp(+o.foe | 0, 0, CONFIG.ladder.length - 1); }
     startFight();
+    if (o.fitems) { G.F.foe.items = String(o.fitems).split(',').filter(itemById); render(); }
     const F = G.F, st = CONFIG.styles[F.me.style], hitP = ['head', 'legs'].slice(0, st.hits), blkP = ['chest', 'belly'].slice(0, st.blocks);
     if (name === 'fightpre') { // до хода: o.step 1 — ничего не выбрано, 2 — выбран удар, 3 — выбрано всё
       if (o.step >= 2) F.pick.hit = hitP.slice(); if (o.step >= 3) F.pick.block = blkP.slice();
@@ -2931,7 +3137,7 @@ function demo(name, o) {
   if (name === 'duel' || name === 'duelwait' || name === 'duelresult') { demoDuel(name === 'duelwait', name === 'duelresult', o.worst); return; }
   if (name === 'result') {
     G.P.xp = 70; G.P.level = 1; G.P.free = 0; startFight(); const F = G.F; F.foe.hp = 0; F.last = { winner: 'a' };
-    clearTimers(); G.res = Object.assign({ outcome: o.outcome || 'win' }, applyResult(G.P, o.outcome || 'win', F.def.level, 0), { stats: { rounds: 9, dealt: 76, taken: 58, blocks: 4, crits: 2 }, fighter: { name: G.P.name, look: CONFIG.looks[G.P.look], style: G.P.style }, say: endSayFor(F, o.outcome || 'win') }); go('result'); return;
+    clearTimers(); G.res = Object.assign({ outcome: o.outcome || 'win' }, applyResult(G.P, o.outcome || 'win', F.def.level, 0), { stats: { rounds: 9, dealt: 76, taken: 58, blocks: 4, crits: 2 }, fighter: { name: G.P.name, look: CONFIG.looks[G.P.look], style: G.P.style, items: equippedIds(G.P) }, say: endSayFor(F, o.outcome || 'win') }); go('result'); return;
   }
 }
 
@@ -3004,12 +3210,13 @@ window.arena = {
 /* ======================== СТАРТ ======================== */
 G.draft = defaultDraft();
 (function boot() {
-  meInit();
+  loadLastSay(); meInit();
   if (TEST) G.sound = false;
   if (TEST && PARAM('offline') === '1') MOCK.offline = true; // проверка «Нет связи» при запуске
   const sc = TEST ? PARAM('screen') : '';
   if (sc) { seed(+PARAM('seed') || 1); demo(sc, { rage: PARAM('rage') === '1', tip: PARAM('tip') === '1', dag: PARAM('dag') === '1', worst: PARAM('worst') === '1', fx: PARAM('fx') === '1', step: +PARAM('step') || 1, outcome: PARAM('outcome') || 'win',
-    me: PARAM('style'), foe: PARAM('foe'), look: PARAM('look') === '' ? null : PARAM('look'), kind: PARAM('kind'), say: PARAM('say') === '0' ? 0 : 1 }); return; }
+    me: PARAM('style'), foe: PARAM('foe'), look: PARAM('look') === '' ? null : PARAM('look'), kind: PARAM('kind'), say: PARAM('say') === '0' ? 0 : 1,
+    free: PARAM('free'), gold: PARAM('gold'), items: PARAM('items'), fitems: PARAM('fitems') }); return; }
   const P = !TEST || PARAM('keep') === '1' ? loadSave() : null;
   if (!NET.on()) { // без сервера (только проверки): всё на месте, как в версии 0.1
     if (P) { G.P = P; if (!TEST) G.sound = P.sound; G.sel = maxSel(P); go('camp'); } else go('create');
