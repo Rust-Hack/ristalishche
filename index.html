@@ -23,12 +23,17 @@
   --red:#b8341f; --on-red:#ffffff; --steel:#6cc0b8; --on-steel:#0e1d1c; --good:#9bd67a;
   --font:-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --serif:Georgia,"Times New Roman",serif;
+  /* 0.4.5: отступы под вырез и кнопки Telegram в полном экране; вне Telegram и в старом Telegram переменных нет — отступы нулевые */
+  --sat:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  --sab:calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px));
+  --sal:calc(var(--tg-safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px));
+  --sar:calc(var(--tg-safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:radial-gradient(120% 70% at 50% 0%,#2c2119 0%,var(--bg) 60%) var(--bg);color:var(--text);
-  font:16px/1.4 var(--font);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-text-size-adjust:100%}
-#wrap{max-width:540px;margin:0 auto;padding:0 12px 18px}
+  font:16px/1.4 var(--font);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-text-size-adjust:100%;padding-left:var(--sal);padding-right:var(--sar)}
+#wrap{max-width:540px;margin:0 auto;padding:var(--sat) 12px calc(18px + var(--sab))} /* фон тянется на всю страницу (он у body), отступает только содержимое */
 .top{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px}
 .logo{font:700 20px/1 var(--serif);letter-spacing:.5px;color:var(--bronze)}
 button{font:inherit;color:inherit}
@@ -57,7 +62,7 @@ p{margin:0 0 8px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;min-height:84px;width:100%}
 .tile .ico{width:52px}.tile strong{font-size:16px}
 .tile[aria-pressed=true]{border-color:var(--bronze);background:#43331f;box-shadow:0 0 0 2px #d39a4a55}
-.stickybar{position:sticky;bottom:0;z-index:4;margin:0 -12px;padding:8px 12px 6px;background:linear-gradient(to top,var(--bg) 72%,rgba(23,18,15,0))}
+.stickybar{position:sticky;bottom:var(--sab);z-index:4;margin:0 -12px;padding:8px 12px 6px;background:linear-gradient(to top,var(--bg) 72%,rgba(23,18,15,0))}
 input[type=text]{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#120d0a;color:var(--text);
   font:600 18px/1.2 var(--font);padding:8px 12px}
 input[type=text]:focus{outline:2px solid var(--bronze);outline-offset:1px}
@@ -115,13 +120,17 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .arena{--fw:140px;--fh:calc(var(--fw) * 1.25);position:relative;height:300px;margin-bottom:3px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#241a14}
 .arena .bg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .fcard{position:absolute;inset:0;pointer-events:none;min-width:0}
-.hud{position:absolute;top:4px;z-index:5;width:calc(50% - 6px);background:rgba(18,13,10,.9);border:1px solid var(--line);border-radius:10px;padding:2px 6px 3px;min-width:0}
+.hud{position:absolute;top:4px;z-index:5;width:calc(50% - 6px);background:rgba(18,13,10,.9);border:1px solid var(--line);border-radius:10px;padding:1px 6px 2px;min-width:0}
 .fcard.me .hud{left:4px}.fcard.foe .hud{right:4px}
-.hud .fname{display:flex;align-items:baseline;gap:6px;min-width:0}
-.hud .fname .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hud .fname .lv{flex:none;color:var(--muted);font-weight:600;white-space:nowrap}
+.hud .fname{display:block;min-width:0}
+.hud .fname .nm{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud .meta{display:flex;align-items:center;gap:6px;height:20px;min-width:0;font:600 16px/1.1 var(--font)} /* 0.4.4: имя на своей строке целиком; пометка «Бот» / «Тень» — отдельный ярлычок, уровень рядом */
+.hud .meta .lv{flex:none;color:var(--muted);white-space:nowrap}
+.hud .meta .tag{flex:none;border:1px solid;border-radius:999px;padding:0 9px;font-weight:800;white-space:nowrap}
+.hud .meta .tag.bot{background:#1d3a44;border-color:#6fc3d6;color:#d2f1f9}
+.hud .meta .tag.shadow{background:#3a2a5c;border-color:#b79cf2;color:#ece4ff}
 .fname{font:700 17px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hud .fname{font:700 16px/1.2 var(--font);overflow:visible}
+.hud .fname{font:700 16px/1.1 var(--font);overflow:visible}
 .fsub{color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
 .hud .bar{height:20px;margin-top:2px}.hud .bar.rage{height:18px}
 .hud .bar b{line-height:18px}.hud .bar.rage b{line-height:16px}
@@ -193,7 +202,7 @@ label{display:block;font-weight:600;color:var(--muted);margin:6px 0 4px}
 .pop.k-block{color:var(--steel);border-color:var(--steel)}
 .pop.k-dodge{color:#e9eef0;border-color:#e9eef0}
 .pop.k-crit{color:#ffd0c4;border-color:#ff7a5c;background:#5a1b10;font-size:20px}
-.pop.k-pierce{color:#ffd9a0;border-color:#ffb35c;font-size:18px}
+.pop.k-pierce{color:#ffd9a0;border-color:#ffb35c;font-size:16px;font-weight:900}
 .pop.k-crown{color:#2a1a00;background:#ffcf7a;border-color:#fff0c4;font-size:20px}
 .pop.k-hit{color:#ffb4a6;border-color:#c0584a}
 @keyframes popin{from{transform:scale(.4) translateY(10px);opacity:0}to{transform:none;opacity:1}}
@@ -236,12 +245,13 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .log div{margin:0 0 1px}
 .sr{position:absolute;left:0;top:0;width:100%;clip-path:inset(50%);pointer-events:none}
 .log .dim{color:var(--muted)}
+.log .warnl{color:#ffd98a;font-weight:700}
 .result{text-align:center}
 .result .big{font:700 30px/1.1 var(--serif);margin:4px 0 6px}
 .rhead{display:flex;align-items:center;gap:10px;text-align:left}
 .rhead .fig{width:130px;flex:none}
 @media (max-width:375px){.rhead .fig{width:112px}}
-#s-result>.row{position:sticky;bottom:0;z-index:4;margin:0 -12px;padding:8px 12px 6px;background:linear-gradient(to top,var(--bg) 72%,rgba(23,18,15,0))}.rhead .grow .big{text-align:left}
+#s-result>.row{position:sticky;bottom:var(--sab);z-index:4;margin:0 -12px;padding:8px 12px 6px;background:linear-gradient(to top,var(--bg) 72%,rgba(23,18,15,0))}.rhead .grow .big{text-align:left}
 .rstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
 .rstat{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:left}
 .rstat b{display:block;font:700 20px/1.2 var(--serif)}.rstat span{color:var(--muted);line-height:1.2;display:block}
@@ -253,7 +263,7 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .item:first-of-type{border-top:0}
 .item .grow b{display:block}
 .item .btn{min-width:120px}
-.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab));z-index:10}
 .modal .card{max-width:340px;width:100%;margin:0}
 .sndbtn{min-height:44px;min-width:44px}
 .turn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 10px 4px;margin-bottom:4px}
@@ -264,9 +274,10 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .tbar.low i{background:#e0553f}
 .netnote{background:#4a1f14;border:1px solid #ff8a6e;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-weight:600}
 .linkbox{background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:10px;font:600 16px/1.3 var(--font);word-break:break-all;user-select:all}
-.friend .fname{font-size:18px}.friend .fsub{white-space:normal;text-overflow:clip}.scorebox{text-align:center;min-width:72px}.score{font:700 24px/1.1 var(--serif);color:#ffd98a}
+.friend .fname{font-size:18px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere} /* 0.4.5: имя друга до 16 знаков переносится, а не режется */.friend .fsub{white-space:normal;text-overflow:clip}.scorebox{text-align:center;min-width:72px}.score{font:700 24px/1.1 var(--serif);color:#ffd98a}
 .soon{display:block;font-size:16px;font-weight:500;color:var(--muted)}
-.toast{position:fixed;left:12px;right:12px;bottom:16px;max-width:516px;margin:0 auto;background:#4a3414;border:1px solid var(--bronze);border-radius:12px;padding:10px 12px;font-weight:700;z-index:20}
+.toast{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(16px + var(--sab));max-width:516px;margin:0 auto;background:#4a3414;border:1px solid var(--bronze);border-radius:12px;padding:10px 12px;font-weight:700;z-index:20}
+.toast.up{bottom:auto;top:calc(52px + var(--sat))}
 .toast[hidden]{display:none}
 /* лагерь и лавка (версия 0.4.3) */
 .ib{display:inline-flex;align-items:center;gap:2px;color:#b9a98f;font:600 16px/1 var(--font);margin-left:4px;white-space:nowrap}
@@ -297,6 +308,56 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .restart{text-align:center;margin-top:2px}
 .restart .linkbtn{font-size:16px;min-height:44px;padding:6px 12px;color:#b9a98f}
 #s-camp.has-buy .row3{margin-top:20px}
+/* 0.4.5: плотный вид. Лагерь со свободными очками (#s-camp.alloc) всегда ужат; итог, «Пока тебя не было» и лагерь — ещё и когда места мало (body.tight: под отступами Telegram не больше 740 px) */
+.banner .pend{display:block;margin:0;color:#ffd98a;font-weight:600}.banner .pend.hint{color:var(--text)}
+#s-camp.alloc .camp-hero{padding:8px 10px 6px;margin-bottom:6px}
+#s-camp.alloc .camp-hero .hero{gap:10px}
+#s-camp.alloc .camp-hero .hero .fig{width:56px}
+#s-camp.alloc .camp-hero .hero h2{font-size:18px;line-height:1.2;margin:0}
+#s-camp.alloc .camp-hero .hero .muted{line-height:1.2}
+#s-camp.alloc .camp-hero .pillrow{margin:2px 0 0;gap:6px}
+#s-camp.alloc .camp-hero .pill{padding:1px 8px}
+#s-camp.alloc .camp-hero .bar{margin-top:4px;height:22px}#s-camp.alloc .camp-hero .bar b{line-height:20px}
+#s-camp.alloc #stattable{padding:8px 10px;margin-bottom:6px}
+#s-camp.alloc #stattable .banner{padding:4px 10px;margin-bottom:4px;line-height:1.25}
+#s-camp.alloc .stat{min-height:44px;gap:6px}
+#s-camp.alloc .stat .nm{line-height:1.2}#s-camp.alloc .stat .nm small{line-height:1.2}
+#s-camp.alloc .sq{width:44px;height:44px;min-width:44px;min-height:44px}
+#s-camp.alloc .stat .slot{width:44px;height:44px}
+#s-camp.alloc .allocrow{margin-top:6px}#s-camp.alloc .allocrow .btn{min-height:44px;padding:4px 14px}
+#s-camp.alloc .btn.go2{min-height:56px;padding:3px 10px}
+#s-camp.alloc .row3{margin-top:6px}#s-camp.alloc .row3 .btn{min-height:48px;padding:4px 4px;justify-content:center}#s-camp.alloc .row3 .btn span:not(.canbuy){display:none}
+#s-camp.alloc.has-buy .row3{margin-top:18px}
+#s-camp.alloc .restart{display:none}
+.rstat .l-short{display:none}
+body.tight.allocscr .top,body.tight.inboxscr .top{display:none} /* переходные экраны: звук тут не нужен, строка логотипа отдаёт 44 px */
+body.tight #s-result .topbar{min-height:44px;margin:0 0 3px}body.tight #s-result .topbar .back{min-height:44px;padding:4px 14px}
+body.tight #s-result .card{padding:8px 10px;margin-bottom:6px}
+body.tight .rhead{gap:8px}body.tight .rhead .fig{width:100px}
+body.tight .result .big{margin:0 0 2px}
+body.tight #s-result .say.st{margin:8px 0 2px;padding:0 8px}
+body.tight .rstats{grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+body.tight .rstat{padding:2px 2px;text-align:center}.rstat.wide{}
+body.tight .rstat.wide{grid-column:auto}
+body.tight .rstat b{font-size:18px;line-height:1.2}
+body.tight .rstat.wide .l-full{display:none}body.tight .rstat.wide .l-short{display:block}
+body.tight .rxp{margin:6px 0}
+body.tight #s-result .pillrow{margin:4px 0;justify-content:center}body.tight #s-result .pill{padding:1px 10px}
+body.tight .level-up{padding:6px 10px;margin:6px 0;font-size:17px;line-height:1.25}
+body.tight #s-result .muted{margin:0 0 4px;line-height:1.25}
+body.tight #s-result>.row{padding:4px 12px 4px}body.tight #s-result>.row .btn{min-height:48px}
+body.tight.inboxscr #s-camp.alloc .camp-hero{display:none} /* очки и «Пока тебя не было» разом на узком экране: боец уходит, таблица и «В бой» остаются */
+body.tight.inboxscr #s-camp:not(.alloc) .camp-hero{padding:8px 10px 6px;margin-bottom:6px}
+body.tight.inboxscr #s-camp:not(.alloc) .camp-hero .hero .fig{width:60px}
+body.tight.inboxscr #s-camp:not(.alloc) .camp-hero .hero h2{font-size:18px;margin:0}body.tight.inboxscr #s-camp:not(.alloc) .camp-hero .pillrow{margin:2px 0 0}body.tight.inboxscr #s-camp:not(.alloc) .camp-hero .pill{padding:1px 8px}
+body.tight.inboxscr #s-camp:not(.alloc) .camp-hero .bar{margin-top:4px}
+body.tight.inboxscr #s-camp:not(.alloc) .btn.go2{min-height:56px;padding:3px 10px}
+body.tight.inboxscr #s-camp:not(.alloc) .row3{margin-top:8px}body.tight.inboxscr #s-camp:not(.alloc) .row3 .btn{min-height:60px;padding:4px 4px}
+body.tight.inboxscr #s-camp:not(.alloc) .restart .linkbtn{min-height:44px;padding:2px 12px}
+body.tight #s-camp #inbox{padding:6px 10px;margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+body.tight #s-camp #inbox>div{flex:1 0 100%;line-height:1.25;order:2}
+body.tight #s-camp #inbox>div:first-child{flex:1 1 0;order:0}
+body.tight #s-camp #inbox .btn{margin-top:0!important;min-height:44px;padding:4px 12px;order:1}
 /* лавка */
 .shophero{display:flex;gap:12px;align-items:center}
 .shophero .fig{width:100px;flex:none}
@@ -305,7 +366,7 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .item{position:relative}
 .item.flash::before{content:"";position:absolute;inset:2px -4px;border:3px solid #ffcf7a;border-radius:10px;background:#ffcf7a33;pointer-events:none;animation:flashrow 1s ease-out forwards}
 @keyframes flashrow{from{opacity:1}to{opacity:0}}
-.bought{position:fixed;left:12px;right:12px;top:10px;max-width:516px;margin:0 auto;background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:10px 12px;font:700 18px/1.3 var(--font);z-index:30;text-align:center;pointer-events:none;box-shadow:0 6px 18px #000a}
+.bought{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));top:calc(10px + var(--sat));max-width:516px;margin:0 auto;background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:10px 12px;font:700 18px/1.3 var(--font);z-index:30;text-align:center;pointer-events:none;box-shadow:0 6px 18px #000a}
 .bought[hidden]{display:none}
 .zv .zshape{fill:none;stroke:none;stroke-width:2.2}
 .zv .fx{opacity:0;transform-box:fill-box;transform-origin:center}
@@ -339,22 +400,26 @@ body.hold .pop,body.hold .say,body.hold .zv .fx{animation:none!important}
 .tip{position:absolute;inset:0;display:flex;align-items:center;gap:8px;background:#4a3414;border:2px solid #ffcf7a;border-radius:12px;padding:3px 4px 3px 10px;font-weight:700;z-index:2}
 .tip[hidden]{display:none}
 .tip.low{inset:auto 0 0 0;height:48px;padding-top:0;padding-bottom:0} /* шаги 1–3 — низкая плашка: над ней видна первая строка летописи («Это тень» / «Это бот») */
+.logwrap.tiplow .log{height:calc(100% - 50px)} /* 0.4.4: пока низкая плашка открыта, летопись кончается над ней, а строки, что целиком не влезли, прячет fitLogTip() — половинок строк нет */
+@media (min-width:480px){.logwrap.tipon{height:90px}}
 .tip .tipt{flex:1;min-width:0;line-height:1.25}
 .tip .tipn{flex:none;background:#ffcf7a;color:#2a1a00;border-radius:999px;padding:0 8px;font-weight:800}
 .tip .btn{min-height:44px;min-width:44px;padding:4px 10px;flex:none;background:#2a1a00;border-color:#ffcf7a}
 .topbar{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 0 4px}
 .topbar .back{min-height:48px;padding:6px 14px;background:transparent;border-color:var(--line)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#7bd45a;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 2px #1d3a14}
-.online{color:var(--good);font-weight:700}
+.online{color:var(--good);font-weight:700;white-space:nowrap} /* «в сети» не рвётся по слогам */
 .bigtext{font:700 22px/1.3 var(--serif);margin:0 0 10px}
 .bigsec{font:700 40px/1.1 var(--serif);color:#ffd98a;margin:4px 0}
 .allocrow{display:flex;gap:8px;margin-top:8px}
 .allocrow .btn{flex:1;min-height:48px;font-size:16px}
 .stat .val em.stg{color:#ffd98a}
 .friend .btns{display:flex;gap:8px;margin-top:6px}
-body.infight #wrap{padding-top:3px;padding-bottom:2px}
+body.infight #wrap{padding-top:calc(3px + var(--sat));padding-bottom:calc(2px + var(--sab))}
 body.widewrap #wrap{max-width:1240px}
-@media (max-height:760px){body.infight .top{display:none}}
+body.fsdemo::before,body.fsdemo::after{content:"";position:fixed;left:0;right:0;z-index:60;pointer-events:none;background:rgba(90,140,255,.38)} /* только для снимков (?test=1&fs=…): полоса, которую в полном экране закрывает Telegram */
+body.fsdemo::before{top:0;height:var(--sat)}body.fsdemo::after{bottom:0;height:var(--sab)}
+body.short.infight .top,body.tight.allocscr .top{display:none} /* short: места под отступами Telegram не больше 760 px (считает fitDensity) */
 @media (min-width:700px){body{font-size:17px}}
 body.still .pop,body.still .say{animation:none}body.still .fig .rc,body.still .fig .f-head,body.still .fig.lunge,body.still .fig.lunge .f-arm-w,body.still .fig.lunge .f-arm-o{animation:none!important}body.still .zv .fx{animation:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -436,7 +501,19 @@ const CONFIG = {
       alloc: { agi: .3, luck: .3, str: .2, sta: .2 },
       look: { skin: '#9c7a63', hair: '#0e0e12', cloak: '#1e1e2a', trim: '#e0553f', acc: 'crown' } }
   ],
-  endlessNames: ['Серый Лис', 'Карга Ночь', 'Кузнец Добран', 'Бродяга Тин', 'Ледяной Марк', 'Весна-Гроза', 'Глухарь', 'Мышь-Воровка'],
+  // Имена бесконечных «Испытаний» (0.4.5) — по зверю стиля: shield — кабаны, axe — медведи, daggers — лисы.
+  endlessNames: {
+    shield:  ['Кузнец Добран', 'Ледяной Марк', 'Старшина Бок', 'Вепрь Устав'],
+    axe:     ['Бродяга Тин', 'Лесник Гром', 'Тихий Потап', 'Шатун Сева'],
+    daggers: ['Серый Лис', 'Ловкач Юр', 'Шёлковый Ян', 'Проныра Клим']
+  },
+  // «Вольные бойцы» (0.4.4): запасной соперник, когда живых нет. Стиль случайный, имя — под зверя стиля (shield — кабан, axe — медведь, daggers — лис);
+  // очки и вид — как у бойцов бесконечной лестницы (endless), уровень — ровно уровень игрока. Героев «Испытаний» не берут.
+  freeNames: {
+    shield:  ['Дядя Желудь', 'Прапор Клык', 'Завхоз Хрум', 'Сержант Пузо'],
+    axe:     ['Миша Тихий', 'Сонный Бурый', 'Дядя Мёд', 'Топтун Вася'],
+    daggers: ['Рыжий Чек', 'Хвост-Пижон', 'Лис Прохвост', 'Купец Шорох']
+  },
   ui: { lunge: 260, settle: 520, endDelay: 1300 },
   // Бои с друзьями (0.2). Пока url и key пустые и нет ?net=mock — кнопки боёв с друзьями пишут «Скоро».
   // Сюда вписывают адрес проекта Supabase и ПУБЛИЧНЫЙ ключ (sb_publishable_…). Секретный ключ сюда не класть никогда.
@@ -629,6 +706,13 @@ function simulate(styleA, styleB, n, sd, level) {
   r.avgRounds = r.rounds / n; r.aWin = r.a / n; r.bWin = r.b / n; r.drawRate = r.draws / n;
   return r;
 }
+// Соперник бесконечных «Испытаний» (после пятого героя) — только от числа побед игрока k (0.4.5): карточка, бой и «Реванш» (победы не прибавились) — один и тот же боец,
+// после победы — следующий. Та же формула в поддельном сервере (index.html) и в supabase.sql (arena_endless_def(p_level, p_k)); sql_check.py сверяет k = 0…50.
+function endlessDefFor(k, level) {
+  k = Math.max(0, Math.floor(+k || 0)); const E = CONFIG.endless, style = ['shield', 'axe', 'daggers'][k % 3], nm = CONFIG.endlessNames[style];
+  return { name: nm[Math.floor(k / 3) % nm.length], level: Math.max(level, CONFIG.ladder.length), style, alloc: E.alloc,
+    look: { skin: E.skins[k % E.skins.length], hair: E.hairs[(k + 1) % E.hairs.length], cloak: E.cloaks[(2 * k + 1) % E.cloaks.length], trim: E.trim, acc: E.accs[(k + 2) % E.accs.length] } };
+}
 //#/ENGINE
 
 /* ======================== ПЕРЕМЕННЫЕ ======================== */
@@ -676,7 +760,8 @@ function persist() {
 function wipeSave() { try { const st = getStore(); if (st) st.removeItem(SKEY); } catch (_) {} }
 
 /* ======================== БОЕЦ ИГРОКА ======================== */
-function cleanName(s) { return String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+const NAME_BAD = /[<>&"'`\\]/g;
+function cleanName(s) { return String(s == null ? '' : s).replace(NAME_BAD, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
 function equippedIds(P) { return Object.keys(P.equip).map(s => P.equip[s]).filter(Boolean); }
 function playerFighter(P) { return newFighter({ name: P.name, look: CONFIG.looks[P.look], style: P.style, level: P.level, base: P.base, items: equippedIds(P) }); }
 function newPlayer(d) {
@@ -1058,7 +1143,7 @@ function sayPick(S, poolKey, pool, h) { // реплика из набора бе
   if (!av.length) { const last = u[u.length - 1]; u.length = 0; av = pool.map((_, i) => i).filter(i => i !== last || pool.length === 1); }
   const i = av[h % av.length]; u.push(i); return pool[i];
 }
-const OLHA_BAN = ['Щит мыл. Не пачкай.', 'Сам от себя не ожидал.', 'Так. Запомнил. Записал.', 'Говорил же: дисциплина.', 'Я и не так лежал.']; // Ольха говорит о себе в женском роде: эти реплики кабана ей не годятся (заметка «Реплики бойцов»)
+const OLHA_BAN = ['Щит мыл. Не пачкай.', 'Сам от себя не ожидал.', 'Так. Запомнил. Записал.', 'Говорил же: дисциплина.', 'Я и не так лежал.', 'Я грузный, но гордый.']; // Ольха говорит о себе в женском роде: эти реплики кабана ей не годятся (заметка «Реплики бойцов»)
 const sayPool = (f, beast, ev) => (f && f.bot === 'olha' ? REPLICAS[beast][ev].filter(t => !OLHA_BAN.includes(t)) : REPLICAS[beast][ev]);
 function sayLine(S, k, fi, ev, h) { // start / win / lose: у соперников из «Испытаний» есть свои реплики
   const beast = beastOf(fi[k].style), bot = fi[k].bot && REPLICAS.bots[fi[k].bot];
@@ -1264,12 +1349,7 @@ function view_create() {
 }
 function oppDef(i) {
   if (i < CONFIG.ladder.length) return CONFIG.ladder[i];
-  if (!G.endless || G.endless.forLevel !== G.P.level) {
-    const styles = Object.keys(CONFIG.styles), E = CONFIG.endless, pick = a => a[Math.floor(rnd() * a.length)];
-    G.endless = { forLevel: G.P.level, name: pick(CONFIG.endlessNames), level: Math.max(G.P.level, CONFIG.ladder.length), style: styles[Math.floor(rnd() * styles.length)],
-      alloc: E.alloc, look: { skin: pick(E.skins), hair: pick(E.hairs), cloak: pick(E.cloaks), trim: E.trim, acc: pick(E.accs) } };
-  }
-  return G.endless;
+  return endlessDefFor(G.P.wins | 0, G.P.level); // 0.4.5: боец зависит только от числа побед — карточка и бой совпадают
 }
 function maxSel(P) { return Math.min(P.ladder, CONFIG.ladder.length); } // последний открытый индекс (== длина лестницы → бесконечный режим)
 function oppCard(def, endless) {
@@ -1293,11 +1373,10 @@ function view_camp() {
   const pct = clamp((P.xp - from) / (need - from) * 100, 0, 100), sum = allocSum(), left = P.free - sum;
   const soon = NET.on() ? 'бой с друзьями' : 'Скоро';
   const buy = canBuyNow(P), open = P.free > 0 || !!G.statsOpen;
-  const inbox = G.inbox && G.inbox.length ? `<div class="banner" id="inbox"><div>Пока тебя не было:</div>${G.inbox.map(i => `<div>${inboxLine(i)}</div>`).join('')}<button class="btn" style="margin-top:8px" data-act="inboxok">Понятно</button></div>` : '';
-  const table = open ? `<div class="card" id="stattable">${P.free > 0 ? `<div class="banner" style="margin-bottom:6px">Свободных очков: ${left}. Нажми «+» у нужной характеристики, потом «Подтвердить».</div>` : ''}${statRows(P, 'camp')}
-      ${sum ? `<p class="pend" id="pend">Неподтверждённые очки: ${sum}. Нажми «Подтвердить», иначе они не сохранятся.</p>` : ''}
+  const inbox = G.inbox && G.inbox.length ? `<div class="banner" id="inbox"><div>Пока тебя не было:</div>${(G.inbox.length > 3 ? G.inbox.slice(0, 2) : G.inbox).map(i => `<div>${inboxLine(i)}</div>`).join('')}${G.inbox.length > 3 ? `<div>и ещё ${G.inbox.length - 2}</div>` : ''}<button class="btn" style="margin-top:8px" data-act="inboxok">Понятно</button></div>` : '';
+  const table = open ? `<div class="card" id="stattable">${P.free > 0 ? `<div class="banner" style="margin-bottom:6px">Свободных очков: ${left}<span class="pend${sum ? '' : ' hint'}" id="pend">${sum ? `Неподтверждённые очки: ${sum}` : 'Нажми «+», потом «Подтвердить».'}</span></div>` : ''}${statRows(P, 'camp')}
       ${P.free > 0 ? `<div class="allocrow"><button class="btn" data-act="allocreset" ${sum ? '' : 'disabled'}>Сбросить</button><button class="btn primary" data-act="allocok" ${sum ? '' : 'disabled'}>Подтвердить</button></div>` : ''}</div>` : '';
-  return `<div class="screen${buy ? ' has-buy' : ''}" id="s-camp">${inbox}
+  return `<div class="screen${buy ? ' has-buy' : ''}${P.free > 0 ? ' alloc' : ''}" id="s-camp">${inbox}
     <div class="card camp-hero"><div class="hero"><div class="fig">${figureSVG(CONFIG.looks[P.look], P.style, false, { items: equippedIds(P) })}</div><div class="grow">
       <h2>${esc(P.name)}</h2><div class="muted">Уровень ${P.level} · ${BEAST_INFO[beastOf(P.style)].title}</div>
       <div class="pillrow"><span class="pill gold">Золото: ${P.gold}</span><span class="pill">Здоровье: ${pf.maxHp}</span></div></div></div>
@@ -1404,7 +1483,7 @@ function arenaBG() {
 }
 function fcard(side) {
   const f = G.F[side], b = beastOf(f.style), sh = side === 'foe' && G.F.shadow, bt = side === 'foe' && !sh && G.F.srv && G.F.srv.kind === 'bot';
-  return `<div class="fcard ${side}" id="fc-${side}"><div class="hud"><div class="fname"><span class="nm">${esc(f.name)}</span><span class="lv">${sh ? 'Тень · ' : bt ? 'Бот · ' : ''}Ур. ${f.level}</span></div>
+  return `<div class="fcard ${side}" id="fc-${side}"><div class="hud"><div class="fname"><span class="nm">${esc(f.name)}</span></div><div class="meta">${sh ? '<span class="tag shadow">Тень</span>' : bt ? '<span class="tag bot">Бот</span>' : ''}<span class="lv">Ур. ${f.level}</span></div>
     <div class="bar hp"><i></i><b></b></div><div class="bar rage"><i></i><b></b></div></div>
     <div class="figwrap"><div class="fig k-${b}"><div class="rc">${figureSVG(f.look, f.style, true, { items: f.items })}</div></div><div class="ring"></div><div class="pops"></div></div><div class="say" hidden></div></div>`;
 }
@@ -1431,8 +1510,9 @@ function view_result() {
   const P = G.P, xFrom = xpForLevel(P.level), xNeed = xpForLevel(P.level + 1), xPct = clamp((P.xp - xFrom) / (xNeed - xFrom) * 100, 0, 100);
   const foe = esc(du ? du.foe : sh ? sh.name : f.foe.name);
   let sub;
-  const surr = !!(f && f.surrendered);
-  if (du) {
+  const surr = !!(f && f.surrendered), lim = !!r.limit && !surr && r.outcome !== 'draw' && !(du && (du.reason === 'fled' || du.reason === 'surrender'));
+  if (lim) sub = r.outcome === 'win' ? 'Ходы кончились. У тебя осталось больше сил.' : 'Ходы кончились. У соперника осталось больше сил.';
+  else if (du) {
     sub = r.outcome === 'win' ? (du.reason === 'fled' ? `Соперник бежит с Ристалища: ${foe}.` : du.reason === 'surrender' ? `Соперник сдаётся: ${foe}.` : `Соперник повержен: ${foe}.`)
       : r.outcome === 'lose' ? (du.reason === 'fled' ? 'Два хода подряд без выбора: это бегство с Ристалища.' : du.reason === 'surrender' ? 'Ты сдаёшься. Бой окончен.' : `Победа за соперником: ${foe}. Отыграйся!`)
       : (du.disputed ? 'У вас разошлись итоги боя: он не засчитан.' : du.reason === 'fled' ? 'Оба бегут с Ристалища.' : 'Оба падают разом. Награда пополам.');
@@ -1450,7 +1530,7 @@ function view_result() {
   return `<div class="screen result ${r.outcome}" id="s-result">${topbar('camp', 'В лагерь')}<div class="card"><div class="rhead"><div class="fig beastbg">${figureSVG(fg.look, fg.style, false, { items: fg.items, face: r.outcome === 'win' ? 'joy' : r.outcome === 'lose' ? 'ko' : 'calm' })}</div><div class="grow"><div class="big">${title}</div><p style="margin:0">${sub}</p></div></div>
     ${r.say ? `<div class="say st" id="rsay">${esc(r.say)}</div>` : ''}
     <div class="rstats" id="rstats"><div class="rstat"><b id="rs-rounds">${S.rounds}</b><span>${ruPlural(S.rounds, 'ход', 'хода', 'ходов')}</span></div><div class="rstat"><b id="rs-blocks">${S.blocks}</b><span>${ruPlural(S.blocks, 'блок', 'блока', 'блоков')}</span></div><div class="rstat"><b id="rs-crits">${S.crits}</b><span>${ruPlural(S.crits, 'крит', 'крита', 'критов')}</span></div>
-      <div class="rstat wide"><b><span id="rs-dealt" style="display:inline;color:var(--good)">${S.dealt}</span> / <span id="rs-taken" style="display:inline;color:#ffb4a6">${S.taken}</span></b><span>урон: нанесён / получен</span></div></div>
+      <div class="rstat wide"><b><span id="rs-dealt" style="display:inline;color:var(--good)">${S.dealt}</span> / <span id="rs-taken" style="display:inline;color:#ffb4a6">${S.taken}</span></b><span class="l-full">урон: нанесён / получен</span><span class="l-short" aria-label="урон: нанесён / получен">урон</span></div></div>
     <div class="bar xp rxp" role="img" aria-label="Опыт ${P.xp} из ${xNeed}"><i style="width:${xPct}%"></i><b>Уровень ${P.level} · опыт ${P.xp} / ${xNeed}</b></div>
     <div class="pillrow" style="justify-content:center"><span class="pill">Опыт: +${r.xp}</span><span class="pill gold">Золото: +${r.gold}</span></div>
     ${r.gained > 0 ? `<div class="level-up">Новый уровень! +${r.points} очка. Теперь уровень ${r.level}.</div>` : ''}
@@ -1502,19 +1582,31 @@ function render() {
   const app = $('#app'), s = G.screen;
   app.innerHTML = s === 'create' ? view_create() : s === 'camp' ? view_camp() : s === 'shop' ? view_shop() : s === 'fight' ? view_fight() : s === 'result' ? view_result() : s === 'join' ? view_join() : s === 'friends' ? view_friends()
     : s === 'sheet' ? view_sheet() : s === 'items' ? view_items() : s === 'full' ? view_full() : s === 'trials' ? view_trials() : s === 'search' ? view_search() : s === 'pre' ? view_pre() : s === 'challenge' ? view_challenge() : s === 'loading' ? view_loading() : s === 'offline' ? view_offline() : '';
-  document.body.classList.toggle('infight', s === 'fight'); document.body.classList.toggle('widewrap', s === 'items' || s === 'full');
+  document.body.classList.toggle('infight', s === 'fight'); document.body.classList.toggle('widewrap', s === 'items' || s === 'full'); fitDensity();
   if (s === 'fight') { refreshFight(); fitArena(); if (G.F && !G.F.said) { G.F.said = true; startSay(G.F); } }
   renderSound();
 }
+function insetPx(side) { // сколько пикселей отступа сейчас дают переменные Telegram (--sat сверху, --sab снизу); вне Telegram — 0
+  let e = $('#insp-' + side);
+  if (!e) { e = document.createElement('div'); e.id = 'insp-' + side; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:var(--' + (side === 't' ? 'sat' : 'sab') + ')'; document.body.appendChild(e); }
+  return e.offsetHeight;
+}
+function availHeight() { return (window.innerHeight || document.documentElement.clientHeight) - insetPx('t') - insetPx('b'); } // высота окна за вычетом отступов Telegram
+function fitDensity() { // short — места не больше 760 px, tight — не больше 740: экраны итога, «Пока тебя не было» и лагерь с очками становятся плотнее
+  const av = availHeight(); document.body.classList.toggle('short', av <= 760); document.body.classList.toggle('tight', av <= 740);
+  document.body.classList.toggle('allocscr', G.screen === 'camp' && !!G.P && G.P.free > 0); document.body.classList.toggle('inboxscr', G.screen === 'camp' && !!(G.inbox && G.inbox.length));
+  return av;
+}
 function fitArena() { // сцена занимает всё место под собой: под ней не остаётся пустоты; фигуры — от ширины и высоты сцены
   const a = $('#arena'); if (!a || G.screen !== 'fight') return;
+  fitDensity();
   const vh = window.innerHeight || document.documentElement.clientHeight, aw = a.clientWidth || 336;
   a.style.height = '0px';
   const rest = $('#wrap').offsetHeight, cap = aw < 440 ? 150 : 200;
   const hud = ($('.hud') ? $('.hud').offsetHeight : 68) + 4, h = clamp(Math.floor(vh - rest - 2), 210, 560), fw = clamp(Math.min(Math.floor((h - hud - 58) / 1.25), Math.floor(aw * 0.43), cap), 90, cap); // 58 — место под двухстрочное облачко над головой
   a.style.height = h + 'px'; a.style.setProperty('--fw', fw + 'px');
 }
-window.addEventListener('resize', () => { try { fitArena(); } catch (_) {} });
+window.addEventListener('resize', () => { try { fitDensity(); fitArena(); fitLogTip(); } catch (_) {} });
 function go(s) { G.screen = s; render(); try { window.scrollTo(0, 0); } catch (_) {} }
 
 /* ======================== БОЙ: ЭКРАН ======================== */
@@ -1563,17 +1655,31 @@ function renderTip() {
   document.querySelectorAll('#s-fight .nudge').forEach(x => x.classList.remove('nudge'));
   const step = F.tipOn && !F.over ? tipStepOf(F) : 0;
   F.tipStep = step;
-  if (!step) { el.hidden = true; el.innerHTML = ''; return; }
+  if (!step) { el.hidden = true; el.innerHTML = ''; fitLogTip(); return; }
   el.classList.toggle('low', step < 4);
-  const txt = ['', 'Выбери, куда бить', 'Выбери, что закрыть', 'Жми «Ход!»', 'Видишь щиты на сопернике? Это закрытые зоны. Бей туда, где щита нет.'][step];
+  const txt = ['', 'Выбери, куда бить', 'Выбери, что закрыть', 'Жми «Ход!»', 'Видишь кольца на сопернике? Это зоны, которые он закрыл. Бей туда, где кольца нет.'][step];
   const html = (step < 4 ? `<span class="tipn">${step}/3</span><span class="tipt">${txt}</span><button class="btn" data-act="tipx" aria-label="Закрыть подсказки">✕</button>`
     : `<span class="tipt">${txt}</span><button class="btn" data-act="tipx">Понятно</button>`);
   if (el.innerHTML !== html) el.innerHTML = html;
   el.hidden = false;
-  const target = step === 1 ? '.col.hit' : step === 2 ? '.col.blk' : step === 3 ? '.go' : ''; // на шаге 4 рамки нет: щиты на соперника уже подсвечены на фигуре
+  if (step === 4 && F.closedFoe) { const ring = document.querySelector('#fc-foe .zv'); if (ring && !document.querySelector('#fc-foe .zv.closed')) F.closedFoe.forEach(z => { const el = document.querySelector('#fc-foe .zv-' + z); if (el) el.classList.add('closed'); }); } // подсказка открылась, а кольца уже погасли — вернуть
+  const target = step === 1 ? '.col.hit' : step === 2 ? '.col.blk' : step === 3 ? '.go' : ''; // на шаге 4 рамки нет: закрытые зоны соперника уже обведены кольцами на фигуре
   const t = target ? $('#s-fight ' + target) : null; if (t) t.classList.add('nudge');
+  fitLogTip();
 }
-function closeTips() { const F = G.F; if (G.P && !G.P.tips) { G.P.tips = true; persist(); netTipsDone(); } if (F) { F.tipOn = false; refreshFight({ keepLog: true }); } }
+function fitLogTip() { // 0.4.4: подсказка не лежит на летописи — строки, что не влезли над низкой плашкой целиком, прячутся (видна ровно та часть, что помещается)
+  const wrap = $('.logwrap'), log = $('#log'), tip = $('#tip'); if (!wrap || !log || !tip) return;
+  const on = !tip.hidden, low = on && tip.classList.contains('low'), was = wrap.classList.contains('tipon');
+  wrap.classList.toggle('tipon', on); wrap.classList.toggle('tiplow', low);
+  [...log.children].forEach(c => { c.style.visibility = ''; });
+  if (low) {
+    log.scrollTop = 0;
+    const top = log.offsetTop + log.clientTop, room = log.clientHeight;
+    [...log.children].forEach(c => { if (c.offsetTop - top + c.offsetHeight > room + 0.5) c.style.visibility = 'hidden'; });
+  }
+  if (was !== on) { try { fitArena(); } catch (_) {} }
+}
+function closeTips() { const F = G.F; if (G.P && !G.P.tips) { G.P.tips = true; persist(); netTipsDone(); } if (F) { F.tipOn = false; F.tipStep = 0; clearLight(); refreshFight({ keepLog: true }); } }
 function startFight() {
   const P = G.P, def = oppDef(G.sel);
   G.F = { me: playerFighter(P), foe: botFighter(def, def.level), def, idx: G.sel, round: 0, hist: { me: [], foe: [] }, pick: { hit: [], block: [], crown: false }, busy: false, over: false, logHtml: '', tmr: [], tipOn: !P.tips };
@@ -1606,17 +1712,24 @@ function roundLog(F, res) {
   const names = { a: 'Ты', b: F.foe.name };
   const line = by => { const evs = res.events.filter(e => e.by === by); return `<div><b>${esc(names[by])}</b> ${by === 'a' ? 'бьёшь' : 'бьёт'} ` + evs.map(e => `в ${CONFIG.zoneAcc[e.zone]} — ${strikeWord(e)}`).join(', ') + '</div>'; };
   const zn = arr => arr.map(z => CONFIG.zoneTitle[z].toLowerCase()).join(', ');
+  const left = CONFIG.maxRounds - (F.stats ? F.stats.rounds : 0); // 0.4.5: за три хода до предела — предупреждение
+  const limNote = !res.over && F.stats && left >= 1 && left <= 3 ? `<div class="warnl">Осталось ходов: ${left}. Победит тот, у кого больше сил.</div>` : '';
   const autoNote = ['a', 'b'].filter(k => res.auto && res.auto[k]).map(k => `<div class="dim">${k === 'a' ? 'Ты не успеваешь' : esc(F.foe.name) + ' не успевает'}: ход сделан сам, как прошлый.</div>`).join('');
   // кто что закрыл, видно на фигурах; для чтения с экрана — скрытая строка
-  return line('a') + line('b') + autoNote + (res.saved ? `<div><b>${res.winner === 'a' ? 'Ты держишься на волоске' : esc(F.foe.name) + ' держится на волоске'}</b></div>` : '') + `<span class="sr">Закрывали: ты — ${zn(res.moves.a.block)}; ${esc(F.foe.name)} — ${zn(res.moves.b.block)}.</span>`;
+  return limNote + line('a') + line('b') + autoNote + (res.saved ? `<div><b>${res.winner === 'a' ? 'Ты держишься на волоске' : esc(F.foe.name) + ' держится на волоске'}</b></div>` : '') + `<span class="sr">Закрывали: ты — ${zn(res.moves.a.block)}; ${esc(F.foe.name)} — ${zn(res.moves.b.block)}.</span>`;
 }
 /* ---------- подсветка зон на фигурах ---------- */
 const HL_MS = 1500, HOLD = TEST && PARAM('hl') === 'hold';
 if (HOLD) document.body.classList.add('hold');
-function clearLight() { document.querySelectorAll('#s-fight .zv').forEach(g => g.setAttribute('class', 'zv zv-' + g.dataset.z)); }
+function holdRings() { const F = G.F; return !!(F && F.tipOn && F.tipStep === 4 && F.closedFoe && F.closedFoe.length); } // 0.4.5: пока открыта подсказка «Видишь кольца…», кольца закрытых зон соперника не гаснут
+function clearLight() {
+  const F = G.F, keep = holdRings() ? F.closedFoe : [];
+  document.querySelectorAll('#s-fight .zv').forEach(g => g.setAttribute('class', 'zv zv-' + g.dataset.z + (keep.includes(g.dataset.z) && g.closest('#fc-foe') ? ' closed' : '')));
+}
 function lightZones(res) {
   const F = G.F; clearLight(); if (F) { clearTimeout(F.hlT); clearTimeout(F.popT); }
   const add = (side, z, cls) => { const el = document.querySelector(`#fc-${side} .zv-${z}`); if (el) cls.forEach(c => el.classList.add(c)); };
+  if (F) F.closedFoe = res.moves.b.block.slice();
   [['a', 'me'], ['b', 'foe']].forEach(([k, side]) => res.moves[k].block.forEach(z => add(side, z, ['closed'])));
   res.events.forEach(e => {
     const side = e.by === 'a' ? 'foe' : 'me';
@@ -1634,10 +1747,22 @@ function tally(F, res) { // цифры для итога боя: ходы, ур�
 function resultExtras(F, outcome) {
   const S = F.stats || { rounds: 0, dealt: 0, taken: 0, blocks: 0, crits: 0 };
   const say = endSayFor(F, outcome); rememberSay(say);
-  return { say, stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style, items: (F.me.items || []).slice() } };
+  const limit = S.rounds >= CONFIG.maxRounds && F.me.hp > 0 && F.foe.hp > 0 && !F.surrendered; // бой дошёл до предела ходов: никто не упал, победитель — у кого больше сил
+  return { say, limit, stats: { rounds: S.rounds, dealt: S.dealt, taken: S.taken, blocks: S.blocks, crits: S.crits }, fighter: { name: F.me.name, look: F.me.look, style: F.me.style, items: (F.me.items || []).slice() } };
 }
 const ANIM = { settle: 1150, imp: { boar: 230, bear: 420, fox: 360 }, faceMs: 650 }; // ход целиком: удар (до 420 мс) + 1100 мс ≈ 1,5 с
 function refreshFaces() { const F = G.F; if (!F) return; ['me', 'foe'].forEach(sd => setFace(sd, (F.face && F.face[sd]) || (F[sd].rage >= 60 ? 'angry' : 'calm'))); }
+function fitPops() { // 0.4.5: надписи урона двух бойцов («Блок пробит! −14» и «Крит! −32») не налезают друг на друга: если колонки пересеклись, разводим их в стороны (в пределах арены)
+  const a = $('#arena'), pm = $('#fc-me .pops'), pf = $('#fc-foe .pops'); if (!a || !pm || !pf) return;
+  pm.style.marginLeft = pf.style.marginLeft = '0px';
+  if (!pm.children.length || !pf.children.length) return;
+  const ar = a.getBoundingClientRect(), rm = pm.getBoundingClientRect(), rf = pf.getBoundingClientRect(), gap = 6;
+  const ox = Math.min(rm.right, rf.right) - Math.max(rm.left, rf.left), oy = Math.min(rm.bottom, rf.bottom) - Math.max(rm.top, rf.top);
+  if (ox <= -gap || oy <= 0) return;
+  let need = ox + gap, dm = Math.min(Math.ceil(need / 2), Math.max(0, rm.left - ar.left - 2)), df = Math.min(need - dm, Math.max(0, ar.right - rf.right - 2));
+  if (dm + df < need) dm = Math.min(need - df, Math.max(0, rm.left - ar.left - 2));
+  pm.style.marginLeft = -dm + 'px'; pf.style.marginLeft = df + 'px';
+}
 function showRoundView(res, instant, say) {
   const F = G.F, T = G.fast ? 0.02 : 1, U = CONFIG.ui, arena = $('#arena');
   tally(F, res); F.face = F.face || {};
@@ -1654,6 +1779,7 @@ function showRoundView(res, instant, say) {
       ['wc-boar', 'wc-bear', 'wc-fox', 'wc-crown'].forEach(c => fig.classList.remove(c)); fig.classList.add(e.crown ? 'wc-crown' : 'wc-' + bk(att));
       if (e.crown) { const rg = $(`#fc-${att} .ring`); if (rg) { rg.classList.remove('on'); void rg.offsetWidth; rg.classList.add('on'); } }
     });
+    fitPops();
     const kinds = res.events.map(e => e.crown ? 'crit' : e.kind === 'dodge' ? 'dodge' : e.kind === 'block' ? 'block' : (e.crit || e.kind === 'pierce') ? 'crit' : 'hit');
     sfx(kinds.includes('crit') ? 'crit' : kinds.includes('hit') ? 'hit' : kinds.includes('block') ? 'block' : 'dodge');
     buzz(kinds.includes('crit') ? 'heavy' : kinds.includes('hit') ? 'medium' : 'light');
@@ -1788,7 +1914,12 @@ function resetAll() {
 }
 document.addEventListener('click', ev => { audioInit(); const el = ev.target.closest('[data-act]'); if (el && !el.disabled) onAct(el.dataset.act, el); });
 document.addEventListener('pointerdown', audioInit, { passive: true });
-document.addEventListener('input', ev => { if (ev.target.id === 'nm') { G.draft.name = ev.target.value; G.nameTouched = true; } });
+document.addEventListener('input', ev => {
+  if (ev.target.id !== 'nm') return;
+  const el = ev.target, v = el.value, c = v.replace(NAME_BAD, ''); // 0.4.5: запрещённые знаки (< > & " ' ` \) убираются прямо при вводе, и сообщение об ошибке говорит о том, что человек видит в поле
+  if (c !== v) { const at = v.slice(0, el.selectionStart == null ? v.length : el.selectionStart).replace(NAME_BAD, '').length; el.value = c; try { el.setSelectionRange(at, at); } catch (_) {} }
+  G.draft.name = el.value; G.nameTouched = true;
+});
 $('#snd').addEventListener('click', () => { G.sound = !G.sound; if (G.sound) audioInit(); renderSound(); persist(); });
 
 /* ======================== БОИ С ДРУЗЬЯМИ (0.2): СВЯЗЬ ======================== */
@@ -2162,9 +2293,10 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
 
   /* ---- бой с ботом / лестницей / тенью ---- */
   function botState(def, level) { const o = { name: def.name, look: def.look, style: def.style, level, base: baseStatsFor(level, def.alloc), items: [] }; return fstate(o); }
-  function endlessDef(level) {
-    const E = CONFIG.endless, pick = arr => arr[Math.floor(Math.random() * arr.length)], styles = Object.keys(CONFIG.styles);
-    return { name: pick(CONFIG.endlessNames), level: Math.max(level, CONFIG.ladder.length), style: styles[Math.floor(Math.random() * styles.length)], alloc: E.alloc,
+  function endlessDef(level, k) { return endlessDefFor(k, level); } // 0.4.5: от числа побед k, как arena_endless_def(p_level, p_k) в supabase.sql
+  function freeDef(level) { // «вольный боец» (0.4.4): имя под зверя стиля, очки и вид как у бесконечной лестницы, уровень игрока
+    const E = CONFIG.endless, pick = arr => arr[Math.floor(Math.random() * arr.length)], styles = Object.keys(CONFIG.styles), style = pick(styles);
+    return { name: pick(CONFIG.freeNames[style]), level, style, alloc: E.alloc,
       look: { skin: pick(E.skins), hair: pick(E.hairs), cloak: pick(E.cloaks), trim: E.trim, acc: pick(E.accs) } };
   }
   function fightEnd(db, f, winner) {
@@ -2192,7 +2324,7 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
     if (kind === 'ladder') {
       const idx = /^[0-9]{1,2}$/.test(ref || '') ? +ref : null;
       if (idx === null || idx > Math.min(pl.ladder, len)) return { status: 'locked' };
-      const def = idx < len ? CONFIG.ladder[idx] : endlessDef(lvl);
+      const def = idx < len ? CONFIG.ladder[idx] : endlessDef(lvl, pl.wins | 0);
       foe = botState(def, def.level); info = { kind: 'ladder', idx, bot: true, shadow: false };
     } else if (kind === 'shadow') {
       if (ref) { own = Object.values(db.players).find(p => p.code === upc(ref)); if (!own) return { status: 'not_found' }; if (own.id === a.p_id) return { status: 'own' }; }
@@ -2205,7 +2337,7 @@ try { if (typeof BroadcastChannel !== 'undefined') { MOCK.bc = new BroadcastChan
       }
       if (own) { foe = fstate(own.fighter); info = { kind: 'shadow', shadow: true, bot: false, owner_code: own.code, owner_name: own.name, online: online(db, own) }; }
     }
-    if (kind === 'bot') { const def = CONFIG.ladder[Math.floor(Math.random() * len)]; foe = botState(def, lvl); info = { kind: 'bot', bot: true, shadow: false }; }
+    if (kind === 'bot') { const def = freeDef(lvl); foe = botState(def, lvl); info = { kind: 'bot', bot: true, shadow: false }; }
     info = O(info, { name: foe.name, level: foe.level, style: foe.style, look: foe.look });
     const id = toUuid(randHex(32));
     db.fights[id] = { id, player: a.p_id, kind, me, foe, info, round: 1, hist: [], status: 'active', created: now(db) };
@@ -2449,6 +2581,8 @@ const callMe = (fn, extra) => NET.call(fn, Object.assign({ p_id: ME.id, p_secret
 let toastT = null;
 function toast(msg, ms) {
   const el = $('#toast'); if (!el) return;
+  if (msg === NO_NET && [...document.querySelectorAll('#app .card, #app .netnote')].some(e => !e.hidden && e.textContent.indexOf(NO_NET) >= 0)) return; // 0.4.5: «Нет связи» уже написано на экране карточкой — плашку не дублируем
+  el.classList.toggle('up', G.screen === 'camp'); // в лагере плашка наверху: внизу она закрывала бы «Начать заново»
   el.textContent = msg; el.hidden = false; G.toastText = msg;
   clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 4500);
 }
@@ -2493,6 +2627,7 @@ async function loadProfile() {
   const r = await callMe('arena_me');
   if (r.status === 'ok') { ME.code = r.code; meStore(); applyMe(r.me); return 'ok'; }
   if (r.status === 'no_progress' || r.status === 'no_player') {
+    if (!G.P && r.imported === true) return 'new'; // 0.4.5: «Начать заново» стёрла бойца (сервер помнит это в imported) — старого не возвращаем, показываем создание
     const save = G.P ? saveForImport(G.P) : (r.legacy ? legacyToSave(r.legacy) : null); // кеш в браузере = старое сохранение: переносим его один раз
     if (!save) return 'new';
     const i = await callMe('arena_import_local', { p_save: save });
@@ -3031,13 +3166,31 @@ function tgSyncIdentity() {
 
 /* ======================== TELEGRAM ======================== */
 function tgNameOf(u) { if (!u) return ''; const n = cleanName([u.first_name, u.last_name ? u.last_name[0] + '.' : ''].filter(Boolean).join(' ')); return n.length >= 2 ? n : cleanName(u.username || '').length >= 2 ? cleanName(u.username) : ''; }
+function tgRefit() { try { fitDensity(); fitArena(); fitLogTip(); } catch (_) {} } // отступы Telegram изменились: пересчитать высоту арены и плотность экрана
+function tgFullscreen(app) { // 0.4.5: на телефоне (ios, android) один раз за запуск просим полный экран (Bot API 8.0); отказ молча игнорируем, вышел сам — повторно не просим
+  try { if (app.onEvent) ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged'].forEach(ev => { try { app.onEvent(ev, tgRefit); } catch (_) {} }); } catch (_) {}
+  try { if (app.onEvent) app.onEvent('fullscreenFailed', () => {}); } catch (_) {}
+  try {
+    if (TG.fsAsked) return;
+    const plat = String(app.platform || '').toLowerCase();
+    if (plat !== 'ios' && plat !== 'android') return;
+    if (typeof app.isVersionAtLeast !== 'function' || !app.isVersionAtLeast('8.0')) return;
+    TG.fsAsked = true;
+    if (typeof app.requestFullscreen === 'function' && !app.isFullscreen) app.requestFullscreen();
+  } catch (_) {}
+  try { if (TG.fsAsked && typeof app.lockOrientation === 'function' && (window.innerHeight || 1) >= (window.innerWidth || 0)) app.lockOrientation(); } catch (_) {}
+  setTimeout(tgRefit, 300);
+}
 function tgInit(app) {
   if (!app || TG.on) return;
   TG.on = true; TG.app = app; TG.user = (app.initDataUnsafe || {}).user || null;
   try { app.ready(); } catch (_) {}
   try { app.expand(); } catch (_) {}
   try { if (app.disableVerticalSwipes) app.disableVerticalSwipes(); } catch (_) {}
-  try { if (app.setHeaderColor) app.setHeaderColor('#17120f'); if (app.setBackgroundColor) app.setBackgroundColor('#17120f'); } catch (_) {}
+  try { if (app.setHeaderColor) app.setHeaderColor('#17120f'); } catch (_) {}
+  try { if (app.setBackgroundColor) app.setBackgroundColor('#17120f'); } catch (_) {}
+  try { if (app.setBottomBarColor) app.setBottomBarColor('#17120f'); } catch (_) {}
+  tgFullscreen(app);
   TG.chat = (app.initDataUnsafe || {}).chat_instance ? String(app.initDataUnsafe.chat_instance).slice(0, 64) : null;
   if (!G.link) G.link = parseLink((app.initDataUnsafe || {}).start_param) || linkFromUrl();
   tgSyncIdentity();
@@ -3119,7 +3272,7 @@ function demo(name, o) {
   if (name === 'challenge') { G.CH = { id: 1, name: 'Гоша', left0: 30000, at: performance.now() }; go('challenge'); const e = $('#chSec'); if (e) e.textContent = '24 с'; return; }
   if (name === 'pre' || name === 'prebot') {
     const I = name === 'pre' ? { kind: 'shadow', shadow: true, bot: false, owner_code: 'ABCD2345', owner_name: 'Гоша', online: false, name: 'Гоша', level: 3, style: 'axe', look: 2 }
-      : { kind: 'bot', shadow: false, bot: true, name: 'Гвоздь', level: 1, style: 'daggers', look: CONFIG.ladder[0].look };
+      : { kind: 'bot', shadow: false, bot: true, name: CONFIG.freeNames.daggers[0], level: 1, style: 'daggers', look: { skin: CONFIG.endless.skins[0], hair: CONFIG.endless.hairs[0], cloak: CONFIG.endless.cloaks[0], trim: CONFIG.endless.trim, acc: 'helm' } };
     G.pre = { status: 'ok', foe: I, kind: I.kind }; go('pre'); return;
   }
   if (name === 'invm') {
@@ -3191,14 +3344,14 @@ function demoDuel(waiting, result, worst) { // настоящий бой на п
 /* ======================== ДОСТУП ДЛЯ ПРОВЕРОК ======================== */
 window.arena = {
   CONFIG, resolveRound, resolveStrike, newFighter, botFighter, botMove, simulate, seed, rng: rnd,
-  REPLICAS, sayPlay, sayStop, sayHide, sayMs, sayPool, OLHA_BAN, FIN, fitArena, BEAST, BEAST_INFO, FACES, FUR, beastOf, beastSpec, botIdOf, iconSVG, planSay, planStart, planEnd, sayPick, sayNew, sayForRound, sayFi, sayState, endSayFor, showSay, setFace, ANIM, ZONE_GEO,
+  endlessDefFor, REPLICAS, sayPlay, sayStop, sayHide, sayMs, sayPool, OLHA_BAN, FIN, fitArena, BEAST, BEAST_INFO, FACES, FUR, beastOf, beastSpec, botIdOf, iconSVG, planSay, planStart, planEnd, sayPick, sayNew, sayForRound, sayFi, sayState, endSayFor, showSay, setFace, ANIM, ZONE_GEO,
   baseStatsFor, rewardFor, xpForLevel, levelForXp, applyResult, buyItem, addPoint, itemTotals, dodgeChance, critChance, figureSVG, playBotFight, roundLog, lightZones, clearLight, strikeWord, showRoundView, tipStepOf,
   state: () => JSON.parse(JSON.stringify({ screen: G.screen, P: G.P, sel: G.sel, draft: G.draft, sound: G.sound, fight: G.F && { me: G.F.me, foe: G.F.foe, round: G.F.round, pick: G.F.pick, over: G.F.over }, res: G.res })),
   reset: () => { seed(1); resetAll(); G.sound = true; },
   show: s => { G.fast = true; go(s); }, demo,
   setPlayer: (P) => { G.P = P; }, newPlayer, playerFighter, startFight, playRound, togglePick, pickState: () => G.F && G.F.pick,
   enableSave: (store) => { storageImpl = store || null; saveEnabled = true; }, disableSave: () => { saveEnabled = false; storageImpl = null; },
-  persist, loadSave, sanitizeSave, tgNameOf, G,
+  persist, loadSave, sanitizeSave, tgNameOf, G, tgInit, availHeight, fitDensity,
   // бои с людьми (0.3)
   NET, MOCK, ME, netStart, fetchInbox, resumeDuel, fighterSpec, specToFighter, linkFor, parseLink, tgSyncIdentity, TGref: TG, toast, callMe, applyMe, loadProfile, createFighter, saveForImport,
   startServerFight, actFight, searchStop, SEARCH, pingNow, netTick, showInvites, actInvite, answerInvite, chPoll, loadFriends, fightExit, fightSurrender, actAllocConfirm, allocOf, allocSum, handleLink, afterProfile, stateFighter,
@@ -3210,6 +3363,11 @@ window.arena = {
 /* ======================== СТАРТ ======================== */
 G.draft = defaultDraft();
 (function boot() {
+  if (TEST && PARAM('fs')) { // для снимков и проверок: ставит отступы так, как их поставил бы Telegram в полном экране — &fs=верх системный,верх Telegram,низ (например 59,46,34)
+    const v = PARAM('fs').split(',').map(x => Math.max(0, Math.min(200, +x || 0))), st = document.documentElement.style;
+    st.setProperty('--tg-safe-area-inset-top', v[0] + 'px'); st.setProperty('--tg-content-safe-area-inset-top', (v[1] || 0) + 'px'); st.setProperty('--tg-safe-area-inset-bottom', (v[2] || 0) + 'px');
+    document.body.classList.add('fsdemo');
+  }
   loadLastSay(); meInit();
   if (TEST) G.sound = false;
   if (TEST && PARAM('offline') === '1') MOCK.offline = true; // проверка «Нет связи» при запуске
