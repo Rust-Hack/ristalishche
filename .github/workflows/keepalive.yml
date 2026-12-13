@@ -1,12 +1,14 @@
 # Ристалище: раз в день стучится в базу Supabase, чтобы бесплатный проект не уснул от недели тишины.
-# Ключ публичный, не секрет. Функция только читает: вызова с таким кодом нет, ответ «not_found».
+# Ключ публичный, не секрет. Первый запуск (06:41 UTC) только читает: вызова с таким кодом нет, ответ «not_found». Второй (09:07 UTC = 12:07 по Минску) просит бота напомнить о Хряпе.
 name: Не дать базе уснуть
 on:
   schedule:
     - cron: '41 6 * * *'
+    - cron: '7 9 * * *'
   workflow_dispatch:
 jobs:
   ping:
+    if: github.event.schedule != '7 9 * * *'
     runs-on: ubuntu-latest
     steps:
       - name: Запрос к базе Ристалища
@@ -14,3 +16,22 @@ jobs:
           curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/rest/v1/rpc/arena_duel_peek" \
             -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
             -H "Content-Type: application/json" -d '{"p_code":"ZZZZZZ"}'
+  hryap-remind:
+    # З-90: в 12:07 по Минску бот напоминает о новом Хряпе тем, кто включил напоминание; окно, «раз в день» и «ещё закрыт» решает база
+    if: github.event.schedule == '7 9 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Напоминание о Хряпе
+        run: |
+          curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/functions/v1/tg-notify" \
+            -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Content-Type: application/json" -d '{"action":"hryap_remind"}'
+      - name: Выплаты по ставкам звёздами
+        # З-91 В: возвраты и подарки по ставкам звёздами из очереди базы (пока ставки выключены, очередь пуста и ничего не делается); игра зовёт то же при открытии
+        if: always()
+        run: |
+          curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/functions/v1/tg-notify" \
+            -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Content-Type: application/json" -d '{"action":"stake_payout"}'
