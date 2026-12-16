@@ -9,6 +9,7 @@ on:
     - cron: '7 9 * * *'
     - cron: '5,35 7-18 * * *'
     - cron: '1,16,31,46 7-18 * * *'
+    - cron: '0,20,40 15,16 * * *'
   workflow_dispatch:
 jobs:
   ping:
@@ -61,3 +62,14 @@ jobs:
             -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
             -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
             -H "Content-Type: application/json" -d '{"action":"cup_auto"}'
+  daily:
+    # З-116: одно сообщение в день — 18:00–19:40 по Минску (15:00–16:40 UTC), три запуска в час; кому писать и «не больше раза в день» решает база (повторный запуск никому не пишет второй раз)
+    if: github.event.schedule == '0,20,40 15,16 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Одно сообщение в день
+        run: |
+          curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/functions/v1/tg-notify" \
+            -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Content-Type: application/json" -d '{"action":"daily"}'
