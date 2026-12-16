@@ -1,14 +1,18 @@
 # Ристалище: раз в день стучится в базу Supabase, чтобы бесплатный проект не уснул от недели тишины.
 # Ключ публичный, не секрет. Первый запуск (06:41 UTC) только читает: вызова с таким кодом нет, ответ «not_found». Второй (09:07 UTC = 12:07 по Минску) просит бота напомнить о Хряпе.
+# З-114: «sweep» каждые 30 минут с 10:00 до 22:00 по Минску (UTC+3: 07:05…18:35 UTC) — накопленное за ночь (тень, друг пришёл, награда за друга) уходит утром без захода в игру;
+# кубок — каждые 15 минут (07:01…18:46 UTC): за час до старта и в момент старта, окна и «раз на кубок» решает база. GitHub опаздывает на 5–30 минут, поэтому окна в базе с запасом.
 name: Не дать базе уснуть
 on:
   schedule:
     - cron: '41 6 * * *'
     - cron: '7 9 * * *'
+    - cron: '5,35 7-18 * * *'
+    - cron: '1,16,31,46 7-18 * * *'
   workflow_dispatch:
 jobs:
   ping:
-    if: github.event.schedule != '7 9 * * *'
+    if: github.event.schedule == '41 6 * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Запрос к базе Ристалища
@@ -35,3 +39,25 @@ jobs:
             -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
             -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
             -H "Content-Type: application/json" -d '{"action":"stake_payout"}'
+  sweep:
+    # З-114: рассылка накопленного по расписанию (раньше уходила, только когда кто-то откроет игру); пределы, тихие часы и согласия решает база
+    if: github.event.schedule == '5,35 7-18 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Рассылка накопленного
+        run: |
+          curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/functions/v1/tg-notify" \
+            -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Content-Type: application/json" -d '{"action":"sweep"}'
+  cup-auto:
+    # З-114: кубок без кнопки админа: «за час» и «старт» тем, кто записался с напоминанием; если кубка нет или окно закрыто — ничего не отправляется
+    if: github.event.schedule == '1,16,31,46 7-18 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Напоминание о кубке
+        run: |
+          curl -fsS -X POST "https://prbdvcqzzvsrbgmsiwoe.supabase.co/functions/v1/tg-notify" \
+            -H "apikey: sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Authorization: Bearer sb_publishable_xgzLFxuAfrSpJKPD0zbpiQ_V9YYqurh" \
+            -H "Content-Type: application/json" -d '{"action":"cup_auto"}'
